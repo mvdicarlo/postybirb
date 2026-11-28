@@ -147,8 +147,7 @@
  *
  * Overriding Mantine's color tokens on the content wrapper flips the
  * Textarea, dimmed labels, default borders, and the inherited text color
- * used by the rendered HTML preview, while leaving explicitly-colored
- * elements (e.g. the copy button) untouched.
+ * used by the rendered HTML preview
  * ---------------------------------------------------------------------- */
 
 /* App is dark → preview renders as if the user had light theme */
@@ -175,9 +174,6 @@
   color: var(--mantine-color-text);
 }
 
-/* Give the raw Textarea an explicit surface so it reads as an input
- * on the inverted background (Mantine's default fallback is
- * --mantine-color-body, but some versions resolve --input-bg instead). */
 [data-mantine-color-scheme='dark']
   .description-preview-content[data-view-mode='contrast']
   textarea {
