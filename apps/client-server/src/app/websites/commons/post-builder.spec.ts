@@ -98,29 +98,23 @@ describe('PostBuilder', () => {
     expect((builder as any).data['item1']).toBe('b');
   });
 
-  it('should add files and thumbnails', () => {
+  it('should add files and no thumbnail', () => {
     const file = createPostingFile();
     builder.addFile('file', file);
     expect((builder as any).data['file']).toBeInstanceOf(Object); // FormFile
     builder.addFiles('files', [file, file]);
     expect(Array.isArray((builder as any).data['files'])).toBe(true);
     builder.addThumbnail('thumb', file);
-    expect((builder as any).data['thumb']).toBeInstanceOf(Object); // FormFile
+    expect((builder as any).data['thumb']).toBeUndefined(); // Auto generated thumbnail is not sent to site
   });
 
-  it('should add image as thumbnail if no thumbnail', () => {
-    const file = createPostingFile();
-    builder.addThumbnail('thumb', file);
-    expect((builder as any).data['thumb']).toBeInstanceOf(Object); // FormFile
-  });
-
-  it('should set empty string as thumbnail for non-image', () => {
+  it('should set undefined as thumbnail for non-image without custom thumbnail', () => {
     const file = createPostingFile({
       fileName: 'file1.txt',
       mimeType: 'text/plain',
     });
     builder.addThumbnail('thumb', file);
-    expect((builder as any).data['thumb']).toBe('');
+    expect((builder as any).data['thumb']).toBeUndefined();
   });
 
   it('should call whenTrue only if predicate is true', () => {

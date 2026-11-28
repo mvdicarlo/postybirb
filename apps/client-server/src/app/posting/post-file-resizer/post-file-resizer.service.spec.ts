@@ -87,7 +87,7 @@ describe('PostFileResizerService', () => {
     expect(metadata.width).toBe(100);
     expect(metadata.height).toBeLessThan(202);
     expect(resized.fileName).toBe('test.jpeg');
-    expect(resized.thumbnail).toBeDefined();
+    expect(resized.thumbnail).not.toBeDefined(); // Auto generated thumbnail is not exposed
   });
 
   it('should not resize image', async () => {
@@ -105,9 +105,8 @@ describe('PostFileResizerService', () => {
       resize: { maxBytes: testFile.length - 1000 },
     });
     expect(resized.buffer.length).toBeLessThan(testFile.length);
-    expect(resized.thumbnail?.buffer.length).toBeLessThan(testFile.length);
+    expect(resized.thumbnail).not.toBeDefined(); // Auto generated thumbnail is not exposed
     expect(resized.fileName).toBe('test.jpeg');
-    expect(resized.thumbnail?.fileName).toBe('thumbnail_test.jpg');
     expect(resized.mimeType).toBe('image/jpeg');
   });
 
@@ -132,8 +131,7 @@ describe('PostFileResizerService', () => {
 
     expect(resized.buffer.length).toBeLessThan(noAlphaFile.length);
     expect(resized.fileName).toBe('test.png');
-    expect(resized.thumbnail?.buffer.length).toBeLessThan(noAlphaFile.length);
-    expect(resized.thumbnail?.fileName).toBe('thumbnail_test.png');
+    expect(resized.thumbnail).not.toBeDefined(); // Auto generated thumbnail is not exposed
   });
 
   it('keeps a fitting PNG when later size refinement overshoots', async () => {
@@ -221,13 +219,7 @@ describe('PostFileResizerService', () => {
     const largeFile = readFileSync(
       join(__dirname, '../../../test-files/test_image_large.jpg'),
     );
-    const tf = createFile(
-      'test.jpg',
-      'image/jpeg',
-      1680,
-      1920,
-      largeFile,
-    );
+    const tf = createFile('test.jpg', 'image/jpeg', 1680, 1920, largeFile);
 
     const resized = await service.resize({
       file: tf,
