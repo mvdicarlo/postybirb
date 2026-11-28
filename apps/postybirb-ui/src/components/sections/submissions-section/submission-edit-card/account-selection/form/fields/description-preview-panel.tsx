@@ -6,29 +6,30 @@
 
 import { Trans } from '@lingui/react/macro';
 import {
-    ActionIcon,
-    Alert,
-    Box,
-    CopyButton,
-    Group,
-    Loader,
-    ScrollArea,
-    Tabs,
-    Text,
-    Textarea,
-    Tooltip,
-    Typography,
+  ActionIcon,
+  Alert,
+  Box,
+  CopyButton,
+  Group,
+  Loader,
+  ScrollArea,
+  Tabs,
+  Text,
+  Textarea,
+  Tooltip,
+  Typography,
 } from '@mantine/core';
 import {
-    DescriptionType,
-    IDescriptionPreviewResult,
-    SubmissionId,
-    WebsiteOptionsDto,
+  DescriptionType,
+  IDescriptionPreviewResult,
+  SubmissionId,
+  WebsiteOptionsDto,
 } from '@postybirb/types';
 import { IconCheck, IconCopy } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import websiteOptionsApi from '../../../../../../../api/website-options.api';
 import { useWebsitesMap } from '../../../../../../../stores/entity/website-store';
+import { useDescriptionEditorViewMode } from '../../../../../../../stores/ui/appearance-store';
 import { ComponentErrorBoundary } from '../../../../../../error-boundary';
 import { SafeHtml } from '../../../../../../shared/safe-html/safe-html';
 
@@ -74,6 +75,8 @@ function PreviewContent({
   preview: PreviewState;
   websiteId: string;
 }) {
+  const { viewMode } = useDescriptionEditorViewMode();
+
   if (preview.loading) {
     return (
       <Box p="md" style={{ display: 'flex', justifyContent: 'center' }}>
@@ -127,19 +130,25 @@ function PreviewContent({
       </Group>
 
       {/* Raw output */}
-      <Textarea
-        value={description}
-        readOnly
-        autosize
-        minRows={3}
-        maxRows={12}
-        styles={{
-          input: {
-            fontFamily: 'monospace',
-            fontSize: '12px',
-          },
-        }}
-      />
+      <Box
+        style={{ borderRadius: 'var(--mantine-radius-sm)' }}
+        className="description-preview-content"
+        data-view-mode={viewMode}
+      >
+        <Textarea
+          value={description}
+          readOnly
+          autosize
+          minRows={3}
+          maxRows={12}
+          styles={{
+            input: {
+              fontFamily: 'monospace',
+              fontSize: '12px',
+            },
+          }}
+        />
+      </Box>
 
       {/* HTML rendered preview */}
       {description && Renderer && (
@@ -150,6 +159,9 @@ function PreviewContent({
           <ScrollArea.Autosize mah={300}>
             <Typography>
               <Box
+                className="description-preview-content"
+                data-view-mode={viewMode}
+                variant="filled"
                 style={{
                   border: '1px solid var(--mantine-color-default-border)',
                   borderRadius: 'var(--mantine-radius-sm)',
