@@ -1,10 +1,10 @@
 import {
-    FormFile,
-    HttpRequestOptions,
-    PostOptions,
+  FormFile,
+  HttpRequestOptions,
+  PostOptions,
 } from '@postybirb/http/types';
 import { Logger } from '@postybirb/logger';
-import { FileType, PostResponse } from '@postybirb/types';
+import { PostResponse } from '@postybirb/types';
 import { CancellationToken } from '../../posting/cancellation-token';
 import { PostingFile } from '../../posting/models/posting-file';
 import { UnknownWebsite } from '../website';
@@ -343,10 +343,7 @@ export class PostBuilder {
     if (file.thumbnail) {
       this.data[key] = file.thumbnailToPostFormat();
       this.fileFields.add(key);
-    } else if (file.fileType === FileType.IMAGE) {
-      this.data[key] = file.toPostFormat();
-      this.fileFields.add(key);
-    } else {
+    } else{
       this.data[key] = '';
     }
     return this;
