@@ -5,8 +5,8 @@ import { EntityRepository } from './base/entity-repository';
 
 /**
  * Default eager-load mirrors `SubmissionService` (the heaviest reader),
- * which always pulls `options + posts(+events+account) + postQueueRecord
- * + post(+unitsOfWork) + files`. Lighter consumers (`FileSubmissionService` etc.) call
+ * which always pulls `options(+account) + post(+unitsOfWork) + files`.
+ * Lighter consumers (`FileSubmissionService` etc.) call
  * `find({ with: { files: true } })` to override.
  */
 export class SubmissionRepository extends EntityRepository<
@@ -21,9 +21,7 @@ export class SubmissionRepository extends EntityRepository<
       EntityClass: Submission,
       defaultWith: {
         options: { with: { account: true } },
-        posts: { with: { events: { with: { account: true } } } },
         post: { with: { unitsOfWork: true } },
-        postQueueRecord: true,
         files: true,
       },
     });
