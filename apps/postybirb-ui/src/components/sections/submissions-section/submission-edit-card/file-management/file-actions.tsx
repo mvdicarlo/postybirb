@@ -6,33 +6,33 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import {
-  ActionIcon,
-  Box,
-  FileButton,
-  Group,
-  Image,
-  Stack,
-  Text,
-  Tooltip,
+    ActionIcon,
+    Box,
+    FileButton,
+    Group,
+    Image,
+    Stack,
+    Text,
+    Tooltip,
 } from '@mantine/core';
 import { FileWithPath } from '@mantine/dropzone';
 import { FileType, ISubmissionFileDto, SubmissionId } from '@postybirb/types';
 import { getFileType } from '@postybirb/utils/file-type';
 import {
-  IconCrop,
-  IconFileUpload,
-  IconPencil,
-  IconReplace,
+    IconCrop,
+    IconFileUpload,
+    IconPencil,
+    IconReplace,
 } from '@tabler/icons-react';
 import { useState } from 'react';
 import fileSubmissionApi, {
-  FileUpdateTarget,
+    FileUpdateTarget,
 } from '../../../../../api/file-submission.api';
 import { getBaseUrl } from '../../../../../transports/http-client';
 import {
-  showErrorNotification,
-  showErrorWithContext,
-  showErrorWithTitleNotification,
+    showErrorNotification,
+    showErrorWithContext,
+    showErrorWithTitleNotification,
 } from '../../../../../utils/notifications';
 import { ImageEditor } from '../../file-submission-modal/image-editor';
 import { useSubmissionEditCardContext } from '../context';
@@ -283,7 +283,7 @@ export function FileActions({ file, submissionId }: FileActionsProps) {
  * ThumbnailDisplay - Shows thumbnail or placeholder.
  */
 function ThumbnailDisplay({ file }: { file: ISubmissionFileDto }) {
-  if (!file.hasCustomThumbnail) {
+  if (!file.hasThumbnail) {
     return (
       <Text size="xs" c="dimmed" ta="center">
         <Trans>None</Trans>

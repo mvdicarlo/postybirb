@@ -1,10 +1,10 @@
 import {
-  FormFile,
-  HttpRequestOptions,
-  PostOptions,
+    FormFile,
+    HttpRequestOptions,
+    PostOptions,
 } from '@postybirb/http/types';
 import { Logger } from '@postybirb/logger';
-import { PostResponse } from '@postybirb/types';
+import { FileType, PostResponse } from '@postybirb/types';
 import { CancellationToken } from '../../posting/cancellation-token';
 import { PostingFile } from '../../posting/models/posting-file';
 import { UnknownWebsite } from '../website';
@@ -326,7 +326,8 @@ export class PostBuilder {
 
   /**
    * Adds a thumbnail to the request data.
-   * If the file has a custom thumbnail, it uses that
+   * If the file has a thumbnail, it uses that; otherwise, for image files,
+   * it uses the original file as the thumbnail.
    *
    * @param key - The field name for the thumbnail
    * @param file - The PostingFile instance from which to extract the thumbnail
@@ -342,6 +343,11 @@ export class PostBuilder {
     if (file.thumbnail) {
       this.data[key] = file.thumbnailToPostFormat();
       this.fileFields.add(key);
+    } else if (file.fileType === FileType.IMAGE) {
+      this.data[key] = file.toPostFormat();
+      this.fileFields.add(key);
+    } else {
+      this.data[key] = '';
     }
     return this;
   }

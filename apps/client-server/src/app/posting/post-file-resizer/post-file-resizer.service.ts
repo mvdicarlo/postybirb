@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { Logger } from '@postybirb/logger';
 import {
+  FileType,
   IFileBuffer,
   ImageResizeProps,
-  ISubmissionFile
+  ISubmissionFile,
 } from '@postybirb/types';
+import { getFileType } from '@postybirb/utils/file-type';
 import { SharpInstanceManager } from '../../image-processing/sharp-instance-manager';
 import { PostingFile, ThumbnailOptions } from '../models/posting-file';
 
@@ -83,12 +85,16 @@ export class PostFileResizerService {
 
   private async processThumbnailFile(
     file: ISubmissionFile,
-  ): Promise<ThumbnailOptions | undefined> {    
-    const thumb = file.hasCustomThumbnail ? file.thumbnail : undefined;
+  ): Promise<ThumbnailOptions | undefined> {
+    let thumb = file.thumbnail;
+    const shouldProcessThumbnail =
+      !!thumb || getFileType(file.fileName) === FileType.IMAGE;
 
-    if (!thumb) {
+    if (!shouldProcessThumbnail) {
       return undefined;
     }
+
+    thumb = thumb ?? { ...file.file }; // Ensure file to process
 
     const result = await this.sharpInstanceManager.generateThumbnail(
       thumb.buffer,
