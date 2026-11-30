@@ -258,6 +258,16 @@ const cases: Array<{
     valid: { id: 'website', route: 'route', data: 'value' },
     invalid: { id: 1, route: 'route' },
   },
+  {
+    dto: Types.PostQueueActionDto,
+    valid: { submissionIds: [] },
+    invalid: { submissionIds: [1] },
+  },
+  {
+    dto: Types.QueuePostRecordRequestDto,
+    valid: { ids: [] },
+    invalid: { ids: [1] },
+  },
 ];
 
 describe('shared request DTOs', () => {

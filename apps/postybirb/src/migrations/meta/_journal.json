@@ -92,13 +92,6 @@
       "when": 1793798010283,
       "tag": "0012_workable_stellaris",
       "breakpoints": true
-    },
-    {
-      "idx": 13,
-      "version": "6",
-      "when": 1795960966626,
-      "tag": "0013_remove-legacy-posting",
-      "breakpoints": true
     }
   ]
 }

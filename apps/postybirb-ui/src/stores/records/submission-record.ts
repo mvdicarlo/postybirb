@@ -3,20 +3,21 @@
  */
 
 import {
-  type AccountId,
-  type IEntityDto,
-  type IPost,
-  type ISubmissionDto,
-  type ISubmissionFileDto,
-  type ISubmissionMetadata,
-  type ISubmissionScheduleInfo,
-  type IUnitOfWork,
-  type IWebsiteFormFields,
-  type SubmissionId,
-  type SubmissionType,
-  UnitOfWorkState,
-  type ValidationResult,
-  type WebsiteOptionsDto,
+    type AccountId,
+    type IEntityDto,
+    type IPost,
+    type ISubmissionDto,
+    type ISubmissionFileDto,
+    type ISubmissionMetadata,
+    type ISubmissionScheduleInfo,
+    type IUnitOfWork,
+    type IWebsiteFormFields,
+    type PostRecordDto,
+    type SubmissionId,
+    type SubmissionType,
+    UnitOfWorkState,
+    type ValidationResult,
+    type WebsiteOptionsDto
 } from '@postybirb/types';
 import { BaseRecord } from './base-record';
 
@@ -43,6 +44,8 @@ export class SubmissionRecord extends BaseRecord {
   readonly schedule: ISubmissionScheduleInfo;
   readonly files: ISubmissionFileDto[];
   readonly options: WebsiteOptionsDto[];
+  /** @deprecated Legacy post records; only the post-creation flow still reads these. */
+  readonly posts: PostRecordDto[];
   readonly post?: IEntityDto<IPost>;
   readonly validations: ValidationResult[];
   readonly metadata: ISubmissionMetadata;
@@ -52,6 +55,7 @@ export class SubmissionRecord extends BaseRecord {
   // Cached computed values — safe because all data is immutable after construction
   private readonly cachedPrimaryFile: ISubmissionFileDto | undefined;
   private readonly cachedLastModified: Date;
+  private readonly cachedSortedPosts: PostRecordDto[];
   private readonly cachedUnitsOfWork: IUnitOfWork[];
   private readonly cachedActiveUnitsOfWork: IUnitOfWork[];
   private readonly cachedUnitsOfWorkByAccount: Map<AccountId, IUnitOfWork[]>;
@@ -67,6 +71,7 @@ export class SubmissionRecord extends BaseRecord {
     this.schedule = dto.schedule;
     this.files = dto.files ?? [];
     this.options = dto.options ?? [];
+    this.posts = dto.posts ?? [];
     this.post = dto.post;
     this.validations = dto.validations ?? [];
     this.metadata = dto.metadata;
@@ -74,13 +79,17 @@ export class SubmissionRecord extends BaseRecord {
     this.order = dto.order;
 
     // Pre-compute expensive derived values
-    this.cachedPrimaryFile =
-      this.files.length > 0
-        ? [...this.files].sort((a, b) => a.order - b.order)[0]
-        : undefined;
+    this.cachedPrimaryFile = this.files.length > 0
+      ? [...this.files].sort((a, b) => a.order - b.order)[0]
+      : undefined;
+    this.cachedSortedPosts = this.posts.length > 0
+      ? [...this.posts].sort(
+          (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        )
+      : [];
     this.cachedUnitsOfWork = this.post?.unitsOfWork ?? [];
     this.cachedActiveUnitsOfWork = this.cachedUnitsOfWork.filter(
-      (unit) => !unit.evicted,
+      (unit) => !unit.evicted
     );
     this.cachedUnitsOfWorkByAccount = this.groupUnitsOfWorkByAccount();
     this.cachedUnitStats = this.computeUnitStats();
@@ -123,7 +132,7 @@ export class SubmissionRecord extends BaseRecord {
   }
 
   /**
-   * Check if the submission has open posting work, including running work.
+    * Check if the submission has open posting work, including running work.
    */
   get isQueued(): boolean {
     return this.isPosting;
@@ -258,7 +267,7 @@ export class SubmissionRecord extends BaseRecord {
    */
   get hasFailedUnits(): boolean {
     return this.cachedActiveUnitsOfWork.some(
-      (unit) => unit.state === UnitOfWorkState.FAILED,
+      (unit) => unit.state === UnitOfWorkState.FAILED
     );
   }
 
@@ -303,7 +312,7 @@ export class SubmissionRecord extends BaseRecord {
       this.isPostCompleted &&
       this.cachedActiveUnitsOfWork.length > 0 &&
       this.cachedActiveUnitsOfWork.every(
-        (unit) => unit.state === UnitOfWorkState.SUCCEEDED,
+        (unit) => unit.state === UnitOfWorkState.SUCCEEDED
       )
     );
   }
@@ -331,8 +340,18 @@ export class SubmissionRecord extends BaseRecord {
     }
     return this.cachedActiveUnitsOfWork.reduce(
       (latest, unit) => (unit.updatedAt > latest ? unit.updatedAt : latest),
-      this.cachedActiveUnitsOfWork[0].updatedAt,
+      this.cachedActiveUnitsOfWork[0].updatedAt
     );
+  }
+
+  /**
+   * Get the most recent post record.
+   *
+   * @deprecated Legacy post record accessor; only the post-creation flow still reads this.
+   */
+  get latestPost(): PostRecordDto | undefined {
+    if (this.cachedSortedPosts.length === 0) return undefined;
+    return this.cachedSortedPosts[this.cachedSortedPosts.length - 1];
   }
 
   private groupUnitsOfWorkByAccount(): Map<AccountId, IUnitOfWork[]> {
@@ -352,9 +371,7 @@ export class SubmissionRecord extends BaseRecord {
         if (a.evicted !== b.evicted) {
           return a.evicted ? 1 : -1;
         }
-        return (
-          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-        );
+        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
       });
     }
 

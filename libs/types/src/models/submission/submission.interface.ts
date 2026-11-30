@@ -1,5 +1,7 @@
 import { SubmissionType } from '../../enums';
 import { EntityId, IEntity } from '../database/entity.interface';
+import { IPostQueueRecord } from '../post/post-queue-record.interface';
+import { IPostRecord } from '../post/post-record.interface';
 import { IPost } from '../post/post.interface';
 import { IWebsiteOptions } from '../website-options/website-options.interface';
 import { ISubmissionFile } from './submission-file.interface';
@@ -29,6 +31,12 @@ export interface ISubmission<
    * @type {Collection<IWebsiteOptions<IWebsiteFormFields>>}
    */
   options: IWebsiteOptions<IWebsiteFormFields>[];
+
+  /**
+   * The post queue record associated with the submission.
+   * @type {IPostQueueRecord}
+   */
+  postQueueRecord?: IPostQueueRecord;
 
   /**
    * Indicates whether the submission is scheduled.
@@ -79,6 +87,12 @@ export interface ISubmission<
    * @type {T}
    */
   metadata: T;
+
+  /**
+   * The post records associated with the submission.
+   * @type {Collection<IPostRecord>}
+   */
+  posts: IPostRecord[];
 
   /**
    * The post created for this submission by the current posting model.
