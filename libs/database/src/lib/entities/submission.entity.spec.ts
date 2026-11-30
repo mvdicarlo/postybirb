@@ -1,5 +1,11 @@
-import type { ISubmissionMetadata, IWebsiteFormFields } from '@postybirb/types';
-import { ScheduleType, SubmissionType } from '@postybirb/types';
+import type {
+    ISubmissionMetadata,
+    IWebsiteFormFields,
+} from '@postybirb/types';
+import {
+    ScheduleType,
+    SubmissionType,
+} from '@postybirb/types';
 import { HydrationContext } from '../repositories/base/hydration-context';
 import { assertRowRoundtrips } from '../repositories/base/test-utils';
 import { Post } from './post.entity';
@@ -33,7 +39,7 @@ describe('Submission.fromRow', () => {
     assertRowRoundtrips(
       row,
       entity as unknown as Record<string, unknown> & { id: string },
-      ['options', 'post', 'files'],
+      ['options', 'posts', 'post', 'files', 'postQueueRecord'],
     );
   });
 
@@ -57,10 +63,6 @@ describe('Submission.fromRow', () => {
 
     expect(entity.post).toBeInstanceOf(Post);
     expect(entity.post?.id).toBe('post-1');
-    const dto = entity.toDTO();
-    expect(dto.post).toMatchObject({ id: 'post-1', unitsOfWork: [] });
-    expect(dto).not.toHaveProperty('posts');
-    expect(dto).not.toHaveProperty('postQueueRecord');
   });
 
   it('hydrates options when present', () => {

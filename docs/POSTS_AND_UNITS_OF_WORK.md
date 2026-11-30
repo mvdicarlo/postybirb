@@ -1,7 +1,9 @@
 # Posts and Units of Work
 
-This document explains the posting model for contributors. It focuses on the
-code in `apps/client-server/src/app/posting`, which uses Posts and UnitsOfWork.
+This document explains the current posting model for contributors. It focuses on
+the code in `apps/client-server/src/app/posting`; similarly named `PostRecord`,
+`PostQueueRecord`, and post event classes belong to the legacy posting model and
+its migration support.
 
 ## Mental model
 
@@ -238,15 +240,20 @@ The UI uses this result for post confirmation and retry previews.
 - Recurring schedules calculate the next run before posting, then update
   `scheduledFor` or disable the schedule when no next run exists.
 
-## Database migration and startup maintenance
+## Startup migration and maintenance
 
-The legacy `post-record`, `post-event`, and `post-queue` tables and their startup
-history converter have been removed. The table-drop migration discards any
-remaining legacy-only history; existing `post` and `unit-of-work` rows are
-preserved. Submission relations and DTOs expose only `post`, not legacy `posts`
-or `postQueueRecord`.
+Legacy history conversion checks record counts and existing Posts before loading
+history payloads. An existing Post is the per-Submission completion check; there
+is no separate migration marker table. Completed conversions skip event,
+account, and file reads on later launches.
 
-Startup maintenance avoids the default full Submission graph: missing
+Only records without a Post are converted. Their events are read one Submission
+at a time using bounded record-ID batches, and account/file validation looks up
+only referenced IDs. Unit inserts are batched within the same per-Submission
+transaction as the Post insert, so failures roll back and remain retryable.
+Submissions with no eligible outcomes also remain eligible for a later retry.
+
+Other startup maintenance avoids the default full Submission graph: missing
 default options are filtered before loading recovery inputs, order normalization
 uses scalar columns and writes only changed orders, and cleanup/existence checks
 read IDs only. Description conversion selects only legacy array-format JSON.
