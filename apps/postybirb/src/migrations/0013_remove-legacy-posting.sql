@@ -1,3 +1,3 @@
-DROP TABLE IF EXISTS `post-event`;--> statement-breakpoint
-DROP TABLE IF EXISTS `post-queue`;--> statement-breakpoint
-DROP TABLE IF EXISTS `post-record`;
+DROP TABLE `post-event`;--> statement-breakpoint
+DROP TABLE `post-queue`;--> statement-breakpoint
+DROP TABLE `post-record`;

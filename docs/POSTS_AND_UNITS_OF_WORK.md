@@ -243,9 +243,8 @@ The UI uses this result for post confirmation and retry previews.
 The legacy `post-record`, `post-event`, and `post-queue` tables and their startup
 history converter have been removed. The table-drop migration discards any
 remaining legacy-only history; existing `post` and `unit-of-work` rows are
-preserved. It also tolerates tables already removed by the reverted cleanup.
-Submission relations and DTOs expose only `post`, not legacy `posts` or
-`postQueueRecord`.
+preserved. Submission relations and DTOs expose only `post`, not legacy `posts`
+or `postQueueRecord`.
 
 Startup maintenance avoids the default full Submission graph: missing
 default options are filtered before loading recovery inputs, order normalization
