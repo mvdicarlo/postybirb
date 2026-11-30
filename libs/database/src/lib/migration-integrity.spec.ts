@@ -191,9 +191,11 @@ describe('migration integrity', () => {
       sqlite.prepare(`PRAGMA table_info("unit-of-work")`).all() as ColumnInfo[]
     ).map((column) => column.name);
     expect(unitOfWorkColumns).toContain('rateLimitedUntil');
-    expect(sqlite.prepare(
-      'SELECT migrationVersion FROM "website-options" WHERE id = ?',
-    ).get('wo1')).toEqual({ migrationVersion: 0 });
+    expect(
+      sqlite
+        .prepare('SELECT migrationVersion FROM "website-options" WHERE id = ?')
+        .get('wo1'),
+    ).toEqual({ migrationVersion: 0 });
 
     sqlite.close();
   });
@@ -228,6 +230,120 @@ describe('migration integrity', () => {
       }
     }
 
+    sqlite.close();
+  });
+
+  it.each([false, true])(
+    'drops legacy posting tables without changing current data (previously dropped: %s)',
+    (previouslyDropped) => {
+      const sqlite = newDatabase();
+      const migrations = loadMigrations();
+      const legacyTables = ['post-event', 'post-queue', 'post-record'];
+      const targetIndex = migrations.findIndex((migration) =>
+        legacyTables.every((table) =>
+          migration.sql.some(
+            (statement) =>
+              statement.trim().startsWith('DROP TABLE') &&
+              statement.includes(`\`${table}\``),
+          ),
+        ),
+      );
+      expect(targetIndex).toBeGreaterThan(0);
+
+      applyMigrations(sqlite, migrations.slice(0, targetIndex));
+      seedAccountGraph(sqlite);
+      seedRow(sqlite, 'submission-file', {
+        id: 'file1',
+        submissionId: 'sub1',
+      });
+      seedRow(sqlite, 'post', {
+        id: 'post1',
+        submissionId: 'sub1',
+        completed: 1,
+        cancelled: 0,
+      });
+      seedRow(sqlite, 'unit-of-work', {
+        id: 'unit1',
+        postId: 'post1',
+        submissionId: 'sub1',
+        accountId: 'acc1',
+        fileId: 'file1',
+        state: 'SUCCEEDED',
+        attempt: 3,
+        data: '{"existing":true}',
+        response: '{"message":"posted"}',
+        url: 'https://example.test/current',
+      });
+      seedRow(sqlite, 'post-record', {
+        id: 'record1',
+        submissionId: 'sub1',
+        state: 'DONE',
+        resumeMode: 'NEW',
+      });
+      seedRow(sqlite, 'post-record', {
+        id: 'record2',
+        submissionId: 'sub1',
+        originPostRecordId: 'record1',
+        state: 'RUNNING',
+        resumeMode: 'CONTINUE',
+      });
+      seedRow(sqlite, 'post-event', {
+        id: 'event1',
+        postRecordId: 'record1',
+        accountId: 'acc1',
+        fileId: 'file1',
+        eventType: 'FILE_POSTED',
+        sourceUrl: 'https://example.test/legacy',
+      });
+      seedRow(sqlite, 'post-queue', {
+        id: 'queue1',
+        submissionId: 'sub1',
+        postRecordId: 'record2',
+      });
+
+      if (previouslyDropped) {
+        for (const table of legacyTables) {
+          sqlite.exec(`DROP TABLE "${table}"`);
+        }
+      }
+
+      const tableNames = () =>
+        (
+          sqlite
+            .prepare(
+              "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name",
+            )
+            .all() as { name: string }[]
+        ).map(({ name }) => name);
+      const retainedTables = tableNames().filter(
+        (table) => !legacyTables.includes(table),
+      );
+      const before = retainedTables.map((table) => ({
+        table,
+        rows: sqlite.prepare(`SELECT * FROM "${table}"`).all(),
+      }));
+
+      applyMigrations(sqlite, migrations.slice(targetIndex));
+
+      expect(tableNames()).toEqual(retainedTables);
+      for (const { table, rows } of before) {
+        expect(sqlite.prepare(`SELECT * FROM "${table}"`).all()).toEqual(rows);
+      }
+      expect(sqlite.pragma('foreign_key_check')).toEqual([]);
+      sqlite.close();
+    },
+  );
+
+  it('creates only the current posting tables on a fresh database', () => {
+    const sqlite = newDatabase();
+    applyMigrations(sqlite, loadMigrations());
+
+    for (const table of ['post-record', 'post-event', 'post-queue']) {
+      expect(tableExists(sqlite, table)).toBe(false);
+    }
+    expect(tableExists(sqlite, 'post')).toBe(true);
+    expect(tableExists(sqlite, 'unit-of-work')).toBe(true);
+    expect(sqlite.pragma('foreign_key_check')).toEqual([]);
     sqlite.close();
   });
 });

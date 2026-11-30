@@ -4,9 +4,6 @@ export * from './database-entity';
 export * from './directory-watcher.entity';
 export * from './file-buffer.entity';
 export * from './notification.entity';
-export * from './post-event.entity';
-export * from './post-queue-record.entity';
-export * from './post-record.entity';
 export * from './post.entity';
 export * from './settings.entity';
 export * from './submission-file.entity';
@@ -17,4 +14,3 @@ export * from './unit-of-work.entity';
 export * from './user-converter.entity';
 export * from './website-data.entity';
 export * from './website-options.entity';
-

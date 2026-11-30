@@ -11,11 +11,6 @@ import type { InferSelectModel } from 'drizzle-orm';
 import { HydrationContext } from '../repositories/base/hydration-context';
 import type { SubmissionSchema } from '../schemas';
 import { DatabaseEntity } from './database-entity';
-import {
-  PostQueueRecord,
-  type PostQueueRecordRow,
-} from './post-queue-record.entity';
-import { PostRecord, type PostRecordRow } from './post-record.entity';
 import { Post, type PostRow } from './post.entity';
 import {
   SubmissionFile,
@@ -28,10 +23,8 @@ import {
 
 export type SubmissionRow = InferSelectModel<typeof SubmissionSchema> & {
   options?: WebsiteOptionsRow[];
-  posts?: PostRecordRow[];
   post?: PostRow;
   files?: SubmissionFileRow[];
-  postQueueRecord?: PostQueueRecordRow;
 };
 
 export class Submission<T extends ISubmissionMetadata = ISubmissionMetadata>
@@ -43,8 +36,6 @@ export class Submission<T extends ISubmissionMetadata = ISubmissionMetadata>
   public type: SubmissionType;
 
   public options!: WebsiteOptions[];
-
-  public postQueueRecord?: PostQueueRecord;
 
   public isScheduled: boolean;
 
@@ -61,8 +52,6 @@ export class Submission<T extends ISubmissionMetadata = ISubmissionMetadata>
   public files!: SubmissionFile[];
 
   public metadata: T;
-
-  public posts!: PostRecord[];
 
   public post?: Post;
 
@@ -97,7 +86,6 @@ export class Submission<T extends ISubmissionMetadata = ISubmissionMetadata>
       updatedAt: this.updatedAt,
       type: this.type,
       options: this.options,
-      postQueueRecord: this.postQueueRecord,
       isScheduled: this.isScheduled,
       isTemplate: this.isTemplate,
       isMultiSubmission: this.isMultiSubmission,
@@ -106,7 +94,6 @@ export class Submission<T extends ISubmissionMetadata = ISubmissionMetadata>
       schedule: this.schedule,
       files: this.files,
       metadata: this.metadata,
-      posts: this.posts,
       post: this.post,
       dependsOn: [...this.dependsOn],
       order: this.order,
@@ -118,9 +105,7 @@ export class Submission<T extends ISubmissionMetadata = ISubmissionMetadata>
       ...(this.toObject() as unknown as ISubmissionDto),
       files: this.files?.map((f) => f.toDTO()),
       options: this.options?.map((o) => o.toDTO()),
-      posts: this.posts?.map((p) => p.toDTO()),
       post: this.post?.toDTO(),
-      postQueueRecord: this.postQueueRecord?.toDTO(),
       validations: [],
     };
     return dto;
@@ -142,16 +127,10 @@ export class Submission<T extends ISubmissionMetadata = ISubmissionMetadata>
       row.id,
       () => new Submission<TM>(row as unknown as Partial<ISubmission<TM>>),
       (e) => {
-        if (row.options) e.options = ctx.hydrateMany(WebsiteOptions, row.options);
+        if (row.options)
+          e.options = ctx.hydrateMany(WebsiteOptions, row.options);
         if (row.files) e.files = ctx.hydrateMany(SubmissionFile, row.files);
-        if (row.posts) e.posts = ctx.hydrateMany(PostRecord, row.posts);
         if (row.post) e.post = ctx.hydrateOne(Post, row.post);
-        if (row.postQueueRecord) {
-          e.postQueueRecord = ctx.hydrateOne(
-            PostQueueRecord,
-            row.postQueueRecord,
-          );
-        }
       },
     );
   }
