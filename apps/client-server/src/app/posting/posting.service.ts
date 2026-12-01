@@ -88,11 +88,11 @@ export class PostingService implements OnModuleInit {
     ) { }
 
     public onModuleInit(): void {
-        void this.clearOldPostingData();
+        this.clearOldPostingData();
     }
 
     @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)
-    public async clearOldPostingData(): Promise<void> {
+    public async clearOldPostingData() {
         try {
             const cutoff = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString();
             const cleared = await this.unitOfWorkRepository.clearOldPostingData(cutoff);
