@@ -240,6 +240,14 @@ The UI uses this result for post confirmation and retry previews.
 
 ## Database migration and startup maintenance
 
+Posting payload cleanup runs daily at midnight and is started without awaiting
+it in `PostingService.onModuleInit()`. Units last updated more than 14 days ago
+have their stored request `data` cleared and their `response` reduced to
+`sourceUrl` / `sourceUrls` (or cleared if neither is present). Lifecycle state,
+the separate `url` field, and timestamps remain unchanged. Recent retries keep
+their payloads for a full two weeks, regardless of when the unit was created.
+Cleanup failures are logged without preventing startup.
+
 The legacy `post-record`, `post-event`, and `post-queue` tables and their startup
 history converter have been removed. The table-drop migration discards any
 remaining legacy-only history; existing `post` and `unit-of-work` rows are

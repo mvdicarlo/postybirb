@@ -8,6 +8,7 @@ import {
   UnitOfWorkRepository,
   WebsiteOptionsRepository,
 } from '@postybirb/database';
+import type { PostyBirbLogger } from '@postybirb/logger';
 import type {
   ISubmissionMetadata,
   IWebsiteFormFields,
@@ -154,6 +155,56 @@ describe('PostingService', () => {
       order: 0,
     });
   }
+
+  it('starts posting data cleanup without awaiting it during module initialization', async () => {
+    let finishCleanup!: () => void;
+    const cleanup = jest.spyOn(service, 'clearOldPostingData').mockReturnValue(
+      new Promise<void>((resolve) => {
+        finishCleanup = resolve;
+      }),
+    );
+
+    expect(service.onModuleInit()).toBeUndefined();
+    expect(cleanup).toHaveBeenCalledTimes(1);
+
+    finishCleanup();
+    await cleanup.mock.results[0].value;
+  });
+
+  it('cleans posting data using a cutoff exactly two weeks before now', async () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(
+      new Date('2026-11-30T12:00:00.000Z').getTime(),
+    );
+    const cleanup = jest
+      .spyOn(UnitOfWorkRepository.prototype, 'clearOldPostingData')
+      .mockResolvedValue(0);
+    try {
+      await service.clearOldPostingData();
+      expect(cleanup).toHaveBeenCalledWith('2026-11-16T12:00:00.000Z');
+    } finally {
+      cleanup.mockRestore();
+      now.mockRestore();
+    }
+  });
+
+  it('logs cleanup failures without rejecting the background startup task', async () => {
+    const error = new Error('cleanup failed');
+    const cleanup = jest
+      .spyOn(UnitOfWorkRepository.prototype, 'clearOldPostingData')
+      .mockRejectedValue(error);
+    const logger = Reflect.get(service, 'logger') as PostyBirbLogger;
+    const logError = jest.spyOn(logger, 'withError').mockReturnValue(logger);
+    const logMessage = jest.spyOn(logger, 'error').mockImplementation(() => {});
+    try {
+      await expect(service.clearOldPostingData()).resolves.toBeUndefined();
+      expect(logError).toHaveBeenCalledWith(error);
+      expect(logMessage).toHaveBeenCalledWith('Failed to clear old posting data');
+    } finally {
+      cleanup.mockRestore();
+      logError.mockRestore();
+      logMessage.mockRestore();
+    }
+  });
 
   it('runs due schedules oldest first while skipping active and future posts', async () => {
     const now = Date.now();

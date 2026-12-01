@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Inject, Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import {
@@ -58,7 +58,7 @@ export interface PostingDryRun extends IncompleteWork {
 }
 
 @Injectable()
-export class PostingService {
+export class PostingService implements OnModuleInit {
     private readonly logger: PostyBirbLogger = Logger(PostingService.name);
 
     protected readonly submissionRepository = new SubmissionRepository();
@@ -86,6 +86,23 @@ export class PostingService {
         @Inject(EventEmitter2)
         private readonly eventEmitter?: EventEmitter2,
     ) { }
+
+    public onModuleInit(): void {
+        this.clearOldPostingData();
+    }
+
+    @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)
+    public async clearOldPostingData() {
+        try {
+            const cutoff = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString();
+            const cleared = await this.unitOfWorkRepository.clearOldPostingData(cutoff);
+            if (cleared > 0) {
+                this.logger.info(`Cleared old posting data from ${cleared} units of work`);
+            }
+        } catch (error) {
+            this.logger.withError(error).error('Failed to clear old posting data');
+        }
+    }
 
     public async arePostsPaused(): Promise<boolean> {
         return (await this.getPauseReason()) !== null;
