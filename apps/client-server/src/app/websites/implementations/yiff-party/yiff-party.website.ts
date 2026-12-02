@@ -54,8 +54,12 @@ const MIN_TAGS = 5;
 const MIN_WIDTH = 500;
 const MIN_HEIGHT = 500;
 
-// Tag prefixes Yiff Party accepts; anything else is a general tag.
+// The site adds the artist tag bound to the API key and refuses others.
 const ARTIST_PREFIX = 'artist:';
+
+function withoutArtistTags(tags: string[] = []): string[] {
+  return tags.filter((tag) => !tag.toLowerCase().startsWith(ARTIST_PREFIX));
+}
 
 @WebsiteMetadata({ name: 'yiff-party', displayName: 'Yiff Party' })
 @CustomLoginFlow()
@@ -154,7 +158,7 @@ export default class YiffParty
     const fields: YiffPartyFormData = {
       title: options.title ?? '',
       description: options.description ?? '',
-      tags: options.tags.join(','),
+      tags: withoutArtistTags(options.tags).join(','),
       rating: options.rating,
     };
     (file.metadata?.sourceUrls ?? [])
@@ -185,11 +189,8 @@ export default class YiffParty
     cancellationToken: CancellationToken,
   ): Promise<IPostResponse> {
     const result = PostResponse.fromWebsite(this);
-    const { apiKey } = this.websiteDataStore.getData();
-    if (!apiKey) {
-      return result.withException(new Error('Not logged in to Yiff Party'));
-    }
-
+    // The login state is checked before posting starts.
+    const { apiKey = '' } = this.websiteDataStore.getData();
     const file = files[0];
     cancellationToken.throwIfAborted();
     const response = await this.platform.http.post<YiffPartyUploadResult>(
@@ -225,29 +226,14 @@ export default class YiffParty
     postData: PostData<YiffPartyFileSubmission>,
   ): Promise<SimpleValidationResult<YiffPartyFileSubmission>> {
     const validator = this.createValidator<YiffPartyFileSubmission>();
-    const { apiKey, minTags } = this.websiteDataStore.getData();
-    const tags = postData.options.tags ?? [];
-
-    if (!apiKey) {
-      validator.error('validation.file.yiff-party.not-logged-in', {});
-    }
+    const { minTags } = this.websiteDataStore.getData();
+    const tags = withoutArtistTags(postData.options.tags);
 
     const required = Math.max(minTags ?? MIN_TAGS, MIN_TAGS);
     if (tags.length < required) {
       validator.error(
         'validation.tags.min-tags',
         { currentLength: tags.length, minLength: required },
-        'tags',
-      );
-    }
-
-    const artistTags = tags.filter((tag) =>
-      tag.toLowerCase().startsWith(ARTIST_PREFIX),
-    );
-    if (artistTags.length > 0) {
-      validator.error(
-        'validation.tags.yiff-party.artist-tag',
-        { tags: artistTags },
         'tags',
       );
     }

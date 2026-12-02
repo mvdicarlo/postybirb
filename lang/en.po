@@ -21,17 +21,9 @@ msgstr "({fileName}) Alt text length is greater then maximum ({currentLength} / 
 msgid "({fileSizeString}) is too large (max {maxFileSizeString}) and an attempt will be made to reduce size when posting"
 msgstr "({fileSizeString}) is too large (max {maxFileSizeString}) and an attempt will be made to reduce size when posting"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
-msgid "Add your Yiff Party API key in the account settings."
-msgstr "Add your Yiff Party API key in the account settings."
-
 #: apps/postybirb-ui/src/components/website-login-views/yiff-party/yiff-party-login-view.tsx
 msgid "Apply for a Yiff Party artist API key"
 msgstr "Apply for a Yiff Party artist API key"
-
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
-msgid "Yiff Party adds your artist tag by itself, remove these tags"
-msgstr "Yiff Party adds your artist tag by itself, remove these tags"
 
 #. placeholder {0}: tag.post_count
 #: apps/postybirb-ui/src/components/website-components/e621/e621-tag-search-provider.tsx

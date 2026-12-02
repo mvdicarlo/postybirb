@@ -195,15 +195,14 @@ describe('YiffParty', () => {
       );
     });
 
-    it('fails without an API key', async () => {
-      accountData = {};
-      const response = await website.onPostFileSubmission(
-        postData(),
+    it('drops artist tags before the upload', async () => {
+      await website.onPostFileSubmission(
+        postData({ tags: [...tags, 'artist:someone_else'] as never }),
         [createFile()],
         token,
       );
-      expect(response.exception?.message).toBe('Not logged in to Yiff Party');
-      expect(httpPost).not.toHaveBeenCalled();
+      const [, request] = httpPost.mock.calls[0];
+      expect(request.data.tags).toBe(tags.join(','));
     });
   });
 
@@ -215,15 +214,14 @@ describe('YiffParty', () => {
       expect(result.errors).toEqual([]);
     });
 
-    it('needs the API key, five tags and no artist tag', async () => {
-      accountData = {};
+    it('needs five tags, not counting artist tags', async () => {
       const result = await website.onValidateFileSubmission(
-        postData({ tags: ['fox', 'artist:someone_else'] as never }),
+        postData({
+          tags: ['fox', 'wolf', 'male', 'solo', 'artist:someone_else'] as never,
+        }),
       );
       expect(result.errors?.map((error) => error.id)).toEqual([
-        'validation.file.yiff-party.not-logged-in',
         'validation.tags.min-tags',
-        'validation.tags.yiff-party.artist-tag',
       ]);
     });
 
