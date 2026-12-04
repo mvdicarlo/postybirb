@@ -254,4 +254,10 @@ export interface ValidationMessages {
   'validation.file.tailspace.comic-unavailable': object;
 
   'validation.file.tailspace.comic-ignores-post-fields': object;
+
+  'validation.file.yiff-party.min-dimensions': {
+    fileName: string;
+    minWidth: number;
+    minHeight: number;
+  };
 }

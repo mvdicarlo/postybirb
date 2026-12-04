@@ -473,6 +473,16 @@ export const TranslationMessages: TranslationsMap = {
       and tags are not used.
     </Trans>
   ),
+
+  'validation.file.yiff-party.min-dimensions': (props) => {
+    const { fileName, minWidth, minHeight } = props;
+    return (
+      <Trans>
+        {fileName} is too small for Yiff Party (minimum {minWidth} by{' '}
+        {minHeight} pixels)
+      </Trans>
+    );
+  },
 };
 
 export function ValidationTranslation({
