@@ -1,11 +1,15 @@
-import { DescriptionField, RatingField } from '@postybirb/form-builder';
+import {
+  DescriptionField,
+  RatingField,
+  TagField,
+} from '@postybirb/form-builder';
 import {
   DescriptionType,
   DescriptionValue,
   SubmissionRating,
+  TagValue,
 } from '@postybirb/types';
 import { BaseWebsiteOptions } from '../../../models/base-website-options';
-import { TagCase, TagCaseField } from '../../../models/tag-case';
 
 export class TwitterMessageSubmission extends BaseWebsiteOptions {
   @DescriptionField({
@@ -15,8 +19,8 @@ export class TwitterMessageSubmission extends BaseWebsiteOptions {
   })
   declare description: DescriptionValue;
 
-  @TagCaseField()
-  tagCase: TagCase = 'snake';
+  @TagField({ showTagCase: true, defaultTagCase: 'snake' })
+  declare tags: TagValue;
 
   @RatingField({
     options: [

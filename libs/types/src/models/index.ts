@@ -31,6 +31,7 @@ export * from './submission/submission.interface';
 export * from './submission/validation-result.type';
 export * from './submission/website-form-fields.interface';
 export * from './tag/default-tag-value';
+export * from './tag/tag-case';
 export * from './tag/tag-converter.interface';
 export * from './tag/tag-group.interface';
 export * from './tag/tag-value.type';

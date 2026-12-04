@@ -1,28 +1,10 @@
-import { SelectField } from '@postybirb/form-builder';
-
 /**
  * How a tag made of several words is written on websites whose tags cannot
  * hold spaces.
  */
 export type TagCase = 'snake' | 'camel' | 'pascal' | 'lower';
 
-/**
- * Lets the user pick the {@link TagCase} of a website. Put it on a `tagCase`
- * property, `BaseWebsiteOptions.getProcessedTags` reads it from there.
- */
-export function TagCaseField(layout: { section?: string } = {}) {
-  return SelectField({
-    ...layout,
-    label: 'tagCase',
-    options: [
-      { value: 'snake', label: 'snake_case' },
-      { value: 'camel', label: 'camelCase' },
-      { value: 'pascal', label: 'PascalCase' },
-      { value: 'lower', label: 'lowercase' },
-    ],
-    span: 6,
-  });
-}
+export const TagCases: TagCase[] = ['snake', 'camel', 'pascal', 'lower'];
 
 function capitalize(word: string): string {
   return word.replace(/^\p{Ll}/u, (letter) => letter.toUpperCase());

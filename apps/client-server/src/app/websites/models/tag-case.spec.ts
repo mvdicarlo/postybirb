@@ -1,3 +1,4 @@
+import { applyTagCase } from '@postybirb/types';
 import { BlueskyFileSubmission } from '../implementations/bluesky/models/bluesky-file-submission';
 import { InstagramFileSubmission } from '../implementations/instagram/models/instagram-file-submission';
 import { MegalodonFileSubmission } from '../implementations/megalodon/models/megalodon-file-submission';
@@ -5,7 +6,6 @@ import { MisskeyFileSubmission } from '../implementations/misskey/models/misskey
 import { TwitterFileSubmission } from '../implementations/twitter/models/twitter-file-submission';
 import { BaseWebsiteOptions } from './base-website-options';
 import { DefaultWebsiteOptions } from './default-website-options';
-import { applyTagCase } from './tag-case';
 
 describe('applyTagCase', () => {
   it('should leave the tag as is in snake case or when unset', () => {
@@ -57,41 +57,37 @@ describe('tag case option', () => {
     ['Twitter', TwitterFileSubmission],
   ])('should be offered by %s and default to snake case', async (_, Model) => {
     const options = Object.assign(new Model(), { tags });
-    const field = options.getFormFields().tagCase;
+    const field = options.getFormFieldFor('tags');
 
-    expect(field.formField).toBe('select');
-    expect(field.defaultValue).toBe('snake');
-    expect(field).toMatchObject({
-      options: [
-        { value: 'snake' },
-        { value: 'camel' },
-        { value: 'pascal' },
-        { value: 'lower' },
-      ],
-    });
+    expect(field.formField).toBe('tag');
+    expect(field.showTagCase).toBe(true);
+    expect(field.defaultTagCase).toBe('snake');
     expect(await options.getProcessedTags()).toEqual(['blue_sky_fox', 'furry']);
   });
 
   it('should not be offered by websites that did not ask for it', async () => {
-    const options = new BaseWebsiteOptions({ tags });
+    const options = new BaseWebsiteOptions({
+      tags: { ...tags, tagCase: 'pascal' },
+    });
 
-    expect(options.getFormFields().tagCase).toBeUndefined();
+    expect(options.getFormFieldFor('tags').showTagCase).toBeFalsy();
     expect(await options.getProcessedTags()).toEqual(['blue_sky_fox', 'furry']);
   });
 
   it('should write the tags in the chosen case', async () => {
     const camel = Object.assign(new MegalodonFileSubmission(), {
-      tags,
-      tagCase: 'camel',
+      tags: { ...tags, tagCase: 'camel' },
     });
     const pascal = Object.assign(new BlueskyFileSubmission(), {
-      tags,
-      tagCase: 'pascal',
+      tags: { ...tags, tagCase: 'pascal' },
     });
 
     const lower = Object.assign(new TwitterFileSubmission(), {
-      tags: { overrideDefault: true, tags: ['Furry Art', 'furry'] },
-      tagCase: 'lower',
+      tags: {
+        overrideDefault: true,
+        tags: ['Furry Art', 'furry'],
+        tagCase: 'lower',
+      },
     });
 
     expect(await camel.getProcessedTags()).toEqual(['blueSkyFox', 'furry']);
@@ -99,10 +95,19 @@ describe('tag case option', () => {
     expect(await lower.getProcessedTags()).toEqual(['furryart', 'furry']);
   });
 
+  it('should use the default case of the field until one is picked', async () => {
+    const options = Object.assign(new BlueskyFileSubmission(), { tags });
+    const field = options.getFormFieldFor('tags');
+    jest
+      .spyOn(options, 'getFormFieldFor')
+      .mockReturnValue({ ...field, defaultTagCase: 'pascal' } as never);
+
+    expect(await options.getProcessedTags()).toEqual(['BlueSkyFox', 'Furry']);
+  });
+
   it('should apply the case to the output of a tag converter', async () => {
     const options = Object.assign(new MisskeyFileSubmission(), {
-      tags,
-      tagCase: 'pascal',
+      tags: { ...tags, tagCase: 'pascal' },
     });
     const convert = async (tag: string) =>
       tag === 'furry' ? 'anthro art' : tag;
@@ -115,8 +120,11 @@ describe('tag case option', () => {
 
   it('should keep the chosen case when the defaults are merged', async () => {
     const options = Object.assign(new InstagramFileSubmission(), {
-      tags: { overrideDefault: false, tags: ['blue sky fox'] },
-      tagCase: 'camel',
+      tags: {
+        overrideDefault: false,
+        tags: ['blue sky fox'],
+        tagCase: 'camel',
+      },
     });
     const merged = options.mergeDefaults(
       new DefaultWebsiteOptions({

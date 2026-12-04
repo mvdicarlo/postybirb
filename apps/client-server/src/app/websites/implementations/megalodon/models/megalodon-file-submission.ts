@@ -14,7 +14,6 @@ import {
   TagValue,
 } from '@postybirb/types';
 import { BaseWebsiteOptions } from '../../../models/base-website-options';
-import { TagCase, TagCaseField } from '../../../models/tag-case';
 
 export class MegalodonFileSubmission extends BaseWebsiteOptions {
   @DescriptionField<MegalodonAccountData>({
@@ -39,15 +38,14 @@ export class MegalodonFileSubmission extends BaseWebsiteOptions {
 
   @TagField({
     spaceReplacer: '_',
+    showTagCase: true,
+    defaultTagCase: 'snake',
   })
   tags: TagValue = DefaultTagValue();
 
   override processTag(tag: string) {
     return `${tag.replaceAll(/\s+/g, '_')}`;
   }
-
-  @TagCaseField()
-  tagCase: TagCase = 'snake';
 
   @SelectField({
     label: 'visibility',
