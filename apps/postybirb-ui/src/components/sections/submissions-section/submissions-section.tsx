@@ -13,9 +13,10 @@ import { IconArchive, IconFiles, IconMessage } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { tinykeys } from 'tinykeys';
 import {
-    DeleteSelectedKeybinding,
-    toTinykeysFormat,
+  DeleteSelectedKeybinding,
+  toTinykeysFormat,
 } from '../../../config/keybindings';
+import { SUBMISSION_FILE_ACCEPT } from '../../../config/submission-file-types';
 import { useSubmissionsLoading } from '../../../stores/entity/submission-store';
 import type { SubmissionRecord } from '../../../stores/records';
 import { useSubmissionHistoryDrawerStore } from '../../../stores/ui/submission-history-drawer-store';
@@ -24,10 +25,10 @@ import { ArchivedSubmissionList } from './archived-submission-list';
 import { SubmissionsProvider } from './context';
 import { FileSubmissionModal } from './file-submission-modal';
 import {
-    useGlobalDropzone,
-    useSubmissionHandlers,
-    useSubmissions,
-    useSubmissionSelection,
+  useGlobalDropzone,
+  useSubmissionHandlers,
+  useSubmissions,
+  useSubmissionSelection,
 } from './hooks';
 import { PostConfirmModal } from './post-confirm-modal';
 import { PostPreviewModal } from './post-preview-modal';
@@ -233,7 +234,7 @@ export function SubmissionsSection({
           multiple
           className="postybirb__submission__file_input"
           onChange={handleFileChange}
-          accept="image/*,video/*,audio/*,.gif,.webp,.png,.jpg,.jpeg,.pdf,.txt,.doc,.docx"
+          accept={SUBMISSION_FILE_ACCEPT.join(',')}
         />
       )}
 
@@ -301,7 +302,6 @@ export function SubmissionsSection({
           <ArchivedSubmissionList submissionType={submissionType} />
         )}
       </SubmissionsProvider>
-
     </Box>
   );
 }
