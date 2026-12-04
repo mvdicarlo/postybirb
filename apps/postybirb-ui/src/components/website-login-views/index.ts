@@ -57,6 +57,7 @@ const loginViewRegistry: Record<string, LoginViewComponent<any>> = {
   Tailspace: TailspaceLoginView,
   Telegram: TelegramLoginView,
   Twitter: TwitterLoginView,
+  Wafrn: MegalodonLoginView,
   YiffParty: YiffPartyLoginView,
   e621: E621LoginView,
 };
