@@ -29,7 +29,7 @@ export function getDefaultTitle(filename: string): string {
  */
 export async function generateThumbnail(
   file: Blob,
-  maxSize = 100
+  maxSize = 100,
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new window.Image();
@@ -74,7 +74,7 @@ export async function generateThumbnail(
           }
         },
         'image/jpeg',
-        0.7 // 70% quality is plenty for thumbnails
+        0.7, // 70% quality is plenty for thumbnails
       );
     };
 
@@ -87,19 +87,3 @@ export async function generateThumbnail(
     img.src = originalUrl;
   });
 }
-
-// Reuse mime types from old uploader
-export const TEXT_MIME_TYPES = [
-  'text/plain',
-  'text/html',
-  'text/css',
-  'text/javascript',
-  'application/json',
-  'application/xml',
-  'text/*',
-  'application/rtf',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'application/msword',
-];
-
-export const VIDEO_MIME_TYPES = ['video/mp4', 'video/x-m4v', 'video/*'];
