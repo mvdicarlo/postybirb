@@ -23,6 +23,8 @@ export class InstagramFileSubmission extends BaseWebsiteOptions {
 
   @TagField({
     maxTags: 30,
+    showTagCase: true,
+    defaultTagCase: 'snake',
   })
   tags: TagValue = DefaultTagValue();
 

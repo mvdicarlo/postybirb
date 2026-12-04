@@ -9,11 +9,19 @@ import {
   Checkbox,
   Group,
   Pill,
+  Select,
   TagsInput,
   Text,
 } from '@mantine/core';
 import { TagFieldType } from '@postybirb/form-builder';
-import { DefaultTagValue, Tag, TagValue } from '@postybirb/types';
+import {
+  applyTagCase,
+  DefaultTagValue,
+  Tag,
+  TagCase,
+  TagCases,
+  TagValue,
+} from '@postybirb/types';
 import { IconArrowRight } from '@tabler/icons-react';
 import { flatten, uniq } from 'lodash';
 import { useMemo } from 'react';
@@ -34,6 +42,21 @@ import { FieldLabel } from './field-label';
 import { FormFieldProps } from './form-field.type';
 
 const TAG_GROUP_LABEL = 'GROUP:';
+
+/* eslint-disable lingui/no-unlocalized-strings */
+/**
+ * Used to show what a tag case looks like when the user has no tag made of
+ * several words yet.
+ */
+const TAG_CASE_EXAMPLE = 'blue sky fox';
+
+const TAG_CASE_NAMES: Record<TagCase, string> = {
+  snake: 'snake_case',
+  camel: 'camelCase',
+  pascal: 'PascalCase',
+  lower: 'lowercase',
+};
+/* eslint-enable lingui/no-unlocalized-strings */
 
 /**
  * Check if all tags in a group are already in the current tag list.
@@ -127,6 +150,22 @@ export function TagField({
     }
   };
 
+  // Tag case select, shown on websites whose tag field offers it
+  const tagCase: TagCase =
+    fieldValue.tagCase ?? field.defaultTagCase ?? 'snake';
+  const tagCaseOptions = useMemo(() => {
+    if (!field.showTagCase) return [];
+    const example =
+      allTags.find((tag) => /\S\s+\S/.test(tag.trim())) ?? TAG_CASE_EXAMPLE;
+    return TagCases.map((value) => {
+      const written = applyTagCase(example.trim(), value);
+      const shown = field.spaceReplacer
+        ? written.replace(/\s+/g, field.spaceReplacer)
+        : written;
+      return { value, label: `${TAG_CASE_NAMES[value]} (${shown})` };
+    });
+  }, [field.showTagCase, field.spaceReplacer, allTags]);
+
   const totalTags = overrideDefault ? tagValue.length : allTags.length;
 
   return (
@@ -150,6 +189,26 @@ export function TagField({
             label={
               <Trans context="override-default">Ignore default tags</Trans>
             }
+          />
+        )}
+
+        {field.showTagCase && (
+          <Select
+            mb="xs"
+            size="xs"
+            allowDeselect={false}
+            disabled={disabled}
+            label={<Trans>Tag case</Trans>}
+            data={tagCaseOptions}
+            value={tagCase}
+            onChange={(value) => {
+              if (value) {
+                setValue(fieldName, {
+                  ...fieldValue,
+                  tagCase: value as TagCase,
+                });
+              }
+            }}
           />
         )}
 

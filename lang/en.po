@@ -4058,6 +4058,10 @@ msgstr "tag converter"
 msgid "Tag Converters"
 msgstr "Tag Converters"
 
+#: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/account-selection/form/fields/tag-field.tsx
+msgid "Tag case"
+msgstr "Tag case"
+
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/tag-converters-tour.tsx
 msgid "Tag converters automatically replace tags on a per-website basis. Useful when different sites use different tag names for the same concept."
 msgstr "Tag converters automatically replace tags on a per-website basis. Useful when different sites use different tag names for the same concept."

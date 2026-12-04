@@ -38,6 +38,8 @@ export class MegalodonFileSubmission extends BaseWebsiteOptions {
 
   @TagField({
     spaceReplacer: '_',
+    showTagCase: true,
+    defaultTagCase: 'snake',
   })
   tags: TagValue = DefaultTagValue();
 

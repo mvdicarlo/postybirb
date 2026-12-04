@@ -1,3 +1,4 @@
+import { TagCase } from './tag-case';
 import { Tag } from './tag.type';
 
 /**
@@ -17,4 +18,10 @@ export type TagValue = {
    * @type {Tag[]}
    */
   tags: Tag[];
+  /**
+   * How tags made of several words are written, on websites whose tag field
+   * offers it (`showTagCase`). Unset means the field's `defaultTagCase`.
+   * @type {TagCase}
+   */
+  tagCase?: TagCase;
 };

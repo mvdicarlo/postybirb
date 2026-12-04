@@ -63,6 +63,8 @@ export class BlueskyFileSubmission extends BaseWebsiteOptions {
 
   @TagField({
     spaceReplacer: '_',
+    showTagCase: true,
+    defaultTagCase: 'snake',
   })
   tags: TagValue = DefaultTagValue();
 

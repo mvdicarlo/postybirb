@@ -12,6 +12,7 @@ import {
   TitleFieldType,
 } from '@postybirb/form-builder';
 import {
+  applyTagCase,
   DefaultDescriptionValue,
   DefaultTagValue,
   DescriptionValue,
@@ -90,6 +91,7 @@ export class BaseWebsiteOptions implements IWebsiteFormFields {
         : {
             overrideDefault: Boolean(this.tags.overrideDefault),
             tags: [...this.tags.tags, ...options.tags.tags],
+            tagCase: this.tags.tagCase,
           },
       description: this.description.overrideDefault
         ? { ...this.description }
@@ -153,6 +155,10 @@ export class BaseWebsiteOptions implements IWebsiteFormFields {
       return [];
     }
 
+    const tagCase = tagsField.showTagCase
+      ? (this.tags.tagCase ?? tagsField.defaultTagCase)
+      : undefined;
+
     return uniq(
       (
         await Promise.all(
@@ -162,6 +168,7 @@ export class BaseWebsiteOptions implements IWebsiteFormFields {
             .map((tag) => additionalProcessor?.(tag) ?? Promise.resolve(tag)), // Mostly for tag converter insert
         )
       )
+        .map((tag) => applyTagCase(tag, tagCase))
         .map((tag) =>
           tagsField.spaceReplacer
             ? tag.replace(/\s/g, tagsField.spaceReplacer)
