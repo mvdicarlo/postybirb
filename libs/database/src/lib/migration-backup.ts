@@ -7,10 +7,9 @@ import { basename, dirname, join } from 'path';
 const logger = Logger('DatabaseBackup');
 
 /**
- * Number of timestamped pre-migration backups to retain. Older backups beyond
- * this count are pruned after each successful backup.
+ * Number of timestamped pre-migration backups to retain per database.
  */
-const MAX_BACKUPS = 5;
+const MAX_BACKUPS = 3;
 
 /**
  * Name of the subfolder (alongside the database file) that holds pre-migration
@@ -24,13 +23,16 @@ const BACKUP_DIR_NAME = 'backups';
  */
 const MIGRATIONS_TABLE = '__drizzle_migrations';
 
+// Schema and data migrations on the same connection share the original snapshot.
+const backedUpDatabases = new WeakSet<Database.Database>();
+
 /**
- * Creates a timestamped, consistent backup of the database file when one or
- * more migrations are pending.
+ * Prunes older snapshots on startup, creating a new snapshot first if an
+ * existing database has pending schema migrations.
  *
  * This is a safety net against migrations that unexpectedly destroy data (for
  * example a table rebuild that triggers `ON DELETE CASCADE`). The backup is
- * taken before {@link migrate} runs, so a damaged migration can always be
+ * taken before the migrator runs, so a damaged migration can be
  * recovered from the most recent snapshot.
  *
  * Backup failures never block startup — the migration remains the source of
@@ -39,22 +41,27 @@ const MIGRATIONS_TABLE = '__drizzle_migrations';
  * @param sqlite - The opened better-sqlite3 connection.
  * @param databasePath - Absolute path to the database file being backed up.
  * @param migrationsFolder - Folder containing the drizzle migrations.
+ * @param databaseExistedBefore - Whether the database existed before opening it.
  */
-export function backupBeforePendingMigrations(
+export function prepareMigrationBackup(
   sqlite: Database.Database,
   databasePath: string,
   migrationsFolder: string,
+  databaseExistedBefore: boolean,
 ): void {
   try {
-    if (!hasPendingMigrations(sqlite, migrationsFolder)) {
-      return;
+    if (
+      databaseExistedBefore &&
+      hasPendingMigrations(sqlite, migrationsFolder)
+    ) {
+      backupBeforeDataMigration(sqlite, databasePath);
+    } else {
+      pruneOldBackups(databasePath);
     }
-
-    backupBeforeDataMigration(sqlite, databasePath);
   } catch (err) {
     logger
       .withError(err)
-      .error('Failed to create pre-migration database backup');
+      .error('Failed to check for pending database migrations');
   }
 }
 
@@ -62,18 +69,24 @@ export function backupBeforeDataMigration(
   sqlite: Database.Database,
   databasePath: string,
 ): void {
+  if (backedUpDatabases.has(sqlite)) {
+    return;
+  }
+
   try {
     const backupPath = createBackup(sqlite, databasePath);
+    backedUpDatabases.add(sqlite);
     logger
       .withMetadata({ backupPath })
       .info('Created pre-migration database backup');
-
-    pruneOldBackups(databasePath);
   } catch (err) {
     logger
       .withError(err)
       .error('Failed to create pre-migration database backup');
+    return;
   }
+
+  pruneOldBackups(databasePath);
 }
 
 /**
@@ -114,13 +127,8 @@ function getLastAppliedFolderMillis(sqlite: Database.Database): number {
   }
 }
 
-/**
- * Returns the directory that holds pre-migration backups, creating it if needed.
- */
 function getBackupDir(databasePath: string): string {
-  const backupDir = join(dirname(databasePath), BACKUP_DIR_NAME);
-  mkdirSync(backupDir, { recursive: true });
-  return backupDir;
+  return join(dirname(databasePath), BACKUP_DIR_NAME);
 }
 
 /**
@@ -128,13 +136,12 @@ function getBackupDir(databasePath: string): string {
  * which is safe regardless of journal mode and does not require the connection
  * to be idle. Returns the backup file path.
  */
-function createBackup(
-  sqlite: Database.Database,
-  databasePath: string,
-): string {
+function createBackup(sqlite: Database.Database, databasePath: string): string {
+  const backupDir = getBackupDir(databasePath);
+  mkdirSync(backupDir, { recursive: true });
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
   const backupPath = join(
-    getBackupDir(databasePath),
+    backupDir,
     `${basename(databasePath)}.backup-${timestamp}.sqlite`,
   );
   // Escape single quotes for the SQL string literal (paths are app-controlled,
@@ -151,13 +158,31 @@ function createBackup(
 function pruneOldBackups(databasePath: string): void {
   const backupDir = getBackupDir(databasePath);
   const prefix = `${basename(databasePath)}.backup-`;
+  const timestampedBackup =
+    /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z\.sqlite$/;
 
-  const backups = readdirSync(backupDir)
-    .filter((name) => name.startsWith(prefix) && name.endsWith('.sqlite'))
-    .map((name) => join(backupDir, name))
-    .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+  try {
+    if (!statSync(backupDir, { throwIfNoEntry: false })) {
+      return;
+    }
 
-  for (const stale of backups.slice(MAX_BACKUPS)) {
-    rmSync(stale, { force: true });
+    const backups = readdirSync(backupDir, { withFileTypes: true })
+      .filter(
+        (entry) =>
+          entry.isFile() &&
+          entry.name.startsWith(prefix) &&
+          timestampedBackup.test(entry.name.slice(prefix.length)),
+      )
+      .map(({ name }) => name)
+      .sort()
+      .reverse();
+
+    for (const stale of backups.slice(MAX_BACKUPS)) {
+      rmSync(join(backupDir, stale), { force: true });
+    }
+  } catch (err) {
+    logger
+      .withError(err)
+      .error('Failed to prune old pre-migration database backups');
   }
 }
