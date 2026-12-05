@@ -21,6 +21,8 @@ export type ColorScheme = 'light' | 'dark' | 'auto';
  */
 export type SubmissionViewMode = 'compact' | 'detailed';
 
+export type DescriptionEditorViewMode = 'default' | 'contrast';
+
 /**
  * Valid Mantine primary colors.
  */
@@ -53,6 +55,8 @@ interface AppearanceState {
 
   /** Submission card view mode (compact/detailed) */
   submissionViewMode: SubmissionViewMode;
+
+  descriptionEditorViewMode: DescriptionEditorViewMode;
 }
 
 /**
@@ -70,6 +74,10 @@ interface AppearanceActions {
 
   /** Toggle submission view mode between compact and detailed */
   toggleSubmissionViewMode: () => void;
+
+  toggleDescriptionEditorViewMode: () => void;
+
+  setDescriptionEditorViewMode: (mode: DescriptionEditorViewMode) => void;
 
   /** Reset appearance state */
   resetAppearance: () => void;
@@ -100,6 +108,7 @@ const initialState: AppearanceState = {
   colorScheme: 'auto',
   primaryColor: 'teal',
   submissionViewMode: 'detailed',
+  descriptionEditorViewMode: 'contrast',
 };
 
 // ============================================================================
@@ -118,12 +127,23 @@ export const useAppearanceStore = create<AppearanceStore>()(
       // Actions
       setColorScheme: (colorScheme) => set({ colorScheme }),
       setPrimaryColor: (primaryColor) => set({ primaryColor }),
-      setSubmissionViewMode: (submissionViewMode) => set({ submissionViewMode }),
+      setSubmissionViewMode: (submissionViewMode) =>
+        set({ submissionViewMode }),
       toggleSubmissionViewMode: () =>
         set((state) => ({
           submissionViewMode:
             state.submissionViewMode === 'compact' ? 'detailed' : 'compact',
         })),
+      toggleDescriptionEditorViewMode: () =>
+        set((state) => ({
+          descriptionEditorViewMode:
+            state.descriptionEditorViewMode === 'default'
+              ? 'contrast'
+              : 'default',
+        })),
+
+      setDescriptionEditorViewMode: (descriptionEditorViewMode) =>
+        set({ descriptionEditorViewMode }),
 
       // Reset to initial state
       resetAppearance: () => set(initialState),
@@ -165,6 +185,15 @@ export const useSubmissionViewMode = () =>
       viewMode: state.submissionViewMode,
       setViewMode: state.setSubmissionViewMode,
       toggleViewMode: state.toggleSubmissionViewMode,
+    })),
+  );
+
+export const useDescriptionEditorViewMode = () =>
+  useAppearanceStore(
+    useShallow((state) => ({
+      viewMode: state.descriptionEditorViewMode,
+      setViewMode: state.setDescriptionEditorViewMode,
+      toggleViewMode: state.toggleDescriptionEditorViewMode,
     })),
   );
 

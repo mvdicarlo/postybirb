@@ -6,6 +6,7 @@
   flex-direction: column;
   border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
+  overflow: clip;
 }
 
 .tiptap-editor-wrapper {
@@ -23,6 +24,10 @@
 
 .tiptap-editor-wrapper {
   word-break: break-word;
+}
+
+[data-mantine-color-scheme='dark'] .tiptap-editor-wrapper {
+  background-color: var(--mantine-color-dark-6);
 }
 
 .tiptap-editor-wrapper .tiptap {
@@ -51,4 +56,136 @@
   pointer-events: none;
 }
 
- 
+/* -------------------------------------------------------------------------
+ * Contrast view mode
+ *
+ * When active, the description box (and any preview reusing
+ * `.description-editor-container`) is rendered using the opposite color
+ * scheme. This lets authors verify how their description reads for users
+ * with the other theme without changing the application's color scheme.
+ * Only the background and text colors of the description area change.
+ * ---------------------------------------------------------------------- */
+
+[data-mantine-color-scheme='dark']
+  .description-editor-container[data-view-mode='contrast']
+  .tiptap-editor-wrapper {
+  background-color: var(--mantine-color-gray-0);
+  color: var(--mantine-color-dark-9);
+}
+
+[data-mantine-color-scheme='light']
+  .description-editor-container[data-view-mode='contrast']
+  .tiptap-editor-wrapper {
+  background-color: var(--mantine-color-dark-6);
+  color: var(--mantine-color-gray-0);
+}
+
+/* Placeholder stays legible on the inverted background */
+[data-mantine-color-scheme='dark']
+  .description-editor-container[data-view-mode='contrast']
+  .tiptap
+  p.is-editor-empty:first-child::before {
+  color: var(--mantine-color-gray-6);
+}
+
+[data-mantine-color-scheme='light']
+  .description-editor-container[data-view-mode='contrast']
+  .tiptap
+  p.is-editor-empty:first-child::before {
+  color: var(--mantine-color-dark-2);
+}
+
+/* Links inside the inverted area */
+[data-mantine-color-scheme='dark']
+  .description-editor-container[data-view-mode='contrast']
+  .tiptap
+  a {
+  color: var(--mantine-color-blue-6);
+}
+
+[data-mantine-color-scheme='light']
+  .description-editor-container[data-view-mode='contrast']
+  .tiptap
+  a {
+  color: var(--mantine-color-blue-4);
+}
+
+/* Horizontal rules inside the inverted area */
+[data-mantine-color-scheme='dark']
+  .description-editor-container[data-view-mode='contrast']
+  .tiptap
+  hr {
+  border-color: var(--mantine-color-dark-4);
+}
+
+[data-mantine-color-scheme='light']
+  .description-editor-container[data-view-mode='contrast']
+  .tiptap
+  hr {
+  border-color: var(--mantine-color-dark-2);
+}
+
+[data-mantine-color-scheme='light']
+  .description-editor-container[data-view-mode='contrast']
+  .tiptap
+  hr {
+  border-color: var(--mantine-color-dark-2);
+}
+
+[data-mantine-color-scheme='dark']
+  .description-editor-container[data-view-mode='contrast']
+  .tiptap
+  .mantine-Badge-root {
+  background-color: var(--mantine-color-dark-4);
+}
+
+
+
+
+/* -------------------------------------------------------------------------
+ * Contrast view mode — description preview
+ *
+ * Overriding Mantine's color tokens on the content wrapper flips the
+ * Textarea, dimmed labels, default borders, and the inherited text color
+ * used by the rendered HTML preview
+ * ---------------------------------------------------------------------- */
+
+/* App is dark → preview renders as if the user had light theme */
+[data-mantine-color-scheme='dark']
+  .description-preview-content[data-view-mode='contrast'] {
+  --mantine-color-body: var(--mantine-color-gray-0);
+  --mantine-color-text: var(--mantine-color-dark-9);
+  --mantine-color-dimmed: var(--mantine-color-gray-7);
+  --mantine-color-default-border: var(--mantine-color-gray-4);
+
+  background-color: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+}
+
+/* App is light → preview renders as if the user had dark theme */
+[data-mantine-color-scheme='light']
+  .description-preview-content[data-view-mode='contrast'] {
+  --mantine-color-body: var(--mantine-color-dark-6);
+  --mantine-color-text: var(--mantine-color-gray-0);
+  --mantine-color-dimmed: var(--mantine-color-dark-2);
+  --mantine-color-default-border: var(--mantine-color-dark-4);
+
+  background-color: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+}
+
+[data-mantine-color-scheme='dark']
+  .description-preview-content[data-view-mode='contrast']
+  textarea {
+  background-color: var(--mantine-color-gray-1);
+  color: var(--mantine-color-dark-9);
+  border-color: var(--mantine-color-gray-4);
+}
+
+[data-mantine-color-scheme='light']
+  .description-preview-content[data-view-mode='contrast']
+  textarea {
+  background-color: var(--mantine-color-dark-7);
+  color: var(--mantine-color-gray-0);
+  border-color: var(--mantine-color-dark-4);
+}

@@ -23,6 +23,7 @@ import {
   IconArrowForwardUp,
   IconBold,
   IconColorPicker,
+  IconContrast,
   IconEraser,
   IconEye,
   IconH1,
@@ -42,6 +43,7 @@ import {
 } from '@tabler/icons-react';
 import type { Editor } from '@tiptap/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useDescriptionEditorViewMode } from '../../../../stores/ui/appearance-store';
 
 interface DescriptionToolbarProps {
   editor: Editor | null;
@@ -60,6 +62,8 @@ export function DescriptionToolbar({
   onInsertMedia,
   onPreview,
 }: DescriptionToolbarProps) {
+  const { viewMode, toggleViewMode } = useDescriptionEditorViewMode();
+
   if (!editor) return null;
 
   return (
@@ -217,6 +221,18 @@ export function DescriptionToolbar({
         label="Edit HTML"
         isActive={false}
         onClick={() => onEditHtml?.()}
+      />
+
+      {/* Contrast view toggle */}
+      <ToolbarButton
+        icon={<IconContrast size={16} />}
+        label={
+          viewMode === 'contrast'
+            ? 'Switch to default view'
+            : 'Preview the description with the opposite color scheme'
+        }
+        isActive={viewMode === 'contrast'}
+        onClick={toggleViewMode}
       />
 
       {/* Preview parsed description */}

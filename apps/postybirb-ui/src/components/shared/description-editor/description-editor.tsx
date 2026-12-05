@@ -71,6 +71,7 @@ import {
   UsernameShortcutExtension,
 } from './extensions';
 
+import { useDescriptionEditorViewMode } from '../../../stores/ui/appearance-store';
 import './custom-blocks/shortcut.css';
 import './description-editor.css';
 
@@ -197,6 +198,7 @@ export function DescriptionEditor({
   id = 'default',
 }: DescriptionEditorProps) {
   const { colorScheme } = useMantineColorScheme();
+  const { viewMode } = useDescriptionEditorViewMode();
   const { t } = useLingui();
   const customShortcuts = useCustomShortcuts();
   const websites = useWebsites();
@@ -605,6 +607,7 @@ export function DescriptionEditor({
       }}
       className="description-editor-container"
       data-theme={colorScheme}
+      data-view-mode={viewMode}
     >
       {!readOnly && (
         <DescriptionToolbar

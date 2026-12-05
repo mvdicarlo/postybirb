@@ -15,7 +15,12 @@ import {
   Tooltip,
   useMantineTheme,
 } from '@mantine/core';
-import { IconMoon, IconSun, IconSunMoon } from '@tabler/icons-react';
+import {
+  IconContrast,
+  IconMoon,
+  IconSun,
+  IconSunMoon,
+} from '@tabler/icons-react';
 import { useMemo } from 'react';
 import { getWeekdays } from '../../../../hooks/locale-utils';
 import { useLocale } from '../../../../hooks/use-locale';
@@ -24,6 +29,7 @@ import {
   MANTINE_COLORS,
   type MantinePrimaryColor,
   useAppearanceActions,
+  useDescriptionEditorViewMode,
 } from '../../../../stores/ui/appearance-store';
 import { useLanguageActions } from '../../../../stores/ui/locale-store';
 
@@ -79,6 +85,8 @@ export function AppearanceSettingsSection() {
     useAppearanceActions();
   const { hourCycle, setHourCycle, startOfWeek, setStartOfWeek } =
     useLanguageActions();
+  const { viewMode: descriptionViewMode, setViewMode: setDescriptionViewMode } =
+    useDescriptionEditorViewMode();
   const locale = useLocale();
 
   const { t } = useLingui();
@@ -160,6 +168,34 @@ export function AppearanceSettingsSection() {
             );
           })}
         </SimpleGrid>
+      </Box>
+
+      {/* Description editor view mode */}
+      <Box>
+        <Text size="sm" fw={500} mb="xs">
+          <Trans>Description editor view</Trans>
+        </Text>
+        <Text size="xs" c="dimmed" mb="sm">
+          <Trans>
+            Controls how the description editor and preview are rendered. The
+            contrast view swaps the description box to the opposite color scheme
+            so you can check how your description will look for users with the
+            other theme. The rest of the application is unaffected. You can also
+            use the <IconContrast /> on the description toolbar to quickly
+            switch modes.
+          </Trans>
+        </Text>
+        <SegmentedControl
+          value={descriptionViewMode}
+          onChange={(value) =>
+            setDescriptionViewMode(value as 'default' | 'contrast')
+          }
+          data={[
+            { value: 'default', label: <Trans>Default</Trans> },
+            { value: 'contrast', label: <Trans>Contrast</Trans> },
+          ]}
+          fullWidth
+        />
       </Box>
 
       {/* Hour Cycle Selection */}
