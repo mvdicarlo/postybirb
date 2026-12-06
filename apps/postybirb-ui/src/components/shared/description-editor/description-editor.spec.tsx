@@ -31,6 +31,7 @@ jest.mock('@mantine/core', () => ({
     toggleColorScheme: jest.fn(),
     clearColorScheme: jest.fn(),
   }),
+  useComputedColorScheme: () => "light",
   useMantineTheme: () => ({
     colorScheme: 'light',
     colors: {},
