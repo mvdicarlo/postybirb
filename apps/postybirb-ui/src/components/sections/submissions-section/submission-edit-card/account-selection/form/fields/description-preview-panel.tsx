@@ -29,8 +29,9 @@ import { IconCheck, IconCopy } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import websiteOptionsApi from '../../../../../../../api/website-options.api';
 import { useWebsitesMap } from '../../../../../../../stores/entity/website-store';
-import { useDescriptionEditorViewMode } from '../../../../../../../stores/ui/appearance-store';
+import { useDescriptionEditorColorScheme } from '../../../../../../../stores/ui/appearance-store';
 import { ComponentErrorBoundary } from '../../../../../../error-boundary';
+import { EditorColorSchemeSection } from '../../../../../../shared/description-editor/components/editor-color-scheme-section';
 import { SafeHtml } from '../../../../../../shared/safe-html/safe-html';
 
 interface DescriptionPreviewPanelProps {
@@ -75,7 +76,7 @@ function PreviewContent({
   preview: PreviewState;
   websiteId: string;
 }) {
-  const { viewMode } = useDescriptionEditorViewMode();
+  const editorColorScheme = useDescriptionEditorColorScheme();
 
   if (preview.loading) {
     return (
@@ -130,25 +131,28 @@ function PreviewContent({
       </Group>
 
       {/* Raw output */}
-      <Box
-        style={{ borderRadius: 'var(--mantine-radius-sm)' }}
-        className="description-preview-content"
-        data-view-mode={viewMode}
-      >
-        <Textarea
-          value={description}
-          readOnly
-          autosize
-          minRows={3}
-          maxRows={12}
-          styles={{
-            input: {
-              fontFamily: 'monospace',
-              fontSize: '12px',
-            },
-          }}
-        />
-      </Box>
+      <EditorColorSchemeSection>
+        <Box
+          style={{ borderRadius: 'var(--mantine-radius-sm)' }}
+          className="description-preview-content"
+        >
+          <Textarea
+            value={description}
+            readOnly
+            autosize
+            minRows={3}
+            maxRows={12}
+            classNames={{ input: 'editor-background' }}
+            styles={{
+              input: {
+                fontFamily: 'monospace',
+                fontSize: '12px',
+                border: '1px solid var(--mantine-color-default-border)',
+              },
+            }}
+          />
+        </Box>
+      </EditorColorSchemeSection>
 
       {/* HTML rendered preview */}
       {description && Renderer && (
@@ -158,21 +162,22 @@ function PreviewContent({
           </Text>
           <ScrollArea.Autosize mah={300}>
             <Typography>
-              <Box
-                className="description-preview-content"
-                data-view-mode={viewMode}
-                variant="filled"
-                style={{
-                  border: '1px solid var(--mantine-color-default-border)',
-                  borderRadius: 'var(--mantine-radius-sm)',
-                  padding: 'var(--mantine-spacing-xs)',
-                  fontSize: '13px',
-                }}
-              >
-                <ComponentErrorBoundary>
-                  <Renderer description={description} />
-                </ComponentErrorBoundary>
-              </Box>
+              <EditorColorSchemeSection>
+                <Box
+                  className="description-preview-content editor-background"
+                  variant="filled"
+                  style={{
+                    border: '1px solid var(--mantine-color-default-border)',
+                    borderRadius: 'var(--mantine-radius-sm)',
+                    padding: 'var(--mantine-spacing-xs)',
+                    fontSize: '13px',
+                  }}
+                >
+                  <ComponentErrorBoundary>
+                    <Renderer description={description} />
+                  </ComponentErrorBoundary>
+                </Box>
+              </EditorColorSchemeSection>
             </Typography>
           </ScrollArea.Autosize>
         </Box>

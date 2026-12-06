@@ -1,7 +1,7 @@
 /* eslint-disable lingui/text-restrictions */
 /* eslint-disable lingui/no-unlocalized-strings */
 import { useLingui } from '@lingui/react/macro';
-import { Box, useMantineColorScheme } from '@mantine/core';
+import { Box } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import type { Description } from '@postybirb/types';
 import {
@@ -71,7 +71,7 @@ import {
   UsernameShortcutExtension,
 } from './extensions';
 
-import { useDescriptionEditorViewMode } from '../../../stores/ui/appearance-store';
+import { EditorColorSchemeSection } from './components/editor-color-scheme-section';
 import './custom-blocks/shortcut.css';
 import './description-editor.css';
 
@@ -197,8 +197,6 @@ export function DescriptionEditor({
   readOnly = false,
   id = 'default',
 }: DescriptionEditorProps) {
-  const { colorScheme } = useMantineColorScheme();
-  const { viewMode } = useDescriptionEditorViewMode();
   const { t } = useLingui();
   const customShortcuts = useCustomShortcuts();
   const websites = useWebsites();
@@ -606,8 +604,6 @@ export function DescriptionEditor({
         pointerEvents: readOnly ? 'none' : undefined,
       }}
       className="description-editor-container"
-      data-theme={colorScheme}
-      data-view-mode={viewMode}
     >
       {!readOnly && (
         <DescriptionToolbar
@@ -617,10 +613,15 @@ export function DescriptionEditor({
           onPreview={onPreview}
         />
       )}
-      <Box className="tiptap-editor-wrapper" style={{ flex: 1 }}>
-        {editor && !readOnly && <BubbleToolbar editor={editor} />}
-        <EditorContent editor={editor} />
-      </Box>
+      <EditorColorSchemeSection>
+        <Box
+          className="tiptap-editor-wrapper editor-background"
+          style={{ flex: 1 }}
+        >
+          {editor && !readOnly && <BubbleToolbar editor={editor} />}
+          <EditorContent editor={editor} />
+        </Box>
+      </EditorColorSchemeSection>
       {editor && (
         <HtmlEditModal
           editor={editor}

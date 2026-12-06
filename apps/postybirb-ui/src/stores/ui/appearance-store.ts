@@ -3,6 +3,7 @@
  * Manages color scheme, primary color, and submission view mode.
  */
 
+import { useComputedColorScheme } from '@mantine/core';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { useShallow } from 'zustand/react/shallow';
@@ -196,6 +197,17 @@ export const useDescriptionEditorViewMode = () =>
       toggleViewMode: state.toggleDescriptionEditorViewMode,
     })),
   );
+
+export const useDescriptionEditorColorScheme = () => {
+  const { viewMode } = useDescriptionEditorViewMode();
+  const colorScheme = useComputedColorScheme();
+
+  if (viewMode === 'contrast') {
+    return colorScheme === 'dark' ? 'light' : 'dark';
+  }
+
+  return colorScheme;
+};
 
 /** Check if submission view is compact */
 export const useIsCompactView = () =>
