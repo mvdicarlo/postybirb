@@ -60,6 +60,7 @@ import { FurAffinityMessageSubmission } from './models/fur-affinity-message-subm
     'text/plain',
     'application/pdf',
     'application/vnd.oasis.opendocument.text',
+    '.odt',
     'audio/midi',
     'audio/wav',
     'audio/mp3',

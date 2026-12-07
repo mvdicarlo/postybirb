@@ -1,17 +1,14 @@
 import type {
-    ISubmissionMetadata,
-    IWebsiteFormFields,
-    SubmissionFileMetadata,
+  ISubmissionMetadata,
+  IWebsiteFormFields,
+  SubmissionFileMetadata,
 } from '@postybirb/types';
 import {
-    DirectoryWatcherImportAction,
-    PostEventType,
-    PostRecordResumeMode,
-    PostRecordState,
-    ScheduleType,
-    SettingsConstants,
-    SubmissionType,
-    UnitOfWorkState,
+  DirectoryWatcherImportAction,
+  ScheduleType,
+  SettingsConstants,
+  SubmissionType,
+  UnitOfWorkState,
 } from '@postybirb/types';
 import { saveFromEntity } from '../save-from-entity';
 import { AccountRepository } from './account.repository';
@@ -21,9 +18,6 @@ import { CustomShortcutRepository } from './custom-shortcut.repository';
 import { DirectoryWatcherRepository } from './directory-watcher.repository';
 import { FileBufferRepository } from './file-buffer.repository';
 import { NotificationRepository } from './notification.repository';
-import { PostEventRepository } from './post-event.repository';
-import { PostQueueRecordRepository } from './post-queue-record.repository';
-import { PostRecordRepository } from './post-record.repository';
 import { PostRepository } from './post.repository';
 import { SettingsRepository } from './settings.repository';
 import { SubmissionFileRepository } from './submission-file.repository';
@@ -42,10 +36,7 @@ describe('RepositoryRegistry + saveFromEntity integration', () => {
     directoryWatcher: DirectoryWatcherRepository,
     fileBuffer: FileBufferRepository,
     notification: NotificationRepository,
-    postEvent: PostEventRepository,
     post: PostRepository,
-    postQueueRecord: PostQueueRecordRepository,
-    postRecord: PostRecordRepository,
     settings: SettingsRepository,
     submission: SubmissionRepository,
     submissionFile: SubmissionFileRepository,
@@ -65,10 +56,7 @@ describe('RepositoryRegistry + saveFromEntity integration', () => {
     ['directoryWatcher', 'DirectoryWatcherSchema'],
     ['fileBuffer', 'FileBufferSchema'],
     ['notification', 'NotificationSchema'],
-    ['postEvent', 'PostEventSchema'],
     ['post', 'PostSchema'],
-    ['postQueueRecord', 'PostQueueRecordSchema'],
-    ['postRecord', 'PostRecordSchema'],
     ['settings', 'SettingsSchema'],
     ['submission', 'SubmissionSchema'],
     ['submissionFile', 'SubmissionFileSchema'],
@@ -127,20 +115,6 @@ describe('RepositoryRegistry + saveFromEntity integration', () => {
       width: 1,
       height: 1,
     });
-    const postRecord = await repos.postRecord.insert({
-      submissionId: submission.id,
-      state: PostRecordState.PENDING,
-      resumeMode: PostRecordResumeMode.NEW,
-    });
-    const postEvent = await repos.postEvent.insert({
-      postRecordId: postRecord.id,
-      accountId: account.id,
-      eventType: PostEventType.POST_ATTEMPT_STARTED,
-    });
-    const postQueueRecord = await repos.postQueueRecord.insert({
-      submissionId: submission.id,
-      postRecordId: postRecord.id,
-    });
     const post = await repos.post.insert({ submissionId: submission.id });
     const unitOfWork = await repos.unitOfWork.insert({
       postId: post.id,
@@ -191,18 +165,11 @@ describe('RepositoryRegistry + saveFromEntity integration', () => {
       convertTo: {},
     });
 
-    // PostEvent is an append-only ledger (no `updatedAt` column in its
-    // schema), so `saveFromEntity` — which is designed for mutable rows
-    // and uses `updatedAt` for optimistic concurrency — is not applicable
-    // to it. The registry assertion above still covers PostEventSchema.
-    void postEvent;
     const allEntities = [
       account,
       submission,
       submissionFile,
       fileBuffer,
-      postRecord,
-      postQueueRecord,
       post,
       unitOfWork,
       websiteData,

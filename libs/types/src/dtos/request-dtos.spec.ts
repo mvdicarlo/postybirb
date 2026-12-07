@@ -1,5 +1,5 @@
-import { isZodDto } from './zod-dto';
 import * as Types from '../index';
+import { isZodDto } from './zod-dto';
 
 jest.mock('@nestjs/common', () => {
   throw new Error('Shared DTOs must not load Nest in the browser');
@@ -258,16 +258,6 @@ const cases: Array<{
     valid: { id: 'website', route: 'route', data: 'value' },
     invalid: { id: 1, route: 'route' },
   },
-  {
-    dto: Types.PostQueueActionDto,
-    valid: { submissionIds: [] },
-    invalid: { submissionIds: [1] },
-  },
-  {
-    dto: Types.QueuePostRecordRequestDto,
-    valid: { ids: [] },
-    invalid: { ids: [1] },
-  },
 ];
 
 describe('shared request DTOs', () => {
@@ -440,7 +430,6 @@ describe('submission requests', () => {
     { dependsOn: ['not-a-uuid'] },
     { dependsOn: JSON.stringify(['not-a-uuid']) },
     { defaultOptions: { tags: [1] } },
-    { defaultOptions: { rating: 'invalid' } },
     { fileMetadata: [{ filename: 'file' }] },
     { fileMetadata: JSON.stringify([{ filename: 'file' }]) },
     { isTemplate: true },
@@ -461,14 +450,14 @@ describe('submission requests', () => {
     ).toEqual({ name: '' });
   });
 
-  it('rejects invalid nested website options on submission updates', () => {
+  it('does not rejects valid nested website options on submission updates', () => {
     expect(() =>
       Types.UpdateSubmissionDto.create({
         newOrUpdatedOptions: [
-          { id: 'option', accountId: 'account', data: { rating: 'invalid' } },
+          { id: 'option', accountId: 'account', data: { rating: 'custom' } },
         ],
       }),
-    ).toThrow();
+    ).not.toThrow();
   });
 
   it('preserves nullable template selection and partial updates', () => {

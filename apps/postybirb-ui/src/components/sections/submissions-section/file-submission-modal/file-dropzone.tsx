@@ -4,26 +4,17 @@
 
 import { Trans } from '@lingui/react/macro';
 import { Box, Button, Group, Text, Tooltip } from '@mantine/core';
-import {
-    Dropzone,
-    FileWithPath,
-    IMAGE_MIME_TYPE,
-    MS_WORD_MIME_TYPE,
-    PDF_MIME_TYPE,
-} from '@mantine/dropzone';
+import { Dropzone, FileWithPath, IMAGE_MIME_TYPE } from '@mantine/dropzone';
 import { SubmissionType } from '@postybirb/types';
 import {
-    IconClipboard,
-    IconPhoto,
-    IconUpload,
-    IconX,
+  IconClipboard,
+  IconPhoto,
+  IconUpload,
+  IconX,
 } from '@tabler/icons-react';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { SUBMISSION_FILE_ACCEPT } from '../../../../config/submission-file-types';
 import './file-submission-modal.css';
-import {
-    TEXT_MIME_TYPES,
-    VIDEO_MIME_TYPES,
-} from './file-submission-modal.utils';
 
 export interface FileDropzoneProps {
   /** Callback when files are dropped */
@@ -70,19 +61,8 @@ async function getFilesFromClipboard(): Promise<FileWithPath[]> {
 export function FileDropzone({ onDrop, isUploading, type }: FileDropzoneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Determine accepted MIME types based on submission type
-  const acceptedMimeTypes = useMemo(() => {
-    if (type === SubmissionType.MESSAGE) {
-      return [...IMAGE_MIME_TYPE];
-    }
-    return [
-      ...IMAGE_MIME_TYPE,
-      ...VIDEO_MIME_TYPES,
-      ...TEXT_MIME_TYPES,
-      ...PDF_MIME_TYPE,
-      ...MS_WORD_MIME_TYPE,
-    ];
-  }, [type]);
+  const acceptedMimeTypes =
+    type === SubmissionType.MESSAGE ? IMAGE_MIME_TYPE : SUBMISSION_FILE_ACCEPT;
 
   // Handle paste from clipboard button click
   const handlePasteFromClipboard = useCallback(async () => {
@@ -174,9 +154,7 @@ export function FileDropzone({ onDrop, isUploading, type }: FileDropzoneProps) {
               <Trans>Drop files here or click to browse</Trans>
             </Text>
             <Text size="sm" c="dimmed" inline mt={7}>
-              <Trans>
-                Each file becomes a separate submission
-              </Trans>
+              <Trans>Each file becomes a separate submission</Trans>
             </Text>
           </div>
         </Group>

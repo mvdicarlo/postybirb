@@ -21,6 +21,10 @@ msgstr "({fileName}) Alt text length is greater then maximum ({currentLength} / 
 msgid "({fileSizeString}) is too large (max {maxFileSizeString}) and an attempt will be made to reduce size when posting"
 msgstr "({fileSizeString}) is too large (max {maxFileSizeString}) and an attempt will be made to reduce size when posting"
 
+#: apps/postybirb-ui/src/components/website-login-views/yiff-party/yiff-party-login-view.tsx
+msgid "Apply for a Yiff Party artist API key"
+msgstr "Apply for a Yiff Party artist API key"
+
 #. placeholder {0}: tag.post_count
 #: apps/postybirb-ui/src/components/website-components/e621/e621-tag-search-provider.tsx
 msgid "{0, plural, one {# post} other {# posts}}"
@@ -141,6 +145,10 @@ msgstr "{expectedUnitCount} unit(s) will be staged"
 #: apps/postybirb-ui/src/components/sections/submissions-section/post-confirm-modal/bulk-post-preview-modal.tsx
 msgid "{expectedUnitCount} units"
 msgstr "{expectedUnitCount} units"
+
+#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+msgid "{fileName} is too small for Yiff Party (minimum {minWidth} by {minHeight} pixels)"
+msgstr "{fileName} is too small for Yiff Party (minimum {minWidth} by {minHeight} pixels)"
 
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-card/submission-schedule-badge.tsx
 msgid "{formattedNextPostAt} (scheduling is off)"
@@ -436,6 +444,7 @@ msgstr "and {remainingCount} more"
 #: apps/postybirb-ui/src/components/website-login-views/philomena/philomena-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/prometheus/prometheus-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/tailspace/tailspace-login-view.tsx
+#: apps/postybirb-ui/src/components/website-login-views/yiff-party/yiff-party-login-view.tsx
 msgid "API Key"
 msgstr "API Key"
 
@@ -2385,6 +2394,7 @@ msgstr "Login Status Filter"
 
 #: apps/postybirb-ui/src/components/website-login-views/subscribe-star-adult/subscribe-star-adult-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/tailspace/tailspace-login-view.tsx
+#: apps/postybirb-ui/src/components/website-login-views/yiff-party/yiff-party-login-view.tsx
 msgid "Login verified"
 msgstr "Login verified"
 
@@ -3398,6 +3408,7 @@ msgstr "Russian"
 #: apps/postybirb-ui/src/components/website-login-views/prometheus/prometheus-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/sofurry/sofurry-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/tailspace/tailspace-login-view.tsx
+#: apps/postybirb-ui/src/components/website-login-views/yiff-party/yiff-party-login-view.tsx
 msgid "Save"
 msgstr "Save"
 
@@ -4217,6 +4228,10 @@ msgstr "The form encountered an error and couldn't be displayed properly."
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/submission-edit-tour.tsx
 msgid "The header shows the submission title and action buttons. Use the template button to apply saved settings, the send button to post, and the trash button to delete."
 msgstr "The header shows the submission title and action buttons. Use the template button to apply saved settings, the send button to post, and the trash button to delete."
+
+#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+msgid "The inserted title, tags and shortcuts are counted too, open the description preview to see the full text."
+msgstr "The inserted title, tags and shortcuts are counted too, open the description preview to see the full text."
 
 #: apps/postybirb-ui/src/components/website-login-views/adore34/adore34-login-view.tsx
 msgid "The key starts with adore_ak_ and is only shown once by Adore34."

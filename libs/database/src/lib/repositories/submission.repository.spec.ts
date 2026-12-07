@@ -1,31 +1,25 @@
 import type {
-    ISubmissionMetadata,
-    IWebsiteFormFields,
-    SubmissionFileMetadata,
+  ISubmissionMetadata,
+  IWebsiteFormFields,
+  SubmissionFileMetadata,
 } from '@postybirb/types';
 import {
-    PostEventType,
-    PostRecordResumeMode,
-    PostRecordState,
-    ScheduleType,
-    SubmissionType,
+  ScheduleType,
+  SubmissionType,
+  UnitOfWorkState,
 } from '@postybirb/types';
 import { Account } from '../entities/account.entity';
-import { PostEvent } from '../entities/post-event.entity';
-import { PostQueueRecord } from '../entities/post-queue-record.entity';
-import { PostRecord } from '../entities/post-record.entity';
 import { Post } from '../entities/post.entity';
 import { SubmissionFile } from '../entities/submission-file.entity';
 import { Submission } from '../entities/submission.entity';
+import { UnitOfWork } from '../entities/unit-of-work.entity';
 import { WebsiteOptions } from '../entities/website-options.entity';
 import { AccountRepository } from './account.repository';
 import { createTestRepositories } from './base/test-utils';
-import { PostEventRepository } from './post-event.repository';
-import { PostQueueRecordRepository } from './post-queue-record.repository';
-import { PostRecordRepository } from './post-record.repository';
 import { PostRepository } from './post.repository';
 import { SubmissionFileRepository } from './submission-file.repository';
 import { SubmissionRepository } from './submission.repository';
+import { UnitOfWorkRepository } from './unit-of-work.repository';
 import { WebsiteOptionsRepository } from './website-options.repository';
 
 /**
@@ -42,11 +36,8 @@ import { WebsiteOptionsRepository } from './website-options.repository';
  *     ├── files: SubmissionFile[]
  *     ├── options: WebsiteOptions[]
  *     │      └── account: Account
- *     ├── posts: PostRecord[]
- *     │      └── events: PostEvent[]
- *     │             └── account: Account
- *     ├── post: Post
- *     └── postQueueRecord: PostQueueRecord
+ *     └── post: Post
+ *            └── unitsOfWork: UnitOfWork[]
  *
  * It also exercises cascade behaviour on delete across every dependent
  * schema and verifies the scalar override path.
@@ -57,10 +48,8 @@ describe('SubmissionRepository (full dependency tree)', () => {
     submission: SubmissionRepository,
     file: SubmissionFileRepository,
     options: WebsiteOptionsRepository,
-    record: PostRecordRepository,
     post: PostRepository,
-    event: PostEventRepository,
-    queue: PostQueueRecordRepository,
+    unitOfWork: UnitOfWorkRepository,
   });
 
   type Seed = {
@@ -69,14 +58,8 @@ describe('SubmissionRepository (full dependency tree)', () => {
     accountBId: string;
     fileIds: string[];
     optionsIds: { default: string; secondary: string };
-    recordIds: { origin: string; chained: string };
     postId: string;
-    eventIds: {
-      originStarted: string;
-      originFinished: string;
-      chainedStarted: string;
-    };
-    queueId: string;
+    unitIds: string[];
   };
 
   /**
@@ -84,9 +67,7 @@ describe('SubmissionRepository (full dependency tree)', () => {
    *   - 2 Accounts (so we can verify per-account hydration in nested rows)
    *   - 2 SubmissionFiles
    *   - 2 WebsiteOptions (one default → Account A, one secondary → Account B)
-   *   - 2 PostRecords (origin + chained-via-originPostRecordId)
-   *   - 3 PostEvents (two on origin, one on chained; mixed account FKs)
-   *   - 1 PostQueueRecord (pointing at the origin PostRecord)
+   *   - 1 Post with 2 UnitsOfWork (historical success + current pending work)
    */
   async function seedFullGraph(): Promise<Seed> {
     const accountA = await repos.account.insert({
@@ -148,41 +129,24 @@ describe('SubmissionRepository (full dependency tree)', () => {
       isDefault: false,
     });
 
-    const originRecord = await repos.record.insert({
-      submissionId: submission.id,
-      state: PostRecordState.DONE,
-      resumeMode: PostRecordResumeMode.NEW,
-    });
-    const chainedRecord = await repos.record.insert({
-      submissionId: submission.id,
-      state: PostRecordState.PENDING,
-      resumeMode: PostRecordResumeMode.CONTINUE,
-      originPostRecordId: originRecord.id,
-    });
     const postRun = await repos.post.insert({
       submissionId: submission.id,
     });
-
-    const originStarted = await repos.event.insert({
-      postRecordId: originRecord.id,
-      accountId: accountA.id,
-      eventType: PostEventType.POST_ATTEMPT_STARTED,
-    });
-    const originFinished = await repos.event.insert({
-      postRecordId: originRecord.id,
-      accountId: accountA.id,
-      eventType: PostEventType.POST_ATTEMPT_COMPLETED,
-      sourceUrl: 'https://example.test/post/1',
-    });
-    const chainedStarted = await repos.event.insert({
-      postRecordId: chainedRecord.id,
-      accountId: accountB.id,
-      eventType: PostEventType.POST_ATTEMPT_STARTED,
-    });
-
-    const queue = await repos.queue.insert({
+    const succeededUnit = await repos.unitOfWork.insert({
+      postId: postRun.id,
       submissionId: submission.id,
-      postRecordId: originRecord.id,
+      accountId: accountA.id,
+      fileId: file1.id,
+      state: UnitOfWorkState.SUCCEEDED,
+      evicted: true,
+      url: 'https://example.test/post/1',
+    });
+    const pendingUnit = await repos.unitOfWork.insert({
+      postId: postRun.id,
+      submissionId: submission.id,
+      accountId: accountB.id,
+      fileId: file2.id,
+      state: UnitOfWorkState.PENDING,
     });
 
     return {
@@ -194,14 +158,8 @@ describe('SubmissionRepository (full dependency tree)', () => {
         default: defaultOptions.id,
         secondary: secondaryOptions.id,
       },
-      recordIds: { origin: originRecord.id, chained: chainedRecord.id },
       postId: postRun.id,
-      eventIds: {
-        originStarted: originStarted.id,
-        originFinished: originFinished.id,
-        chainedStarted: chainedStarted.id,
-      },
-      queueId: queue.id,
+      unitIds: [succeededUnit.id, pendingUnit.id],
     };
   }
 
@@ -234,37 +192,30 @@ describe('SubmissionRepository (full dependency tree)', () => {
       expect(defaultOpt?.account?.id).toBe(seed.accountAId);
       expect(secondaryOpt?.account?.id).toBe(seed.accountBId);
 
-      // --- posts + nested events + nested account on each event ---
-      expect(fetched?.posts).toHaveLength(2);
-      fetched?.posts.forEach((p) => expect(p).toBeInstanceOf(PostRecord));
-
-      const origin = fetched?.posts.find((p) => p.id === seed.recordIds.origin);
-      const chained = fetched?.posts.find(
-        (p) => p.id === seed.recordIds.chained,
-      );
-      expect(origin).toBeDefined();
-      expect(chained).toBeDefined();
-      expect(chained?.originPostRecordId).toBe(seed.recordIds.origin);
-
-      expect(origin?.events).toHaveLength(2);
-      origin?.events.forEach((e) => {
-        expect(e).toBeInstanceOf(PostEvent);
-        expect(e.account).toBeInstanceOf(Account);
-        expect(e.account?.id).toBe(seed.accountAId);
-      });
-
-      expect(chained?.events).toHaveLength(1);
-      expect(chained?.events[0].account?.id).toBe(seed.accountBId);
-
-      // --- current post ---
+      // --- post + units of work ---
       expect(fetched?.post).toBeInstanceOf(Post);
       expect(fetched?.post?.id).toBe(seed.postId);
-
-      // --- queue ---
-      expect(fetched?.postQueueRecord).toBeInstanceOf(PostQueueRecord);
-      expect(fetched?.postQueueRecord?.id).toBe(seed.queueId);
-      expect(fetched?.postQueueRecord?.postRecordId).toBe(
-        seed.recordIds.origin,
+      expect(fetched?.post?.unitsOfWork).toHaveLength(2);
+      fetched?.post?.unitsOfWork.forEach((unit) =>
+        expect(unit).toBeInstanceOf(UnitOfWork),
+      );
+      expect(fetched?.post?.unitsOfWork.map((unit) => unit.id).sort()).toEqual(
+        [...seed.unitIds].sort(),
+      );
+      expect(fetched?.post?.unitsOfWork).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            accountId: seed.accountAId,
+            state: UnitOfWorkState.SUCCEEDED,
+            evicted: true,
+            url: 'https://example.test/post/1',
+          }),
+          expect.objectContaining({
+            accountId: seed.accountBId,
+            state: UnitOfWorkState.PENDING,
+            evicted: false,
+          }),
+        ]),
       );
     });
 
@@ -274,12 +225,11 @@ describe('SubmissionRepository (full dependency tree)', () => {
       expect(all).toHaveLength(1);
       expect(all[0].files).toHaveLength(2);
       expect(all[0].options).toHaveLength(2);
-      expect(all[0].posts).toHaveLength(2);
       expect(all[0].post?.id).toBeDefined();
-      expect(all[0].postQueueRecord).toBeDefined();
+      expect(all[0].post?.unitsOfWork).toHaveLength(2);
     });
 
-    it('newly inserted submission with no children has empty arrays and no queue', async () => {
+    it('newly inserted submission with no children has empty arrays and no post', async () => {
       const empty = await repos.submission.insert({
         type: SubmissionType.MESSAGE,
         isScheduled: false,
@@ -293,9 +243,7 @@ describe('SubmissionRepository (full dependency tree)', () => {
       });
       expect(empty.files).toEqual([]);
       expect(empty.options).toEqual([]);
-      expect(empty.posts).toEqual([]);
       expect(empty.post).toBeUndefined();
-      expect(empty.postQueueRecord).toBeUndefined();
     });
 
     it('getSubmissionName returns the default option title from the hydrated graph', async () => {
@@ -315,9 +263,7 @@ describe('SubmissionRepository (full dependency tree)', () => {
       const [row] = await repos.submission.find({ with: {} });
       expect(row.files).toBeUndefined();
       expect(row.options).toBeUndefined();
-      expect(row.posts).toBeUndefined();
       expect(row.post).toBeUndefined();
-      expect(row.postQueueRecord).toBeUndefined();
     });
 
     it('find({ with: { files: true } }) loads only the requested relation', async () => {
@@ -325,9 +271,7 @@ describe('SubmissionRepository (full dependency tree)', () => {
       const [row] = await repos.submission.find({ with: { files: true } });
       expect(row.files).toHaveLength(2);
       expect(row.options).toBeUndefined();
-      expect(row.posts).toBeUndefined();
       expect(row.post).toBeUndefined();
-      expect(row.postQueueRecord).toBeUndefined();
       expect(row.files.map((f) => f.id).sort()).toEqual(
         [...seed.fileIds].sort(),
       );
@@ -339,7 +283,7 @@ describe('SubmissionRepository (full dependency tree)', () => {
   // ---------------------------------------------------------------------
 
   describe('cascade behaviour on delete', () => {
-    it('deleting a submission cascades to files, options, post records, post, events, and queue', async () => {
+    it('deleting a submission cascades to files, options, post, and units of work', async () => {
       const seed = await seedFullGraph();
 
       await repos.submission.deleteById([seed.submissionId]);
@@ -358,26 +302,13 @@ describe('SubmissionRepository (full dependency tree)', () => {
         await repos.options.findById(seed.optionsIds.secondary),
       ).toBeNull();
 
-      // post records cascade directly off submission
-      expect(await repos.record.findById(seed.recordIds.origin)).toBeNull();
-      expect(await repos.record.findById(seed.recordIds.chained)).toBeNull();
-
       // current post cascades directly off submission
       expect(await repos.post.findById(seed.postId)).toBeNull();
 
-      // events cascade transitively through the deleted post records
-      expect(
-        await repos.event.findById(seed.eventIds.originStarted),
-      ).toBeNull();
-      expect(
-        await repos.event.findById(seed.eventIds.originFinished),
-      ).toBeNull();
-      expect(
-        await repos.event.findById(seed.eventIds.chainedStarted),
-      ).toBeNull();
-
-      // queue cascades directly off submission
-      expect(await repos.queue.findById(seed.queueId)).toBeNull();
+      for (const id of seed.unitIds) {
+        // eslint-disable-next-line no-await-in-loop
+        expect(await repos.unitOfWork.findById(id)).toBeNull();
+      }
 
       // accounts are NOT cascaded — they exist independently of submissions
       expect(await repos.account.findById(seed.accountAId)).not.toBeNull();

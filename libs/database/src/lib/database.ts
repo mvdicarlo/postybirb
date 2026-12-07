@@ -6,8 +6,8 @@ import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import { existsSync } from 'fs';
 import { join } from 'path';
 import {
-    backupBeforeDataMigration,
-    backupBeforePendingMigrations,
+  backupBeforeDataMigration,
+  prepareMigrationBackup,
 } from './migration-backup';
 import { RepositoryRegistry } from './repositories/base/repository-registry';
 import * as schema from './schemas';
@@ -68,12 +68,12 @@ export function getDatabase() {
       const sqlite = new Database(path);
       sqlite.pragma('foreign_keys = ON');
       db = drizzle(sqlite, { schema });
-      // Snapshot existing user data before applying any pending migrations so a
-      // destructive migration can always be recovered. Skipped for brand-new
-      // databases, which have nothing to lose.
-      if (databaseExistedBefore) {
-        backupBeforePendingMigrations(sqlite, path, migrationsFolder);
-      }
+      prepareMigrationBackup(
+        sqlite,
+        path,
+        migrationsFolder,
+        databaseExistedBefore,
+      );
       runMigrations(db, sqlite);
     }
   }

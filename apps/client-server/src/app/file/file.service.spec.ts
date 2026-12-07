@@ -235,6 +235,97 @@ describe('FileService', () => {
     expect(updatedFile.file.buffer).toEqual(testFile);
   });
 
+  describe('legacy Word documents', () => {
+    let documentBuffer: Buffer;
+
+    beforeAll(() => {
+      documentBuffer = readFileSync(
+        join(__dirname, '../../test-files/sample.doc'),
+      );
+    });
+
+    function documentInfo(
+      originalname = 'sample.doc',
+      mimetype = 'application/msword',
+    ): MulterFileInfo {
+      return {
+        ...createMulterData(''),
+        originalname,
+        filename: originalname,
+        mimetype,
+        size: documentBuffer.length,
+        origin: 'directory-watcher',
+      };
+    }
+
+    it.each([
+      ['sample.doc', 'application/msword'],
+      ['sample.DOC', 'application/octet-stream'],
+    ])(
+      'extracts text and preserves the original for %s (%s)',
+      async (name, mimetype) => {
+        const submission = await createSubmission();
+        const file = await module
+          .get(CreateFileService)
+          .create(documentInfo(name, mimetype), submission, documentBuffer);
+        await loadBuffers(file);
+
+        expect(file.file.buffer).toEqual(documentBuffer);
+        expect(file.hasAltFile).toBe(true);
+        expect(file.altFile?.mimeType).toBe('text/plain');
+        expect(file.altFile?.buffer.toString()).toContain(
+          'Lorem ipsum dolor sit amet',
+        );
+      },
+    );
+
+    it('updates extracted text when replacing a text file with a .doc', async () => {
+      const submission = await createSubmission();
+      const file = await module
+        .get(CreateFileService)
+        .create(
+          documentInfo('sample.txt', 'text/plain'),
+          submission,
+          Buffer.from('Previous document text'),
+        );
+
+      const updated = await module
+        .get(UpdateFileService)
+        .update(documentInfo(), file.id, documentBuffer);
+      await loadBuffers(updated);
+
+      expect(updated.file.buffer).toEqual(documentBuffer);
+      expect(updated.altFile?.buffer.toString()).toContain(
+        'Lorem ipsum dolor sit amet',
+      );
+      expect(updated.altFile?.buffer.toString()).not.toContain(
+        'Previous document text',
+      );
+    });
+
+    it('rejects invalid .doc files and rolls back their records', async () => {
+      const submission = await createSubmission();
+      const repository = new SubmissionFileRepository();
+      const filesBefore = await repository.findAll();
+      const buffersBefore = await fileBufferRepository.findAll();
+
+      await expect(
+        module
+          .get(CreateFileService)
+          .create(
+            documentInfo(),
+            submission,
+            Buffer.from('Not a Word document'),
+          ),
+      ).rejects.toThrow();
+
+      expect(await repository.findAll()).toHaveLength(filesBefore.length);
+      expect(await fileBufferRepository.findAll()).toHaveLength(
+        buffersBefore.length,
+      );
+    });
+  });
+
   it('should update submission primary file', async () => {
     const path = setup();
     const submission = await createSubmission();

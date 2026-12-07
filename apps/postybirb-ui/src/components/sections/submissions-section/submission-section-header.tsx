@@ -18,13 +18,7 @@ import {
   TextInput,
   Tooltip,
 } from '@mantine/core';
-import {
-  Dropzone,
-  FileWithPath,
-  IMAGE_MIME_TYPE,
-  MS_WORD_MIME_TYPE,
-  PDF_MIME_TYPE,
-} from '@mantine/dropzone';
+import { Dropzone, FileWithPath } from '@mantine/dropzone';
 import { useDisclosure } from '@mantine/hooks';
 import { SubmissionId, SubmissionType } from '@postybirb/types';
 import {
@@ -43,6 +37,7 @@ import {
   DeleteSelectedKeybinding,
   formatKeybindingDisplay,
 } from '../../../config/keybindings';
+import { SUBMISSION_FILE_ACCEPT } from '../../../config/submission-file-types';
 import type { SubmissionRecord } from '../../../stores/records';
 import { useSubmissionViewMode } from '../../../stores/ui/appearance-store';
 import {
@@ -337,13 +332,7 @@ export function SubmissionSectionHeader({
           <Dropzone
             data-tour-id="submissions-dropzone"
             onDrop={onFileDrop}
-            accept={[
-              ...IMAGE_MIME_TYPE,
-              'video/*',
-              'audio/*',
-              ...PDF_MIME_TYPE,
-              ...MS_WORD_MIME_TYPE,
-            ]}
+            accept={SUBMISSION_FILE_ACCEPT}
             useFsAccessApi={false}
             py={6}
             style={{ cursor: 'pointer' }}

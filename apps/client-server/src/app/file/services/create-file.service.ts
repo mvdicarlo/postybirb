@@ -29,6 +29,7 @@ import * as mammoth from 'mammoth';
 import { parse } from 'path';
 import { promisify } from 'util';
 import { v4 as uuid } from 'uuid';
+import WordExtractor from 'word-extractor';
 
 import { SharpInstanceManager } from '../../image-processing/sharp-instance-manager';
 import { MulterFileInfo } from '../models/multer-file-info';
@@ -122,7 +123,7 @@ export class CreateFileService {
 
   /**
    * Populates an alt file containing text data extracted from a file.
-   * Currently supports docx, rtf, and plaintext.
+   * Currently supports doc, docx, rtf, and plaintext.
    *
    * @param {SubmissionFile} entity
    * @param {MulterFileInfo} file
@@ -140,12 +141,16 @@ export class CreateFileService {
     if (
       file.mimetype ===
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
-      file.mimetype === 'application/msword' ||
-      file.originalname.endsWith('.docx') ||
-      file.originalname.endsWith('.doc')
+      file.originalname.toLowerCase().endsWith('.docx')
     ) {
       this.logger.info('[Mutation] Creating Alt File for Text Document: DOCX');
       altText = (await mammoth.extractRawText({ buffer: buf })).value;
+    } else if (
+      file.mimetype === 'application/msword' ||
+      file.originalname.toLowerCase().endsWith('.doc')
+    ) {
+      this.logger.info('[Mutation] Creating Alt File for Text Document: DOC');
+      altText = (await new WordExtractor().extract(buf)).getBody();
     } else if (
       file.mimetype === 'application/rtf' ||
       file.originalname.endsWith('.rtf')
