@@ -7,6 +7,7 @@ import {
   Box,
   ColorSwatch,
   Group,
+  Paper,
   SegmentedControl,
   Select,
   SimpleGrid,
@@ -24,8 +25,10 @@ import {
   MANTINE_COLORS,
   type MantinePrimaryColor,
   useAppearanceActions,
+  useDescriptionEditorViewMode,
 } from '../../../../stores/ui/appearance-store';
 import { useLanguageActions } from '../../../../stores/ui/locale-store';
+import { DescriptionEditor } from '../../../shared/index';
 
 /**
  * Color scheme options for the segmented control.
@@ -79,6 +82,8 @@ export function AppearanceSettingsSection() {
     useAppearanceActions();
   const { hourCycle, setHourCycle, startOfWeek, setStartOfWeek } =
     useLanguageActions();
+  const { viewMode: descriptionViewMode, setViewMode: setDescriptionViewMode } =
+    useDescriptionEditorViewMode();
   const locale = useLocale();
 
   const { t } = useLingui();
@@ -160,6 +165,71 @@ export function AppearanceSettingsSection() {
             );
           })}
         </SimpleGrid>
+      </Box>
+
+      {/* Description editor view mode */}
+      <Box>
+        <Text size="sm" fw={500} mb="xs">
+          <Trans>Description editor theme</Trans>
+        </Text>
+
+        <SegmentedControl
+          value={descriptionViewMode}
+          onChange={(value) =>
+            setDescriptionViewMode(value as typeof descriptionViewMode)
+          }
+          data={[
+            { value: 'default', label: <Trans>Default</Trans> },
+            { value: 'contrast', label: <Trans>Contrast</Trans> },
+          ]}
+          fullWidth
+        />
+        <Paper withBorder={false} shadow="none" p="xl" mt="sm" variant="filled">
+          <DescriptionEditor
+            onChange={() => {}}
+            readOnly
+            value={{
+              type: 'doc',
+              content: [
+                {
+                  type: 'paragraph',
+                  content: [
+                    {
+                      type: 'text',
+                      // eslint-disable-next-line lingui/no-unlocalized-strings
+                      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+                    },
+                  ],
+                },
+                { type: 'horizontalRule' },
+                {
+                  type: 'paragraph',
+                  content: [
+                    { type: 'titleShortcut' },
+                    { type: 'text', text: ' ' },
+                    { type: 'tagsShortcut' },
+                    { type: 'text', text: '  ' },
+                    { type: 'contentWarningShortcut' },
+                    { type: 'text', text: ' ' },
+                  ],
+                },
+                {
+                  type: 'paragraph',
+                  content: [
+                    {
+                      type: 'username',
+                      attrs: {
+                        shortcut: 'furaffinity',
+                        only: '',
+                        username: 'example',
+                      },
+                    },
+                  ],
+                },
+              ],
+            }}
+          />
+        </Paper>
       </Box>
 
       {/* Hour Cycle Selection */}

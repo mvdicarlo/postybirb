@@ -24,7 +24,19 @@ jest.mock('@lingui/react/macro', () => ({
 }));
 jest.mock('@mantine/core', () => ({
   Box: 'div',
-  useMantineColorScheme: () => ({ colorScheme: 'light' }),
+  MantineProvider: ({ children }: { children: React.ReactNode }) => children,
+  useMantineColorScheme: () => ({
+    colorScheme: 'light',
+    setColorScheme: jest.fn(),
+    toggleColorScheme: jest.fn(),
+    clearColorScheme: jest.fn(),
+  }),
+  useComputedColorScheme: () => "light",
+  useMantineTheme: () => ({
+    colorScheme: 'light',
+    colors: {},
+    other: {},
+  }),
 }));
 jest.mock('react-query', () => ({ useQuery: () => ({}) }));
 jest.mock('../../../api/form-generator.api', () => ({

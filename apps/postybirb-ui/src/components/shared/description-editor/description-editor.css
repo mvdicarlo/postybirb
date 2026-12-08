@@ -6,6 +6,7 @@
   flex-direction: column;
   border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
+  overflow: clip;
 }
 
 .tiptap-editor-wrapper {
@@ -50,5 +51,3 @@
   height: 0;
   pointer-events: none;
 }
-
- 
