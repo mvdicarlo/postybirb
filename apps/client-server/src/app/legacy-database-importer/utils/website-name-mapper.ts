@@ -27,7 +27,6 @@ export class WebsiteNameMapper {
     Patreon: 'patreon',
     Picarto: 'picarto',
     Piczel: 'piczel',
-    Pillowfort: 'pillowfort',
     Pixelfed: 'pixelfed',
     Pixiv: 'pixiv',
     Pleroma: 'pleroma',
