@@ -6,6 +6,7 @@ CREATE TABLE `directory-watcher-file` (
 	`fileName` text NOT NULL,
 	`fileLastModified` real NOT NULL,
 	`fileHash` text NOT NULL,
+	`submissionId` text,
 	FOREIGN KEY (`watcherId`) REFERENCES `directory-watcher`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint

@@ -55,6 +55,8 @@ export const DirectoryWatcherFileSchema = sqliteTable(
     fileName: text().notNull(),
     fileLastModified: real().notNull(),
     fileHash: text().notNull(),
+    // Keep the original ID even if the submission is deleted.
+    submissionId: id(),
   },
   (table) => [
     uniqueIndex('directory_watcher_file_name_idx').on(

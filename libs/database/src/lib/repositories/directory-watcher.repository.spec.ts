@@ -56,6 +56,7 @@ describe('DirectoryWatcherRepository', () => {
       fileName: 'image.png',
       fileLastModified: 123,
       fileHash: 'hash',
+      submissionId: 'submission',
     };
     const record = (name: string, duplicates: boolean, watcherId = first.id) =>
       repos.watcher.db.transaction((tx) =>

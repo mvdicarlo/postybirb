@@ -490,7 +490,7 @@ export class SubmissionService
           if (
             !DirectoryWatcherRepository.recordImport(
               tx,
-              watcherImport.history,
+              { ...watcherImport.history, submissionId: submission.id },
               watcherImport.importDuplicateFiles,
             )
           ) {

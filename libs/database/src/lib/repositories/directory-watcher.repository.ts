@@ -1,4 +1,4 @@
-import type { EntityId } from '@postybirb/types';
+import type { EntityId, SubmissionId } from '@postybirb/types';
 import { and, eq } from 'drizzle-orm';
 import { getDatabase, type PostyBirbDatabaseType } from '../database';
 import { DirectoryWatcher } from '../entities/directory-watcher.entity';
@@ -76,7 +76,7 @@ export class DirectoryWatcherRepository extends EntityRepository<
 
   static recordImport(
     tx: PostyBirbTransaction,
-    file: DirectoryWatcherFile,
+    file: DirectoryWatcherFile & { submissionId: SubmissionId },
     importDuplicateFiles: boolean,
   ): boolean {
     if (

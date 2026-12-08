@@ -183,6 +183,21 @@ describe('DirectoryWatchersService', () => {
     expect(history(second)).toHaveLength(2);
   });
 
+  it('keeps the imported submission ID in history after the submission is deleted', async () => {
+    await writeFile(join(root, 'import.png'), image);
+    const watcher = await createWatcher();
+    await scan(watcher);
+
+    const [submission] = submissionRows();
+    expect(submission).toBeDefined();
+    expect(history(watcher)).toMatchObject([{ submissionId: submission.id }]);
+
+    await submissionService.remove(submission.id);
+    await scan(watcher);
+    expect(submissionRows()).toEqual([]);
+    expect(history(watcher)).toMatchObject([{ submissionId: submission.id }]);
+  });
+
   it('previews and imports only root files and in-scope subtrees without following symlinks', async () => {
     const names = [
       'root.png',
@@ -260,8 +275,9 @@ describe('DirectoryWatchersService', () => {
         fileName: 'archive.psd',
         fileLastModified: (await stat(join(completed, 'archive.psd'))).mtimeMs,
         fileHash: hash(image),
+        submissionId: null,
       },
-      { fileName: 'other-name.png', fileHash: hash(image) },
+      { fileName: 'other-name.png', fileHash: hash(image), submissionId: null },
     ]);
     expect(submissionRows()).toEqual([]);
     expect((await readdir(completed)).sort()).toEqual([
@@ -306,9 +322,11 @@ describe('DirectoryWatchersService', () => {
 
     sqlite.exec('DROP TRIGGER force_failed_import');
     await scan(configured);
-    expect(history(watcher)).toMatchObject([{ fileName: 'retry.png' }]);
     const imported = submissionRows().find(({ id }) => id !== template.id);
     expect(imported).toMatchObject({ isInitialized: true });
+    expect(history(watcher)).toMatchObject([
+      { fileName: 'retry.png', submissionId: imported?.id },
+    ]);
     expect(applyTemplate).toHaveBeenLastCalledWith(imported?.id, template.id);
   });
 });
