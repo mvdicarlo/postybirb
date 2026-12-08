@@ -635,7 +635,12 @@ export default class Bluesky
         const altText = file.metadata.altText || '';
         this.checkVideoUploadLimits(agent);
         const ref = await this.uploadVideo(agent, file);
-        return { video: ref, alt: altText, $type: 'app.bsky.embed.video' };
+        return { 
+          video: ref,
+          alt: altText,
+          $type: 'app.bsky.embed.video',
+          aspectRatio: { width: file.width, height: file.height }
+        };
       }
     }
 
