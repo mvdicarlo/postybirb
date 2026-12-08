@@ -14,7 +14,7 @@ import {
   Stack,
   Text,
   Tooltip,
-  useMantineTheme
+  useMantineTheme,
 } from '@mantine/core';
 import { IconMoon, IconSun, IconSunMoon } from '@tabler/icons-react';
 import { useMemo } from 'react';
@@ -184,7 +184,7 @@ export function AppearanceSettingsSection() {
           ]}
           fullWidth
         />
-        <Paper withBorder={false} shadow='none' p="xl" mt="sm" variant='filled'>
+        <Paper withBorder={false} shadow="none" p="xl" mt="sm" variant="filled">
           <DescriptionEditor
             onChange={() => {}}
             readOnly
