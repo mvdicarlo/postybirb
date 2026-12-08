@@ -32,6 +32,7 @@ import {
     useSubmissionsMap,
 } from '../../../stores/entity/submission-store';
 import type { SubmissionRecord } from '../../../stores/records';
+import { useNavigationStore } from '../../../stores/ui/navigation-store';
 import {
     useSubNavVisible,
     useSubmissionsContentPreferences,
@@ -69,19 +70,16 @@ function EmptySubmissionSelection() {
 
 interface SubmissionsContentHeaderProps {
   submissionType: SubmissionType;
-  selectedCount: number;
-  hasArchived: boolean;
+  onMultiEditChange: (enabled: boolean) => void;
 }
 
 function SubmissionsContentHeader({
   submissionType,
-  selectedCount,
-  hasArchived,
+  onMultiEditChange,
 }: SubmissionsContentHeaderProps) {
   const { visible: isSectionPanelVisible } = useSubNavVisible();
   const toggleSectionPanel = useToggleSectionPanel();
-  const { preferMultiEdit, setPreferMultiEdit } =
-    useSubmissionsContentPreferences();
+  const { preferMultiEdit } = useSubmissionsContentPreferences();
 
   return (
     <Box
@@ -116,9 +114,8 @@ function SubmissionsContentHeader({
 
         <Switch
           size="sm"
-          disabled={hasArchived}
           checked={preferMultiEdit}
-          onChange={(e) => setPreferMultiEdit(e.currentTarget.checked)}
+          onChange={(e) => onMultiEditChange(e.currentTarget.checked)}
           label={<Trans>Mass Edit</Trans>}
         />
       </Group>
@@ -171,11 +168,41 @@ export function SubmissionsContent({
     [allOfType],
   );
   const hasArchived = useMemo(
-    () => allOfType.some((s) => s.isArchived),
-    [allOfType],
+    () => selectedSubmissions.some((s) => s.isArchived),
+    [selectedSubmissions],
   );
 
-  const { preferMultiEdit } = useSubmissionsContentPreferences();
+  const { preferMultiEdit, setPreferMultiEdit } =
+    useSubmissionsContentPreferences();
+  const setViewState = useNavigationStore((state) => state.setViewState);
+  const handleMultiEditChange = (enabled: boolean) => {
+    if (
+      enabled &&
+      hasArchived &&
+      (isFileSubmissionsViewState(viewState) ||
+        isMessageSubmissionsViewState(viewState))
+    ) {
+      const activeIds = selectedSubmissions
+        .filter((submission) => !submission.isArchived)
+        .map((submission) => submission.id);
+      const selection = {
+        selectedIds: activeIds,
+        mode: activeIds.length > 1 ? ('multi' as const) : ('single' as const),
+      };
+      setViewState(
+        isFileSubmissionsViewState(viewState)
+          ? {
+              ...viewState,
+              params: { ...viewState.params, ...selection },
+            }
+          : {
+              ...viewState,
+              params: { ...viewState.params, ...selection },
+            },
+      );
+    }
+    setPreferMultiEdit(enabled);
+  };
   const effectiveMultiEdit = preferMultiEdit && !hasArchived;
 
   // Cards are collapsible only when multiple selected and not in mass edit mode
@@ -185,8 +212,7 @@ export function SubmissionsContent({
     <Box h="100%" style={{ display: 'flex', flexDirection: 'column' }}>
       <SubmissionsContentHeader
         submissionType={submissionType}
-        selectedCount={selectedIds.length}
-        hasArchived={hasArchived}
+        onMultiEditChange={handleMultiEditChange}
       />
       <Divider />
       <Box data-tour-id="submissions-editor" style={{ flex: 1, minHeight: 0 }}>

@@ -25,7 +25,6 @@ export { default as Newgrounds } from './newgrounds/newgrounds.website';
 export { default as Patreon } from './patreon/patreon.website';
 export { default as Picarto } from './picarto/picarto.website';
 export { default as Piczel } from './piczel/piczel.website';
-export { default as Pillowfort } from './pillowfort/pillowfort.website';
 export { default as Pixelfed } from './pixelfed/pixelfed.website';
 export { default as Pixiv } from './pixiv/pixiv.website';
 export { default as Pleroma } from './pleroma/pleroma.website';
