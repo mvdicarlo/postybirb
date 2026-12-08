@@ -1,56 +1,65 @@
-import {
-  CreateDirectoryWatcherDto,
-  CreateSubmissionDto,
-  DirectoryWatcherImportAction,
-  SubmissionType,
-  UpdateDirectoryWatcherDto,
-} from '@postybirb/types';
 import { EventEmitter2, EventEmitterModule } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { clearDatabase } from '@postybirb/database';
-
-import { mkdir, readdir, rename, writeFile } from 'fs/promises';
+import {
+  clearDatabase,
+  DirectoryWatcher,
+  DirectoryWatcherSchema,
+  getDatabase,
+  SubmissionSchema,
+} from '@postybirb/database';
+import {
+  CreateDirectoryWatcherDto,
+  DirectoryWatcherImportAction,
+  SubmissionType,
+} from '@postybirb/types';
+import { createHash } from 'crypto';
+import { eq } from 'drizzle-orm';
+import { readFileSync } from 'fs';
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  stat,
+  symlink,
+  writeFile,
+} from 'fs/promises';
+import { tmpdir } from 'os';
 import { join } from 'path';
 import { AccountService } from '../account/account.service';
-import {
-  EntityCreatedEvent,
-  EntityUpdatedEvent,
-  getEntityCrudEventNames,
-} from '../common/events/entity-crud.events';
+import { getEntityCrudEventNames } from '../common/events/entity-crud.events';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { NotificationsService } from '../notifications/notifications.service';
 import { TestPlatformModule } from '../platform/testing/test-platform.module';
-
 import { SubmissionService } from '../submission/services/submission.service';
 import { SubmissionModule } from '../submission/submission.module';
 import { DIRECTORY_WATCHER_EVENT_PREFIX } from './directory-watcher.events';
 import { DirectoryWatchersService } from './directory-watchers.service';
 
-// Mock fs/promises
-jest.mock('fs/promises', () => ({
-  readdir: jest.fn(),
-  mkdir: jest.fn(),
-  rename: jest.fn(),
-  writeFile: jest.fn(),
-}));
-
 describe('DirectoryWatchersService', () => {
   let service: DirectoryWatchersService;
   let submissionService: SubmissionService;
-  let accountService: AccountService;
+  let notificationService: NotificationsService;
   let module: TestingModule;
+  let root: string;
+
+  const image = readFileSync(
+    join(__dirname, '../../test-files/png_no_alpha.png'),
+  );
+  const otherImage = readFileSync(
+    join(__dirname, '../../test-files/png_with_alpha.png'),
+  );
+  const hash = (bytes: Buffer) =>
+    createHash('sha256').update(bytes).digest('hex');
+  const notify = jest.fn();
   const emit = jest.fn();
-  const eventNames = getEntityCrudEventNames(DIRECTORY_WATCHER_EVENT_PREFIX);
 
   beforeEach(async () => {
     clearDatabase();
+    notify.mockReset();
     emit.mockClear();
-
-    // Setup mocks
-    (readdir as jest.Mock).mockResolvedValue([]);
-    (mkdir as jest.Mock).mockResolvedValue(undefined);
-    (rename as jest.Mock).mockResolvedValue(undefined);
-    (writeFile as jest.Mock).mockResolvedValue(undefined);
-
+    root = await mkdtemp(join(tmpdir(), 'postybirb-watcher-'));
     module = await Test.createTestingModule({
       imports: [
         EventEmitterModule.forRoot(),
@@ -63,182 +72,243 @@ describe('DirectoryWatchersService', () => {
         { provide: EventEmitter2, useValue: { emit } },
       ],
     }).compile();
-
-    service = module.get<DirectoryWatchersService>(DirectoryWatchersService);
-    submissionService = module.get<SubmissionService>(SubmissionService);
-    accountService = module.get<AccountService>(AccountService);
-
-    await accountService.onModuleInit();
+    service = module.get(DirectoryWatchersService);
+    submissionService = module.get(SubmissionService);
+    notificationService = module.get(NotificationsService);
+    jest.spyOn(notificationService, 'create').mockImplementation(notify);
+    await module.get(AccountService).onModuleInit();
   });
 
-  async function createSubmission() {
-    const dto = new CreateSubmissionDto();
-    dto.name = 'test';
-    dto.type = SubmissionType.MESSAGE;
-    dto.isTemplate = true;
-
-    const record = await submissionService.create(dto);
-    return record;
-  }
-
-  afterEach(() => {
-    jest.clearAllMocks();
-  });
-
-  afterAll(async () => {
+  afterEach(async () => {
     await module.close();
+    await rm(root, { recursive: true, force: true });
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-    expect(module).toBeDefined();
-  });
-
-  it('should create entities and setup directory structure', async () => {
-    const dto = new CreateDirectoryWatcherDto();
-    dto.importAction = DirectoryWatcherImportAction.NEW_SUBMISSION;
-    dto.path = 'path';
-
-    await service.create(dto);
-
-    // Verify directory structure was created
-    expect(mkdir).toHaveBeenCalledWith(join('path', 'processing'), {
-      recursive: true,
-    });
-    expect(mkdir).toHaveBeenCalledWith(join('path', 'completed'), {
-      recursive: true,
-    });
-    expect(mkdir).toHaveBeenCalledWith(join('path', 'failed'), {
-      recursive: true,
-    });
-
-    const entities = await service.findAll();
-    const record = entities[0];
-    expect(record.path).toBe(dto.path);
-    expect(record.importAction).toBe(dto.importAction);
-
-    expect(emit).toHaveBeenCalledWith(eventNames.created, [
-      new EntityCreatedEvent(record.toDTO()),
-    ]);
-  });
-
-  it('should update entities', async () => {
-    const dto = new CreateDirectoryWatcherDto();
-    dto.importAction = DirectoryWatcherImportAction.NEW_SUBMISSION;
-    dto.path = 'path';
-
-    const record = await service.create(dto);
-    expect(record.path).toBe(dto.path);
-    expect(record.importAction).toBe(dto.importAction);
-
-    const updateDto = new UpdateDirectoryWatcherDto();
-    updateDto.path = 'updated-path';
-    const updatedRecord = await service.update(record.id, updateDto);
-    expect(updatedRecord.path).toBe(updateDto.path);
-
-    expect(emit).toHaveBeenCalledWith(eventNames.updated, [
-      new EntityUpdatedEvent(updatedRecord.toDTO()),
-    ]);
-
-    // Verify directory structure was created for new path
-    expect(mkdir).toHaveBeenCalledWith(join('updated-path', 'processing'), {
-      recursive: true,
-    });
-  });
-
-  it('should support templates', async () => {
-    const template = await createSubmission();
-    const dto = new CreateDirectoryWatcherDto();
-    dto.importAction = DirectoryWatcherImportAction.NEW_SUBMISSION;
-    dto.path = 'path';
-    const record = await service.create(dto);
-    expect(record.path).toBe(dto.path);
-    const updateDto = new UpdateDirectoryWatcherDto();
-    updateDto.templateId = template.id;
-
-    const updatedRecord = await service.update(record.id, updateDto);
-    expect(updatedRecord.templateId).toBe(template.id);
-    expect(updatedRecord.toDTO()).toEqual({
-      createdAt: updatedRecord.createdAt,
-      updatedAt: updatedRecord.updatedAt,
-      id: updatedRecord.id,
+  const createWatcher = (settings: Partial<CreateDirectoryWatcherDto> = {}) =>
+    service.create({
+      path: root,
       importAction: DirectoryWatcherImportAction.NEW_SUBMISSION,
-      path: 'path',
-      template: template.id,
+      ...settings,
+    });
+  const scan = (watcher: DirectoryWatcher) => service['scanWatcher'](watcher);
+  const history = (watcher: DirectoryWatcher) =>
+    getDatabase()
+      .query.DirectoryWatcherFileSchema.findMany({
+        where: (file, operators) => operators.eq(file.watcherId, watcher.id),
+        orderBy: (file, operators) => operators.asc(file.fileName),
+      })
+      .sync();
+  const submissionRows = () =>
+    getDatabase().select().from(SubmissionSchema).all();
+
+  it('saves settings and publishes them without creating folders', async () => {
+    const watcher = await createWatcher({ path: undefined });
+    expect(watcher.toDTO()).toMatchObject({
+      path: null,
+      allowList: ['png', 'jpeg', 'jpg', 'gif'],
+      folderExcludeList: ['processing', 'completed', 'failed'],
+      importDuplicateFiles: false,
+      includeSubfolders: false,
+    });
+    const updated = await service.update(watcher.id, {
+      path: root,
+      allowList: [],
+      importDuplicateFiles: true,
+      includeSubfolders: true,
+      folderAllowList: ['exports'],
+      folderExcludeList: ['exports/drafts'],
+    });
+    expect(emit).toHaveBeenCalledWith(
+      getEntityCrudEventNames(DIRECTORY_WATCHER_EVENT_PREFIX).updated,
+      [expect.objectContaining({ entity: updated.toDTO() })],
+    );
+    const reloaded = await service.findByIdOrThrow(watcher.id);
+    expect(reloaded.toDTO()).toEqual(updated.toDTO());
+    expect(await readdir(root)).toEqual([]);
+
+    await writeFile(join(root, 'ignored.png'), image);
+    await scan(reloaded);
+    expect(history(watcher)).toEqual([]);
+    expect(notify).not.toHaveBeenCalled();
+    await expect(
+      service.update(watcher.id, { path: join(root, 'missing') }),
+    ).rejects.toThrow('does not exist');
+  });
+
+  it('imports in place and remembers exact paths and hashes across service instances and path edits', async () => {
+    const originalPath = join(root, 'image.PNG');
+    await writeFile(originalPath, image);
+    await writeFile(join(root, 'ignore.txt'), 'not an allowed extension');
+    const watcher = await createWatcher();
+    await scan(watcher);
+    expect(history(watcher)).toMatchObject([
+      {
+        fileName: 'image.PNG',
+        fileHash: hash(image),
+        fileLastModified: (await stat(originalPath)).mtimeMs,
+      },
+    ]);
+    expect(await readFile(originalPath)).toEqual(image);
+    expect((await readdir(root)).sort()).toEqual(['ignore.txt', 'image.PNG']);
+
+    await writeFile(join(root, 'image (1).png'), image);
+    await writeFile(originalPath, otherImage);
+    const restarted = new DirectoryWatchersService(
+      submissionService,
+      notificationService,
+      module.get(EventEmitter2),
+    );
+    await restarted['scanWatcher'](await restarted.findByIdOrThrow(watcher.id));
+    expect(submissionRows()).toHaveLength(1);
+    expect(notify).toHaveBeenCalledTimes(1);
+
+    const movedRoot = join(root, 'new-root');
+    await mkdir(movedRoot);
+    await writeFile(join(movedRoot, 'image.PNG'), otherImage);
+    await writeFile(join(movedRoot, 'image (1).png'), image);
+    const updated = await service.update(watcher.id, {
+      path: movedRoot,
+      importDuplicateFiles: true,
+    });
+    await scan(updated);
+    await scan(updated);
+    expect(history(updated).map(({ fileName }) => fileName)).toEqual([
+      'image (1).png',
+      'image.PNG',
+    ]);
+    expect(submissionRows()).toHaveLength(2);
+
+    const second = await createWatcher({ path: movedRoot });
+    await scan(second);
+    expect(history(second)).toHaveLength(2);
+  });
+
+  it('previews and imports only root files and in-scope subtrees without following symlinks', async () => {
+    const names = [
+      'root.png',
+      'exports/not-allowed.png',
+      'exports/art/same.png',
+      'exports/art/deep/same.png',
+      'exports/art/drafts/skipped.png',
+      'exports/artwork/not-allowed.png',
+      'completed/old.png',
+    ];
+    for (const name of names) {
+      const file = join(root, name);
+      await mkdir(join(file, '..'), { recursive: true });
+      await writeFile(file, image);
+    }
+    if (process.platform !== 'win32') {
+      await symlink(join(root, 'completed'), join(root, 'linked-directory'));
+      await symlink(join(root, 'root.png'), join(root, 'linked-file.png'));
+    }
+
+    expect(await service.checkPath(root)).toEqual({
+      valid: true,
+      count: 1,
+      files: ['root.png'],
+    });
+    expect(
+      (await service.checkPath(root, { includeSubfolders: true })).files.sort(),
+    ).toEqual(names.filter((name) => name !== 'completed/old.png').sort());
+
+    const settings = {
+      includeSubfolders: true,
+      importDuplicateFiles: true,
+      folderAllowList: ['exports/art', 'exports/art/drafts'],
+      folderExcludeList: ['exports/art/drafts'],
+    };
+    const expected = [
+      'exports/art/deep/same.png',
+      'exports/art/same.png',
+      'root.png',
+    ];
+    const preview = await service.checkPath(root, settings);
+    expect(preview).toMatchObject({ valid: true, count: 3 });
+    expect(preview.files.sort()).toEqual(expected);
+    const watcher = await createWatcher(settings);
+    await scan(watcher);
+    expect(history(watcher).map(({ fileName }) => fileName)).toEqual(expected);
+    expect(submissionRows()).toHaveLength(3);
+  });
+
+  it('retries legacy backfill before new imports, retaining all completed names and not modifying the archive', async () => {
+    const legacyRoot = join(root, 'original');
+    const completed = join(legacyRoot, 'completed');
+    await writeFile(join(root, 'archived-copy.png'), image);
+    const watcher = await createWatcher();
+    getDatabase()
+      .update(DirectoryWatcherSchema)
+      .set({ legacyBackfillPath: legacyRoot })
+      .where(eq(DirectoryWatcherSchema.id, watcher.id))
+      .run();
+    await scan(watcher);
+    await scan(watcher);
+    expect(history(watcher)).toEqual([]);
+    expect(submissionRows()).toEqual([]);
+    expect(notify).toHaveBeenCalledTimes(1);
+
+    await mkdir(completed, { recursive: true });
+    await writeFile(join(completed, 'archive.psd'), image);
+    await writeFile(join(completed, 'other-name.png'), image);
+    await mkdir(join(legacyRoot, 'failed'));
+    await writeFile(join(legacyRoot, 'failed', 'not-imported.png'), otherImage);
+    await scan(watcher);
+    await scan(watcher);
+    expect(history(watcher)).toMatchObject([
+      {
+        fileName: 'archive.psd',
+        fileLastModified: (await stat(join(completed, 'archive.psd'))).mtimeMs,
+        fileHash: hash(image),
+      },
+      { fileName: 'other-name.png', fileHash: hash(image) },
+    ]);
+    expect(submissionRows()).toEqual([]);
+    expect((await readdir(completed)).sort()).toEqual([
+      'archive.psd',
+      'other-name.png',
+    ]);
+    expect(await readFile(join(root, 'archived-copy.png'))).toEqual(image);
+    expect(
+      getDatabase().query.DirectoryWatcherSchema.findFirst().sync()
+        ?.legacyBackfillPath,
+    ).toBeNull();
+    expect(notify).toHaveBeenCalledTimes(1);
+  });
+
+  it('rolls back both history and the submission when initialization fails and retries successfully with the template', async () => {
+    await writeFile(join(root, 'retry.png'), image);
+    const template = await submissionService.create({
+      name: 'Example',
+      type: SubmissionType.FILE,
+      isTemplate: true,
+    });
+    const applyTemplate = jest.spyOn(
+      submissionService,
+      'applyOverridingTemplate',
+    );
+    const watcher = await createWatcher();
+    const configured = await service.update(watcher.id, {
       templateId: template.id,
     });
+    const sqlite = getDatabase().$client;
+    sqlite.exec(`
+      CREATE TRIGGER force_failed_import BEFORE UPDATE OF isInitialized ON submission
+      WHEN NEW.isInitialized = 1
+      BEGIN SELECT RAISE(ABORT, 'test initialization failure'); END
+    `);
+    await scan(configured);
+    await scan(configured);
+    expect(history(watcher)).toEqual([]);
+    expect(submissionRows().map(({ id }) => id)).toEqual([template.id]);
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect((await readFile(join(root, 'retry.png'))).equals(image)).toBe(true);
 
-    const reloadedRecord = await service.findByIdOrThrow(updatedRecord.id);
-    expect(reloadedRecord.toDTO().template).toBe(template.id);
-
-    const clearDto = new UpdateDirectoryWatcherDto();
-    clearDto.templateId = null;
-    const clearedRecord = await service.update(record.id, clearDto);
-    expect(clearedRecord.templateId).toBeNull();
-    expect(clearedRecord.toDTO().template).toBeNull();
-
-    updateDto.templateId = template.id;
-    await service.update(record.id, updateDto);
-
-    await submissionService.remove(template.id);
-    const rec = await service.findByIdOrThrow(updatedRecord.id);
-    expect(rec.templateId).toBe(null);
-  });
-
-  it('should throw error if path does not exist', async () => {
-    (readdir as jest.Mock).mockRejectedValue(new Error('Path not found'));
-
-    const dto = new CreateDirectoryWatcherDto();
-    dto.importAction = DirectoryWatcherImportAction.NEW_SUBMISSION;
-    dto.path = 'non-existent-path';
-
-    await expect(service.create(dto)).rejects.toThrow(
-      "Path 'non-existent-path' does not exist or is not accessible",
-    );
-  });
-
-  it('should create entity without path (UI flow)', async () => {
-    const dto = new CreateDirectoryWatcherDto();
-    dto.importAction = DirectoryWatcherImportAction.NEW_SUBMISSION;
-    // No path provided
-
-    const record = await service.create(dto);
-
-    // Verify entity was created without path
-    expect(record.importAction).toBe(dto.importAction);
-    expect(record.path).toBeNull();
-
-    // Verify no directory structure was created
-    expect(mkdir).not.toHaveBeenCalled();
-  });
-
-  it('should create directory structure when path is first set via update', async () => {
-    // Create without path
-    const dto = new CreateDirectoryWatcherDto();
-    dto.importAction = DirectoryWatcherImportAction.NEW_SUBMISSION;
-    const record = await service.create(dto);
-
-    expect(record.path).toBeNull();
-
-    // Clear mocks from create
-    jest.clearAllMocks();
-
-    // Update with path
-    const updateDto = new UpdateDirectoryWatcherDto();
-    updateDto.path = 'new-path';
-    const updatedRecord = await service.update(record.id, updateDto);
-
-    expect(updatedRecord.path).toBe('new-path');
-
-    // Verify directory structure was created
-    expect(mkdir).toHaveBeenCalledWith(join('new-path', 'processing'), {
-      recursive: true,
-    });
-    expect(mkdir).toHaveBeenCalledWith(join('new-path', 'completed'), {
-      recursive: true,
-    });
-    expect(mkdir).toHaveBeenCalledWith(join('new-path', 'failed'), {
-      recursive: true,
-    });
+    sqlite.exec('DROP TRIGGER force_failed_import');
+    await scan(configured);
+    expect(history(watcher)).toMatchObject([{ fileName: 'retry.png' }]);
+    const imported = submissionRows().find(({ id }) => id !== template.id);
+    expect(imported).toMatchObject({ isInitialized: true });
+    expect(applyTemplate).toHaveBeenLastCalledWith(imported?.id, template.id);
   });
 });

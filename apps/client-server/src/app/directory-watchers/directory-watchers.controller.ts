@@ -48,6 +48,6 @@ export class DirectoryWatchersController extends PostyBirbController<DirectoryWa
   @ApiOkResponse({ description: 'Path check result.' })
   @ApiBadRequestResponse({ description: 'Bad request made.' })
   checkPath(@Body() checkPathDto: CheckPathDto) {
-    return this.service.checkPath(checkPathDto.path);
+    return this.service.checkPath(checkPathDto.path, checkPathDto);
   }
 }

@@ -51,9 +51,9 @@ export function useFileWatchersTourSteps(): Step[] {
       content: (
         <Text size="sm" c="dimmed">
           <Trans>
-            Each watcher card lets you pick a folder path, choose an import
-            action, and optionally apply a template to imported files. Save your
-            changes or delete the watcher using the buttons at the bottom.
+            Choose which extensions to import and whether to scan subfolders or
+            import identical files at different paths. You can also apply a
+            template. Imported files stay in their original folders.
           </Trans>
         </Text>
       ),

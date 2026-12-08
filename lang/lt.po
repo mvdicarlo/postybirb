@@ -140,6 +140,10 @@ msgstr ""
 msgid "{expectedUnitCount} units"
 msgstr ""
 
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "{fileCount} files in \"{folderName}\" match the import rules."
+msgstr ""
+
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-card/submission-schedule-badge.tsx
 msgid "{formattedNextPostAt} (scheduling is off)"
 msgstr ""
@@ -390,6 +394,10 @@ msgstr ""
 msgid "Allow free download"
 msgstr ""
 
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Allow identical content at different paths. Previously imported paths are always skipped."
+msgstr ""
+
 #: libs/translations/src/lib/field-translations.ts
 msgid "Allow individual purchases"
 msgstr ""
@@ -408,6 +416,18 @@ msgstr ""
 
 #: libs/translations/src/lib/field-translations.ts
 msgid "Allow reblogging"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Allowed file extensions"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Allowed subfolders"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Also look for files inside subfolders of the watched folder."
 msgstr ""
 
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/file-management/file-metadata.tsx
@@ -551,10 +571,6 @@ msgstr ""
 
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/remote-settings-section.tsx
 msgid "Are you sure you want to reset all remote connection settings to their defaults? This will clear the saved host URL and password."
-msgstr ""
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Are you sure you want to watch this folder?"
 msgstr ""
 
 #: libs/translations/src/lib/field-translations.ts
@@ -783,6 +799,10 @@ msgstr "Pasirinkite, ką skelbti"
 
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/submission-edit-tour.tsx
 msgid "Choose which accounts to post to. Click to open the dropdown, then select individual accounts or entire website groups."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
+msgid "Choose which extensions to import and whether to scan subfolders or import identical files at different paths. You can also apply a template. Imported files stay in their original folders."
 msgstr ""
 
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/body/submission-edit-card-body.tsx
@@ -1485,10 +1505,6 @@ msgstr ""
 msgid "Each unit is one file or message for one account. The same file going to three accounts counts as three units."
 msgstr "Vienas vienetas yra failas arba žinutė vienai paskyrai. Tas pats failas, siunčiamas į tris paskyras, skaičiuojamas kaip trys vienetai."
 
-#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
-msgid "Each watcher card lets you pick a folder path, choose an import action, and optionally apply a template to imported files. Save your changes or delete the watcher using the buttons at the bottom."
-msgstr ""
-
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/accounts-tour.tsx
 msgid "Each website has its own card. Click the header to expand or collapse it. The badge shows how many accounts are logged in out of the total."
 msgstr ""
@@ -1549,9 +1565,21 @@ msgstr "anglų"
 msgid "Ensure the IP is correct"
 msgstr ""
 
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Enter extensions such as png or jpg. An empty list imports nothing. Source files stay in place."
+msgstr ""
+
 #: apps/postybirb-ui/src/components/website-login-views/megalodon/megalodon-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/misskey/misskey-login-view.tsx
 msgid "Enter Instance URL"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Enter one extension per tag, such as png."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Enter paths relative to the watched folder. Do not use absolute paths or \"..\"."
 msgstr ""
 
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/remote-settings-section.tsx
@@ -1604,6 +1632,10 @@ msgstr ""
 
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-history/account-unit-group.tsx
 msgid "Evict so this is posted again on the next attempt"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Excluded subfolders"
 msgstr ""
 
 #: apps/postybirb-ui/src/components/drawers/custom-shortcuts-drawer/custom-shortcuts-drawer.tsx
@@ -2161,6 +2193,10 @@ msgstr ""
 
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/import-settings-section.tsx
 msgid "Import completed successfully!"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Import duplicate files"
 msgstr ""
 
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/import-settings-section.tsx
@@ -3116,6 +3152,10 @@ msgstr ""
 msgid "Read Status Filter"
 msgstr ""
 
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Read subfolders"
+msgstr ""
+
 #: apps/postybirb-ui/src/components/sections/submissions-section/post-preview-modal/post-preview-modal.tsx
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-card/submission-badges.tsx
 msgid "Ready"
@@ -3406,6 +3446,10 @@ msgstr ""
 
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/layout-tour.tsx
 msgid "Save submission settings as reusable templates. Great for repeated posts with the same tags, description, or account selection."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Save these import rules?"
 msgstr ""
 
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/actions/save-to-many-action.tsx
@@ -3749,6 +3793,10 @@ msgstr ""
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/file-management/bulk-file-editor.tsx
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/file-management/file-metadata.tsx
 msgid "Skip Accounts"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Skip these relative paths and all their descendants, even if allowed above."
 msgstr ""
 
 #: libs/translations/src/lib/field-translations.ts
@@ -4193,10 +4241,6 @@ msgstr ""
 msgid "The calendar shows all your scheduled submissions. Switch between month, week, and day views. Click an event to reschedule or unschedule it. Drag events to move them to a different time."
 msgstr ""
 
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "The folder \"{folderName}\" contains {fileCount} files."
-msgstr ""
-
 #: apps/postybirb-ui/src/components/error-boundary/specialized-error-boundaries.tsx
 msgid "The form encountered an error and couldn't be displayed properly."
 msgstr ""
@@ -4548,6 +4592,10 @@ msgstr ""
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/account-selection/form/fields/description-field.tsx
 msgid "Use custom description"
 msgstr "Naudoti pasirinktinį aprašą"
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Use relative paths such as exports/art. Leave empty to allow all subfolders not excluded."
+msgstr ""
 
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/account-selection/account-default-template-modal.tsx
 msgid "Use the template you are currently editing as the default"

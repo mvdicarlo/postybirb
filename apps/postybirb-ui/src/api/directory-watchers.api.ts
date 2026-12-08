@@ -1,4 +1,5 @@
 import {
+  CheckPathDto,
   DirectoryWatcherDto,
   CreateDirectoryWatcherDto,
   UpdateDirectoryWatcherDto,
@@ -23,8 +24,8 @@ class DirectoryWatchersApi extends BaseApi<
     super('directory-watchers');
   }
 
-  public checkPath(path: string) {
-    return this.client.post<CheckPathResult>('check-path', { path });
+  public checkPath(settings: CheckPathDto) {
+    return this.client.post<CheckPathResult>('check-path', settings);
   }
 }
 

@@ -1,8 +1,10 @@
-import type {
-    DirectoryWatcherDto,
-    DirectoryWatcherImportAction,
-    IDirectoryWatcher,
-    SubmissionId,
+import {
+  DEFAULT_DIRECTORY_WATCHER_EXCLUDED_FOLDERS,
+  DEFAULT_DIRECTORY_WATCHER_EXTENSIONS,
+  DirectoryWatcherDto,
+  DirectoryWatcherImportAction,
+  IDirectoryWatcher,
+  SubmissionId,
 } from '@postybirb/types';
 import type { InferSelectModel } from 'drizzle-orm';
 import { HydrationContext } from '../repositories/base/hydration-context';
@@ -28,6 +30,16 @@ export class DirectoryWatcher
 
   public importAction: DirectoryWatcherImportAction;
 
+  public allowList: string[];
+
+  public importDuplicateFiles: boolean;
+
+  public includeSubfolders: boolean;
+
+  public folderAllowList: string[];
+
+  public folderExcludeList: string[];
+
   public template!: Submission;
 
   constructor(init: Partial<IDirectoryWatcher> = {}) {
@@ -42,6 +54,15 @@ export class DirectoryWatcher
     this.templateId = init.templateId === undefined ? null : init.templateId;
     this.importAction =
       init.importAction ?? ('' as DirectoryWatcherImportAction);
+    this.allowList = init.allowList ?? [
+      ...DEFAULT_DIRECTORY_WATCHER_EXTENSIONS,
+    ];
+    this.importDuplicateFiles = init.importDuplicateFiles ?? false;
+    this.includeSubfolders = init.includeSubfolders ?? false;
+    this.folderAllowList = init.folderAllowList ?? [];
+    this.folderExcludeList = init.folderExcludeList ?? [
+      ...DEFAULT_DIRECTORY_WATCHER_EXCLUDED_FOLDERS,
+    ];
   }
 
   public toObject(): IDirectoryWatcher {
@@ -52,6 +73,11 @@ export class DirectoryWatcher
       path: this.path,
       templateId: this.templateId,
       importAction: this.importAction,
+      allowList: this.allowList,
+      importDuplicateFiles: this.importDuplicateFiles,
+      includeSubfolders: this.includeSubfolders,
+      folderAllowList: this.folderAllowList,
+      folderExcludeList: this.folderExcludeList,
       template: this.template,
     };
   }
