@@ -1,4 +1,5 @@
 import {
+  CheckPathResult,
   CreateDirectoryWatcherDto,
   DirectoryWatcherFilters,
   DirectoryWatcherImportAction,
@@ -14,32 +15,35 @@ import {
   DirectoryWatcherRepository,
 } from '@postybirb/database';
 import { IsTestEnvironment, toError } from '@postybirb/utils/common';
-import { lstat } from 'fs/promises';
+import type { Stats } from 'fs';
+import { lstat, stat } from 'fs/promises';
 import { getType } from 'mime';
 import { join } from 'path';
 import { PostyBirbService } from '../common/service/postybirb-service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { SubmissionService } from '../submission/services/submission.service';
 import {
+  hasFileSystemErrorCode,
   listDirectory,
   listImportableFiles,
   readFileSnapshot,
   regularFiles,
+  sameFileVersion,
 } from './directory-watcher-files';
 import { DIRECTORY_WATCHER_EVENT_PREFIX } from './directory-watcher.events';
 
-export interface CheckPathResult {
-  valid: boolean;
-  count: number;
-  files: string[];
-  error?: string;
-}
+const MAX_CACHED_DUPLICATES = 4096;
 
 @Injectable()
 export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherRepository> {
-  private readonly runningWatchers = new Set<EntityId>();
+  private readonly runningWatchers = new Map<EntityId, AbortController>();
 
   private readonly reportedErrors = new Map<EntityId, Map<string, string>>();
+
+  private readonly skippedHashes = new Map<
+    string,
+    { stats: Stats; fileHash: string }
+  >();
 
   constructor(
     private readonly submissionService: SubmissionService,
@@ -59,19 +63,39 @@ export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherR
     for (const id of this.reportedErrors.keys()) {
       if (!activeIds.has(id)) this.reportedErrors.delete(id);
     }
-    await Promise.all(watchers.map((watcher) => this.scanWatcher(watcher)));
+    await Promise.all(watchers.map(({ id }) => this.scanWatcher(id)));
   }
 
-  private async scanWatcher(watcher: DirectoryWatcher): Promise<void> {
-    const { id, path } = watcher;
-    if (!path || this.runningWatchers.has(id)) return;
-    this.runningWatchers.add(id);
+  private async scanWatcher(id: EntityId): Promise<void> {
+    if (this.runningWatchers.has(id)) return;
+    const controller = new AbortController();
+    this.runningWatchers.set(id, controller);
+    try {
+      const watcher = await this.repository.findById(id);
+      if (watcher?.path && !controller.signal.aborted) {
+        await this.importFromPath(watcher, watcher.path, controller.signal);
+      }
+    } catch (error) {
+      this.logger
+        .withError(error)
+        .error(`Directory watcher '${id}' scan failed`);
+    } finally {
+      this.runningWatchers.delete(id);
+    }
+  }
 
+  private async importFromPath(
+    watcher: DirectoryWatcher,
+    path: string,
+    signal: AbortSignal,
+  ): Promise<void> {
+    const { id } = watcher;
     const previousErrors = this.reportedErrors.get(id);
     const currentErrors = new Map<string, string>();
     const successes: string[] = [];
     const failures: { file: string; error: string }[] = [];
     const reportError = (file: string, error: unknown) => {
+      if (signal.aborted) return;
       const { message } = toError(error);
       const key = join(path, file);
       currentErrors.set(key, message);
@@ -84,119 +108,146 @@ export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherR
     };
 
     try {
-      try {
-        const legacyPath = this.repository.getLegacyBackfillPath(id);
-        if (legacyPath === undefined) return;
-        if (legacyPath) await this.backfillCompleted(id, legacyPath);
-
-        for await (const file of listImportableFiles(
-          path,
-          watcher,
-          (folder, error) => reportError(`${folder}/`, error),
-        )) {
-          try {
-            if (this.repository.hasImportedFile(id, file.relativePath))
-              continue;
-            const snapshot = await readFileSnapshot(file.path);
-            if (!snapshot) continue;
-            const { buffer, fileHash, fileLastModified } = snapshot;
-            if (
-              !watcher.importDuplicateFiles &&
-              this.repository.hasImportedHash(id, fileHash)
-            )
-              continue;
-
-            if (
-              watcher.importAction !==
-              DirectoryWatcherImportAction.NEW_SUBMISSION
-            ) {
-              throw new Error(
-                `Unsupported directory watcher action: ${watcher.importAction}`,
-              );
-            }
-            const submission = await this.submissionService.create(
-              { name: file.name, type: SubmissionType.FILE },
-              {
-                origin: 'directory-watcher',
-                originalname: file.name,
-                mimetype: getType(file.name) ?? '',
-                size: buffer.length,
-                filename: file.name,
-                path: file.path,
-                buffer,
-                fieldname: '',
-                encoding: '',
-                destination: '',
-              },
-              {
-                templateId: watcher.templateId,
-                importDuplicateFiles: watcher.importDuplicateFiles,
-                history: {
-                  watcherId: id,
-                  fileName: file.relativePath,
-                  fileHash,
-                  fileLastModified,
-                },
-              },
-            );
-            if (submission) successes.push(file.relativePath);
-          } catch (error) {
-            reportError(file.relativePath, error);
-          }
+      const legacyPath = this.repository.getLegacyBackfillPath(id);
+      if (legacyPath === undefined) return;
+      if (legacyPath) {
+        await this.backfillCompleted(id, legacyPath, signal);
+        if (signal.aborted) return;
+        if (this.repository.finishLegacyBackfill(id, legacyPath)) {
+          const updated = await this.repository.findById(id);
+          if (updated) this.publishUpdated(updated.toDTO());
         }
-      } catch (error) {
-        reportError('', error);
       }
+      if (signal.aborted) return;
 
-      if (successes.length || failures.length) {
-        await this.notificationService.create({
-          title: 'Directory Watcher',
-          message: `Imported ${successes.length} file(s); ${failures.length} new failure(s) in '${path}'`,
-          type: failures.length ? 'warning' : 'info',
-          tags: ['directory-watcher'],
-          data: {
-            successCount: successes.length,
-            failedCount: failures.length,
-            successFiles: successes,
-            failedFiles: failures,
-            watcherId: id,
-          },
-        });
+      for await (const file of listImportableFiles(
+        path,
+        watcher,
+        (folder, error) => reportError(`${folder}/`, error),
+        signal,
+      )) {
+        if (signal.aborted) break;
+        try {
+          if (this.repository.hasImportedFile(id, file.relativePath)) continue;
+          const stats = await lstat(file.path);
+          if (signal.aborted) break;
+          const cached = watcher.importDuplicateFiles
+            ? undefined
+            : this.skippedHashes.get(file.path);
+          if (cached) {
+            if (!sameFileVersion(cached.stats, stats)) {
+              this.skippedHashes.delete(file.path);
+            } else if (this.repository.hasImportedHash(id, cached.fileHash)) {
+              continue;
+            }
+          }
+          const snapshot = await readFileSnapshot(file.path, stats);
+          if (signal.aborted) break;
+          if (!snapshot) continue;
+          const { buffer, fileHash, fileLastModified } = snapshot;
+          if (
+            !watcher.importDuplicateFiles &&
+            this.repository.hasImportedHash(id, fileHash)
+          ) {
+            this.rememberSkippedHash(file.path, stats, fileHash);
+            continue;
+          }
+
+          if (
+            watcher.importAction !== DirectoryWatcherImportAction.NEW_SUBMISSION
+          ) {
+            throw new Error(
+              `Unsupported directory watcher action: ${watcher.importAction}`,
+            );
+          }
+          const submission = await this.submissionService.create(
+            { name: file.name, type: SubmissionType.FILE },
+            {
+              origin: 'directory-watcher',
+              originalname: file.name,
+              mimetype: getType(file.name) ?? '',
+              size: buffer.length,
+              filename: file.name,
+              path: file.path,
+              buffer,
+              fieldname: '',
+              encoding: '',
+              destination: '',
+            },
+            {
+              templateId: watcher.templateId,
+              importDuplicateFiles: watcher.importDuplicateFiles,
+              history: {
+                watcherId: id,
+                fileName: file.relativePath,
+                fileHash,
+                fileLastModified,
+              },
+            },
+          );
+          if (submission) successes.push(file.relativePath);
+        } catch (error) {
+          reportError(file.relativePath, error);
+        }
       }
-      if (currentErrors.size) this.reportedErrors.set(id, currentErrors);
-      else this.reportedErrors.delete(id);
     } catch (error) {
-      this.logger
-        .withError(error)
-        .error(`Failed to notify for directory watcher '${id}'`);
-    } finally {
-      this.runningWatchers.delete(id);
+      reportError('', error);
+    }
+
+    if (successes.length || failures.length) {
+      await this.notificationService.create({
+        title: 'Directory Watcher',
+        message: `Imported ${successes.length} file(s); ${failures.length} new failure(s) in '${path}'`,
+        type: failures.length ? 'warning' : 'info',
+        tags: ['directory-watcher'],
+        data: {
+          successCount: successes.length,
+          failedCount: failures.length,
+          successFiles: successes,
+          failedFiles: failures,
+          watcherId: id,
+        },
+      });
+    }
+    if (currentErrors.size) this.reportedErrors.set(id, currentErrors);
+    else this.reportedErrors.delete(id);
+  }
+
+  private rememberSkippedHash(path: string, stats: Stats, fileHash: string) {
+    this.skippedHashes.set(path, { stats, fileHash });
+    if (this.skippedHashes.size > MAX_CACHED_DUPLICATES) {
+      const oldest = this.skippedHashes.keys().next();
+      if (!oldest.done) this.skippedHashes.delete(oldest.value);
     }
   }
 
-  private async backfillCompleted(id: EntityId, root: string): Promise<void> {
+  private async backfillCompleted(
+    id: EntityId,
+    root: string,
+    signal: AbortSignal,
+  ): Promise<void> {
     const archive = join(root, 'completed');
+    let entry: Stats;
     try {
-      if (!(await lstat(archive)).isDirectory()) {
-        throw new Error(`Legacy archive '${archive}' is not a directory`);
-      }
+      entry = await lstat(archive);
     } catch (error) {
-      if (
-        !(error instanceof Error) ||
-        !('code' in error) ||
-        error.code !== 'ENOENT'
-      ) {
-        throw error;
-      }
+      if (!hasFileSystemErrorCode(error, 'ENOENT')) throw error;
       // A missing archive is expected, but a missing watched root may be temporary.
-      await listDirectory(root);
-      this.repository.finishLegacyBackfill(id, root);
+      if (!signal.aborted) await listDirectory(root);
       return;
     }
 
+    if (signal.aborted) return;
+    // A broken legacy directory link is unavailable, not an absent archive.
+    if (!(entry.isSymbolicLink() ? await stat(archive) : entry).isDirectory()) {
+      throw new Error(`Legacy archive '${archive}' is not a directory`);
+    }
+    if (signal.aborted) return;
     for (const file of regularFiles(archive, await listDirectory(archive))) {
+      if (signal.aborted) return;
       if (this.repository.hasImportedFile(id, file.name)) continue;
       const snapshot = await readFileSnapshot(file.path);
+      if (signal.aborted) return;
       if (!snapshot) {
         throw new Error(
           `Legacy archive file '${file.path}' changed while being read`,
@@ -210,7 +261,6 @@ export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherR
         fileLastModified,
       });
     }
-    this.repository.finishLegacyBackfill(id, root);
   }
 
   private async validatePath(path: string): Promise<void> {
@@ -249,8 +299,28 @@ export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherR
     }
 
     const updatedEntity = await this.repository.update(id, update);
+    this.runningWatchers.get(id)?.abort();
     this.publishUpdated(updatedEntity.toDTO());
     return updatedEntity;
+  }
+
+  override async removeMany(ids: EntityId[]): Promise<void> {
+    for (const id of ids) this.runningWatchers.get(id)?.abort();
+    await super.removeMany(ids);
+  }
+
+  async skipLegacyBackfill(id: EntityId): Promise<DirectoryWatcher> {
+    const path = this.repository.getLegacyBackfillPath(id);
+    const skipped = !!path && this.repository.finishLegacyBackfill(id, path);
+    if (skipped) {
+      this.runningWatchers.get(id)?.abort();
+      this.logger.warn(
+        `Skipped legacy archive '${path}' for directory watcher '${id}'`,
+      );
+    }
+    const watcher = await this.repository.findByIdOrThrow(id);
+    if (skipped) this.publishUpdated(watcher.toDTO());
+    return watcher;
   }
 
   async checkPath(
@@ -259,18 +329,20 @@ export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherR
   ): Promise<CheckPathResult> {
     try {
       const files: string[] = [];
+      const unreadableFolders: string[] = [];
       for await (const file of listImportableFiles(
         path,
         filters,
         (folder, error) => {
-          throw new Error(`Subfolder '${folder}' is not accessible`, {
-            cause: error,
-          });
+          unreadableFolders.push(folder);
+          this.logger
+            .withError(error)
+            .warn(`Unable to preview subfolder '${folder}' under '${path}'`);
         },
       )) {
         files.push(file.relativePath);
       }
-      return { valid: true, count: files.length, files };
+      return { valid: true, count: files.length, files, unreadableFolders };
     } catch (error) {
       this.logger
         .withError(error)
@@ -279,7 +351,8 @@ export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherR
         valid: false,
         count: 0,
         files: [],
-        error: `Path '${path}' or one of its included subfolders does not exist or is not accessible`,
+        unreadableFolders: [],
+        error: `Path '${path}' does not exist or is not accessible`,
       };
     }
   }

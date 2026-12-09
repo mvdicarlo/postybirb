@@ -7,7 +7,9 @@ import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import {
   ActionIcon,
+  Alert,
   Box,
+  Button,
   Card,
   Group,
   Input,
@@ -19,6 +21,7 @@ import {
   Tooltip,
 } from '@mantine/core';
 import {
+  CheckPathResult,
   DirectoryWatcherFilters,
   DirectoryWatcherImportAction,
   SubmissionType,
@@ -34,7 +37,6 @@ import {
 import { isEqual } from 'lodash';
 import { useCallback, useMemo, useState } from 'react';
 import directoryWatchersApi, {
-  CheckPathResult,
   FILE_COUNT_WARNING_THRESHOLD,
 } from '../../../api/directory-watchers.api';
 import { useDirectoryWatchers } from '../../../stores';
@@ -76,9 +78,16 @@ interface FolderConfirmModalProps {
   onConfirm: () => void;
 }
 
-/**
- * Extracted confirmation modal for folders with many files.
- */
+function PreviewNames({ names }: { names: string[] }) {
+  const remainingCount = names.length - 5;
+  return (
+    <Text size="sm" c="dimmed">
+      {names.slice(0, 5).join(', ')}
+      {remainingCount > 0 && `, ... ${t`and ${remainingCount} more`}`}
+    </Text>
+  );
+}
+
 function FolderConfirmModal({
   opened,
   pendingPath,
@@ -88,14 +97,20 @@ function FolderConfirmModal({
 }: FolderConfirmModalProps) {
   const folderName = pendingPath?.split(/[\\/]/).filter(Boolean).pop() ?? '';
   const fileCount = pathCheckResult?.count ?? 0;
-  const remainingCount = pathCheckResult ? pathCheckResult.files.length - 5 : 0;
+  const unreadableFolders = pathCheckResult?.unreadableFolders ?? [];
 
   return (
     <ConfirmActionModal
       opened={opened}
       onClose={onCancel}
       onConfirm={onConfirm}
-      title={<Trans>Folder Contains Files</Trans>}
+      title={
+        unreadableFolders.length ? (
+          <Trans>Some subfolders could not be read</Trans>
+        ) : (
+          <Trans>Folder Contains Files</Trans>
+        )
+      }
       message={
         <Stack gap="xs">
           <Text>
@@ -104,11 +119,15 @@ function FolderConfirmModal({
             </Trans>
           </Text>
           {pathCheckResult && pathCheckResult.files.length > 0 && (
-            <Text size="sm" c="dimmed">
-              {pathCheckResult.files.slice(0, 5).join(', ')}
-              {pathCheckResult.files.length > 5 &&
-                `, ... ${t`and ${remainingCount} more`}`}
-            </Text>
+            <PreviewNames names={pathCheckResult.files} />
+          )}
+          {unreadableFolders.length > 0 && (
+            <>
+              <Text>
+                <Trans>These subfolders were skipped in the preview:</Trans>
+              </Text>
+              <PreviewNames names={unreadableFolders} />
+            </>
           )}
           <Text>
             <Trans>Save these import rules?</Trans>
@@ -153,6 +172,8 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
   );
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [confirmSkipBackfill, setConfirmSkipBackfill] = useState(false);
+  const [isSkippingBackfill, setIsSkippingBackfill] = useState(false);
   const [pendingSave, setPendingSave] = useState<{
     update: UpdateDirectoryWatcherDto;
     preview: CheckPathResult;
@@ -235,7 +256,10 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
           showUpdateErrorNotification();
           return;
         }
-        if (body.count > FILE_COUNT_WARNING_THRESHOLD) {
+        if (
+          body.count > FILE_COUNT_WARNING_THRESHOLD ||
+          body.unreadableFolders.length
+        ) {
           setPendingSave({ update: settings, preview: body });
           return;
         }
@@ -246,6 +270,18 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
       showUpdateErrorNotification();
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleSkipBackfill = async () => {
+    setIsSkippingBackfill(true);
+    try {
+      await directoryWatchersApi.skipLegacyBackfill(watcher.id);
+      showUpdatedNotification();
+    } catch {
+      showUpdateErrorNotification();
+    } finally {
+      setIsSkippingBackfill(false);
     }
   };
 
@@ -264,6 +300,27 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
     <Card padding="md" withBorder data-tour-id="file-watchers-card">
       <ComponentErrorBoundary>
         <Stack gap="sm">
+          {watcher.hasPendingLegacyBackfill && (
+            <Alert color="yellow">
+              <Stack gap="xs" align="flex-start">
+                <Text size="sm">
+                  <Trans>
+                    This watcher is waiting to read its old completed folder
+                    before importing new files.
+                  </Trans>
+                </Text>
+                <Button
+                  size="compact-sm"
+                  variant="light"
+                  color="yellow"
+                  onClick={() => setConfirmSkipBackfill(true)}
+                  loading={isSkippingBackfill}
+                >
+                  <Trans>Skip legacy backfill</Trans>
+                </Button>
+              </Stack>
+            </Alert>
+          )}
           {/* Folder Path */}
           <Input.Wrapper label={<Trans>Folder Path</Trans>} required>
             <Input
@@ -432,7 +489,6 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
         </Stack>
       </ComponentErrorBoundary>
 
-      {/* Confirmation modal for folders with many files */}
       <FolderConfirmModal
         opened={!!pendingSave}
         pendingPath={pendingSave?.update.path ?? null}
@@ -442,6 +498,21 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
           setPendingSave(null);
           if (pendingSave) await save(pendingSave.update, false);
         }}
+      />
+      <ConfirmActionModal
+        opened={confirmSkipBackfill && watcher.hasPendingLegacyBackfill}
+        onClose={() => setConfirmSkipBackfill(false)}
+        onConfirm={handleSkipBackfill}
+        title={<Trans>Skip legacy backfill?</Trans>}
+        message={
+          <Trans>
+            Only skip if the old completed folder cannot be recovered. Existing
+            import history is kept, but files not yet recorded may be imported
+            again.
+          </Trans>
+        }
+        confirmLabel={<Trans>Skip legacy backfill</Trans>}
+        confirmColor="yellow"
       />
     </Card>
   );

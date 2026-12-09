@@ -3,6 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import {
   clearDatabase,
   DirectoryWatcher,
+  DirectoryWatcherFileSchema,
   DirectoryWatcherSchema,
   getDatabase,
   SubmissionSchema,
@@ -54,6 +55,7 @@ describe('DirectoryWatchersService', () => {
     createHash('sha256').update(bytes).digest('hex');
   const notify = jest.fn();
   const emit = jest.fn();
+  const fs = jest.requireActual<typeof import('fs/promises')>('fs/promises');
 
   beforeEach(async () => {
     clearDatabase();
@@ -80,6 +82,7 @@ describe('DirectoryWatchersService', () => {
   });
 
   afterEach(async () => {
+    jest.restoreAllMocks();
     await module.close();
     await rm(root, { recursive: true, force: true });
   });
@@ -90,7 +93,14 @@ describe('DirectoryWatchersService', () => {
       importAction: DirectoryWatcherImportAction.NEW_SUBMISSION,
       ...settings,
     });
-  const scan = (watcher: DirectoryWatcher) => service['scanWatcher'](watcher);
+  const scan = (watcher: DirectoryWatcher) =>
+    service['scanWatcher'](watcher.id);
+  const markBackfillPending = (watcher: DirectoryWatcher, path: string) =>
+    getDatabase()
+      .update(DirectoryWatcherSchema)
+      .set({ legacyBackfillPath: path })
+      .where(eq(DirectoryWatcherSchema.id, watcher.id))
+      .run();
   const history = (watcher: DirectoryWatcher) =>
     getDatabase()
       .query.DirectoryWatcherFileSchema.findMany({
@@ -158,7 +168,7 @@ describe('DirectoryWatchersService', () => {
       notificationService,
       module.get(EventEmitter2),
     );
-    await restarted['scanWatcher'](await restarted.findByIdOrThrow(watcher.id));
+    await restarted['scanWatcher'](watcher.id);
     expect(submissionRows()).toHaveLength(1);
     expect(notify).toHaveBeenCalledTimes(1);
 
@@ -198,6 +208,109 @@ describe('DirectoryWatchersService', () => {
     expect(history(watcher)).toMatchObject([{ submissionId: submission.id }]);
   });
 
+  it('does not reopen unchanged duplicate files but imports them when changed or allowed', async () => {
+    const watcher = await createWatcher();
+    await writeFile(join(root, 'original.png'), image);
+    await scan(watcher);
+
+    const changedCopy = join(root, 'changed.png');
+    const unchangedCopy = join(root, 'unchanged.png');
+    await writeFile(changedCopy, image);
+    await writeFile(unchangedCopy, image);
+    const opens = jest.spyOn(fs, 'open');
+    await scan(watcher);
+    expect(opens).toHaveBeenCalledTimes(2);
+    opens.mockClear();
+
+    await scan(watcher);
+    expect(opens).not.toHaveBeenCalled();
+    expect(history(watcher).map(({ fileName }) => fileName)).toEqual([
+      'original.png',
+    ]);
+    expect(notify).toHaveBeenCalledTimes(1);
+
+    await writeFile(changedCopy, otherImage);
+    await scan(watcher);
+    expect(opens.mock.calls.map(([path]) => path)).toEqual([changedCopy]);
+    expect(history(watcher).map(({ fileName }) => fileName)).toEqual([
+      'changed.png',
+      'original.png',
+    ]);
+    await rm(join(root, 'original.png'));
+    const otherWatcher = await createWatcher();
+    await scan(otherWatcher);
+    expect(history(otherWatcher).map(({ fileName }) => fileName)).toEqual([
+      'changed.png',
+      'unchanged.png',
+    ]);
+    opens.mockClear();
+
+    await service.update(watcher.id, { importDuplicateFiles: true });
+    await scan(watcher);
+    expect(opens.mock.calls.map(([path]) => path)).toEqual([unchangedCopy]);
+    expect(history(watcher).map(({ fileName }) => fileName)).toEqual([
+      'changed.png',
+      'original.png',
+      'unchanged.png',
+    ]);
+  });
+
+  it('stops starting imports with old rules when watcher settings are saved mid-scan', async () => {
+    await writeFile(join(root, 'first.png'), image);
+    await writeFile(join(root, 'second.png'), otherImage);
+    const watcher = await createWatcher();
+    const create = submissionService.create.bind(submissionService);
+    const imports = jest
+      .spyOn(submissionService, 'create')
+      .mockImplementationOnce(async (dto, file, context) => {
+        const submission = await create(dto, file, context);
+        await service.update(watcher.id, { allowList: [] });
+        return submission;
+      });
+
+    await scan(watcher);
+    await scan(watcher);
+    expect(imports).toHaveBeenCalledTimes(1);
+    expect(history(watcher)).toHaveLength(1);
+    expect(submissionRows()).toHaveLength(1);
+  });
+
+  it('does not start an import if the rules change while reading its file', async () => {
+    await writeFile(join(root, 'pending.png'), image);
+    const watcher = await createWatcher();
+    const openFile = fs.open;
+    jest.spyOn(fs, 'open').mockImplementationOnce(async (path, flags, mode) => {
+      await service.update(watcher.id, { allowList: [] });
+      return openFile(path, flags, mode);
+    });
+
+    await scan(watcher);
+
+    expect(history(watcher)).toEqual([]);
+    expect(submissionRows()).toEqual([]);
+  });
+
+  it('stops an active scan when its watcher is deleted during a file read', async () => {
+    await writeFile(join(root, 'first.png'), image);
+    await writeFile(join(root, 'second.png'), otherImage);
+    const watcher = await createWatcher();
+    const openFile = fs.open;
+    const opens = jest
+      .spyOn(fs, 'open')
+      .mockImplementationOnce(async (path, flags, mode) => {
+        await service.remove(watcher.id);
+        return openFile(path, flags, mode);
+      });
+    const imports = jest.spyOn(submissionService, 'create');
+
+    await scan(watcher);
+
+    expect(opens).toHaveBeenCalledTimes(1);
+    expect(imports).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
+    expect(await service.findById(watcher.id)).toBeNull();
+  });
+
   it('previews and imports only root files and in-scope subtrees without following symlinks', async () => {
     const names = [
       'root.png',
@@ -222,6 +335,7 @@ describe('DirectoryWatchersService', () => {
       valid: true,
       count: 1,
       files: ['root.png'],
+      unreadableFolders: [],
     });
     expect(
       (await service.checkPath(root, { includeSubfolders: true })).files.sort(),
@@ -247,16 +361,133 @@ describe('DirectoryWatchersService', () => {
     expect(submissionRows()).toHaveLength(3);
   });
 
+  it('previews readable files even when one eligible descendant cannot be listed', async () => {
+    const unavailable = join(root, 'unavailable');
+    const readable = join(root, 'readable');
+    await mkdir(unavailable);
+    await mkdir(readable);
+    await writeFile(join(readable, 'example.png'), image);
+    const readDirectory = fs.readdir;
+    jest
+      .spyOn(fs, 'readdir')
+      .mockImplementation((path, options) =>
+        path === unavailable
+          ? Promise.reject(
+              Object.assign(new Error('Permission denied'), { code: 'EACCES' }),
+            )
+          : readDirectory(path, options),
+      );
+
+    expect(await service.checkPath(root, { includeSubfolders: true })).toEqual({
+      valid: true,
+      count: 1,
+      files: ['readable/example.png'],
+      unreadableFolders: ['unavailable'],
+    });
+    expect(
+      await service.checkPath(unavailable, { includeSubfolders: true }),
+    ).toMatchObject({
+      valid: false,
+      count: 0,
+      unreadableFolders: [],
+    });
+  });
+
+  it('ignores an overlong exclusion without dropping readable siblings or other exclusions', async () => {
+    await mkdir(join(root, 'art'));
+    await mkdir(join(root, 'drafts'));
+    await writeFile(join(root, 'art', 'keep.png'), image);
+    await writeFile(join(root, 'drafts', 'skip.png'), otherImage);
+    const overlong = 'a'.repeat(256);
+    const invalidAlias = join(root, overlong);
+    const invalidName = Object.assign(new Error('Name too long'), {
+      code: 'ENAMETOOLONG',
+    });
+    const getStats = fs.lstat;
+    jest
+      .spyOn(fs, 'lstat')
+      .mockImplementation((path, options) =>
+        path === invalidAlias
+          ? Promise.reject(invalidName)
+          : getStats(path, options),
+      );
+    const settings = {
+      includeSubfolders: true,
+      folderExcludeList: [overlong, 'drafts'],
+    };
+
+    expect(await service.checkPath(root, settings)).toEqual({
+      valid: true,
+      count: 1,
+      files: ['art/keep.png'],
+      unreadableFolders: [],
+    });
+    const watcher = await createWatcher(settings);
+    await scan(watcher);
+    expect(history(watcher).map(({ fileName }) => fileName)).toEqual([
+      'art/keep.png',
+    ]);
+  });
+
+  it.each([false, true])(
+    'resolves folder rules with case sensitivity set to %s',
+    async (caseSensitive) => {
+      // Some case-insensitive volumes equate uppercase sigma and final sigma.
+      const storedName = '\u03a3';
+      const ruleName = '\u03c2';
+      await mkdir(join(root, 'Exports', storedName, 'Drafts'), {
+        recursive: true,
+      });
+      await mkdir(join(root, 'Failed'));
+      await writeFile(join(root, 'Exports', storedName, 'keep.png'), image);
+      await writeFile(
+        join(root, 'Exports', storedName, 'Drafts', 'draft.png'),
+        image,
+      );
+      await writeFile(join(root, 'Failed', 'archive.png'), image);
+      const caseAliases = new Map([
+        [join(root, 'exports'), join(root, 'Exports')],
+        [join(root, 'Exports', ruleName), join(root, 'Exports', storedName)],
+        [
+          join(root, 'Exports', storedName, 'drafts'),
+          join(root, 'Exports', storedName, 'Drafts'),
+        ],
+        [join(root, 'failed'), join(root, 'Failed')],
+      ]);
+      const getStats = fs.lstat;
+      jest.spyOn(fs, 'lstat').mockImplementation((path, options) => {
+        const canonical = caseAliases.get(String(path));
+        if (canonical && caseSensitive) {
+          return Promise.reject(
+            Object.assign(new Error('No such folder'), { code: 'ENOENT' }),
+          );
+        }
+        return getStats(canonical ?? path, options);
+      });
+
+      const preview = await service.checkPath(root, {
+        includeSubfolders: true,
+        folderAllowList: [`exports/${ruleName}`],
+        folderExcludeList: [`exports/${ruleName}/drafts`],
+      });
+      expect(preview.files).toEqual(
+        caseSensitive ? [] : [`Exports/${storedName}/keep.png`],
+      );
+      const defaultPreview = await service.checkPath(root, {
+        includeSubfolders: true,
+      });
+      expect(defaultPreview.files.includes('Failed/archive.png')).toBe(
+        caseSensitive,
+      );
+    },
+  );
+
   it('retries legacy backfill before new imports, retaining all completed names and not modifying the archive', async () => {
     const legacyRoot = join(root, 'original');
     const completed = join(legacyRoot, 'completed');
     await writeFile(join(root, 'archived-copy.png'), image);
     const watcher = await createWatcher();
-    getDatabase()
-      .update(DirectoryWatcherSchema)
-      .set({ legacyBackfillPath: legacyRoot })
-      .where(eq(DirectoryWatcherSchema.id, watcher.id))
-      .run();
+    markBackfillPending(watcher, legacyRoot);
     await scan(watcher);
     await scan(watcher);
     expect(history(watcher)).toEqual([]);
@@ -286,10 +517,91 @@ describe('DirectoryWatchersService', () => {
     ]);
     expect(await readFile(join(root, 'archived-copy.png'))).toEqual(image);
     expect(
-      getDatabase().query.DirectoryWatcherSchema.findFirst().sync()
-        ?.legacyBackfillPath,
-    ).toBeNull();
+      (await service.findByIdOrThrow(watcher.id)).toDTO()
+        .hasPendingLegacyBackfill,
+    ).toBe(false);
     expect(notify).toHaveBeenCalledTimes(1);
+  });
+
+  it('resumes a repointed watcher after skipping an unavailable archive without deleting history', async () => {
+    const legacyRoot = join(root, 'old-root');
+    const newRoot = join(root, 'new-root');
+    await mkdir(legacyRoot);
+    await mkdir(newRoot);
+    await writeFile(join(newRoot, 'new.png'), image);
+    const watcher = await createWatcher({ path: legacyRoot });
+    markBackfillPending(watcher, legacyRoot);
+    getDatabase()
+      .insert(DirectoryWatcherFileSchema)
+      .values({
+        watcherId: watcher.id,
+        fileName: 'already-recorded.png',
+        fileLastModified: 0,
+        fileHash: hash(otherImage),
+      })
+      .run();
+    await rm(legacyRoot, { recursive: true });
+    const repointed = await service.update(watcher.id, { path: newRoot });
+    expect(repointed.toDTO().hasPendingLegacyBackfill).toBe(true);
+    await scan(repointed);
+    expect(submissionRows()).toEqual([]);
+
+    const skipped = await service.skipLegacyBackfill(watcher.id);
+    expect(skipped.toDTO().hasPendingLegacyBackfill).toBe(false);
+    expect(emit).toHaveBeenCalledWith(
+      getEntityCrudEventNames(DIRECTORY_WATCHER_EVENT_PREFIX).updated,
+      [expect.objectContaining({ entity: skipped.toDTO() })],
+    );
+    await scan(skipped);
+    expect(history(watcher).map(({ fileName }) => fileName)).toEqual([
+      'already-recorded.png',
+      'new.png',
+    ]);
+    expect(submissionRows()).toHaveLength(1);
+  });
+
+  it('retries a broken legacy archive link and backfills the target once it is readable', async () => {
+    const watched = join(root, 'drop');
+    const target = join(root, 'archive');
+    const completed = join(watched, 'completed');
+    await mkdir(watched);
+    await mkdir(target);
+    await symlink(
+      target,
+      completed,
+      process.platform === 'win32' ? 'junction' : 'dir',
+    );
+    await rm(target, { recursive: true });
+    await writeFile(join(watched, 'new.png'), otherImage);
+    const watcher = await createWatcher({
+      path: watched,
+      includeSubfolders: true,
+      folderExcludeList: [],
+      importDuplicateFiles: true,
+    });
+    markBackfillPending(watcher, watched);
+
+    await scan(watcher);
+    expect(
+      (await service.findByIdOrThrow(watcher.id)).toDTO()
+        .hasPendingLegacyBackfill,
+    ).toBe(true);
+    expect(submissionRows()).toEqual([]);
+
+    await mkdir(target);
+    await writeFile(join(target, 'legacy.png'), image);
+    await scan(watcher);
+
+    expect(
+      (await service.findByIdOrThrow(watcher.id)).toDTO()
+        .hasPendingLegacyBackfill,
+    ).toBe(false);
+    expect(history(watcher)).toMatchObject([
+      { fileName: 'legacy.png', fileHash: hash(image), submissionId: null },
+      { fileName: 'new.png', submissionId: expect.any(String) },
+    ]);
+    expect(submissionRows()).toHaveLength(1);
+    expect(await readFile(join(target, 'legacy.png'))).toEqual(image);
   });
 
   it('rolls back both history and the submission when initialization fails and retries successfully with the template', async () => {

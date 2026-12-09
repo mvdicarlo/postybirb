@@ -11,6 +11,31 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
 
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Only skip if the old completed folder cannot be recovered. Existing import history is kept, but files not yet recorded may be imported again."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Skip legacy backfill"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Skip legacy backfill?"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Some subfolders could not be read"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "These subfolders were skipped in the preview:"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "This watcher is waiting to read its old completed folder before importing new files."
+msgstr ""
+
 #: apps/postybirb-ui/src/i18n/validation-translation.tsx
 msgid "({fileName}) Alt text length is greater then maximum ({currentLength} / {maxLength}) and will be trimmed."
 msgstr ""

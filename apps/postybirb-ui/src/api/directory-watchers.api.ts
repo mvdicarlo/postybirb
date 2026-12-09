@@ -1,5 +1,6 @@
 import {
   CheckPathDto,
+  CheckPathResult,
   DirectoryWatcherDto,
   CreateDirectoryWatcherDto,
   UpdateDirectoryWatcherDto,
@@ -7,13 +8,6 @@ import {
 import { BaseApi } from './base.api';
 
 export const FILE_COUNT_WARNING_THRESHOLD = 10;
-
-export interface CheckPathResult {
-  valid: boolean;
-  count: number;
-  files: string[];
-  error?: string;
-}
 
 class DirectoryWatchersApi extends BaseApi<
   DirectoryWatcherDto,
@@ -26,6 +20,13 @@ class DirectoryWatchersApi extends BaseApi<
 
   public checkPath(settings: CheckPathDto) {
     return this.client.post<CheckPathResult>('check-path', settings);
+  }
+
+  public skipLegacyBackfill(id: string) {
+    return this.client.post<DirectoryWatcherDto>(
+      `${id}/skip-legacy-backfill`,
+      {},
+    );
   }
 }
 

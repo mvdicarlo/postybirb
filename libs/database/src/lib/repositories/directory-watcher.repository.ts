@@ -45,8 +45,8 @@ export class DirectoryWatcherRepository extends EntityRepository<
       .run();
   }
 
-  finishLegacyBackfill(watcherId: EntityId, path: string): void {
-    this.db
+  finishLegacyBackfill(watcherId: EntityId, path: string): boolean {
+    const result = this.db
       .update(DirectoryWatcherSchema)
       .set({ legacyBackfillPath: null })
       .where(
@@ -56,6 +56,7 @@ export class DirectoryWatcherRepository extends EntityRepository<
         ),
       )
       .run();
+    return result.changes > 0;
   }
 
   hasImportedFile(watcherId: EntityId, fileName: string): boolean {

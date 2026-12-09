@@ -44,6 +44,13 @@ export class DirectoryWatchersController extends PostyBirbController<DirectoryWa
     return this.service.update(id, updateDto).then((entity) => entity.toDTO());
   }
 
+  @Post(':id/skip-legacy-backfill')
+  @ApiOkResponse({ description: 'Legacy archive backfill skipped.' })
+  @ApiNotFoundResponse({ description: 'Entity not found.' })
+  skipLegacyBackfill(@Param('id') id: EntityId) {
+    return this.service.skipLegacyBackfill(id).then((entity) => entity.toDTO());
+  }
+
   @Post('check-path')
   @ApiOkResponse({ description: 'Path check result.' })
   @ApiBadRequestResponse({ description: 'Bad request made.' })

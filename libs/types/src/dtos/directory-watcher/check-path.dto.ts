@@ -7,3 +7,11 @@ export const CheckPathSchema = DirectoryWatcherFiltersSchema.extend({
 });
 
 export class CheckPathDto extends createZodDto(CheckPathSchema) {}
+
+export interface CheckPathResult {
+  valid: boolean;
+  count: number;
+  files: string[];
+  unreadableFolders: string[];
+  error?: string;
+}

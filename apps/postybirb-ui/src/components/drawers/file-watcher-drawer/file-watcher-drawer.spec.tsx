@@ -54,11 +54,26 @@ jest.mock('../../confirm-action-modal', () => ({
   ConfirmActionModal: ({
     opened,
     onConfirm,
+    confirmLabel,
+    message,
   }: {
     opened: boolean;
     onConfirm: () => void;
+    confirmLabel?: ReactNode;
+    message: ReactNode;
   }) =>
-    opened ? createElement('button', { onClick: onConfirm }, 'Confirm') : null,
+    opened
+      ? createElement(
+          'div',
+          { role: 'dialog' },
+          message,
+          createElement(
+            'button',
+            { onClick: onConfirm },
+            confirmLabel ?? 'Confirm',
+          ),
+        )
+      : null,
 }));
 
 describe('FileWatcherDrawer settings', () => {
@@ -73,6 +88,7 @@ describe('FileWatcherDrawer settings', () => {
     includeSubfolders: false,
     folderAllowList: ['finished'],
     folderExcludeList: ['finished/drafts'],
+    hasPendingLegacyBackfill: false,
   };
   const originalGlobals = new Map<string, PropertyDescriptor | undefined>();
   let browser: Window;
@@ -147,8 +163,8 @@ describe('FileWatcherDrawer settings', () => {
   }
 
   function switchInput(label: string) {
-    const entry = Array.from(container.querySelectorAll('label')).find(
-      (node) => node.textContent?.startsWith(label),
+    const entry = Array.from(container.querySelectorAll('label')).find((node) =>
+      node.textContent?.startsWith(label),
     );
     const input = entry?.querySelector('[role="switch"]');
     if (!(input instanceof HTMLInputElement)) {
@@ -157,12 +173,21 @@ describe('FileWatcherDrawer settings', () => {
     return input;
   }
 
-  it.each([10, 11])(
-    'previews and saves recursive settings with %i matching files',
-    async (count) => {
+  it.each([
+    { count: 10, unreadableFolders: [], confirmNeeded: false },
+    { count: 11, unreadableFolders: [], confirmNeeded: true },
+    { count: 1, unreadableFolders: ['finished/offline'], confirmNeeded: true },
+  ])(
+    'previews and saves recursive rules with $count files (confirmation: $confirmNeeded)',
+    async ({ count, unreadableFolders, confirmNeeded }) => {
       mockWatcher = new DirectoryWatcherRecord(dto);
       mockPost.mockResolvedValue({
-        body: { valid: true, count, files: ['finished/work.webp'] },
+        body: {
+          valid: true,
+          count,
+          files: ['finished/work.webp'],
+          unreadableFolders,
+        },
       });
       const savedDto = {
         ...dto,
@@ -193,9 +218,14 @@ describe('FileWatcherDrawer settings', () => {
       const confirm = Array.from(container.querySelectorAll('button')).find(
         (button) => button.textContent === 'Confirm',
       );
-      if (count === 11) {
+      if (confirmNeeded) {
         expect(mockPatch).not.toHaveBeenCalled();
         expect(confirm).toBeDefined();
+        if (unreadableFolders.length) {
+          expect(
+            container.querySelector('[role="dialog"]')?.textContent,
+          ).toContain(unreadableFolders[0]);
+        }
         await act(async () => confirm?.click());
       } else {
         expect(confirm).toBeUndefined();
@@ -219,4 +249,26 @@ describe('FileWatcherDrawer settings', () => {
       expect(container.textContent).toContain('finished/drafts');
     },
   );
+
+  it('requires confirmation before skipping pending legacy history', async () => {
+    mockWatcher = new DirectoryWatcherRecord({
+      ...dto,
+      hasPendingLegacyBackfill: true,
+    });
+    mockPost.mockResolvedValue({ body: dto });
+    renderDrawer();
+
+    const skip = Array.from(container.querySelectorAll('button')).find(
+      (button) => button.textContent === 'Skip legacy backfill',
+    );
+    expect(skip).toBeDefined();
+    act(() => skip?.click());
+    expect(mockPost).not.toHaveBeenCalled();
+    const confirm = container.querySelector<HTMLButtonElement>(
+      '[role="dialog"] button',
+    );
+    expect(confirm?.textContent).toBe('Skip legacy backfill');
+    await act(async () => confirm?.click());
+    expect(mockPost).toHaveBeenCalledWith('watcher/skip-legacy-backfill', {});
+  });
 });
