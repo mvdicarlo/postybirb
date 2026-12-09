@@ -1,4 +1,4 @@
-import { IDirectoryWatcher, SubmissionId } from '../../models';
+import { EntityId, IDirectoryWatcher, SubmissionId } from '../../models';
 import { IEntityDto } from '../database/entity.dto';
 
 export type DirectoryWatcherDto = Omit<
@@ -8,3 +8,9 @@ export type DirectoryWatcherDto = Omit<
   template?: SubmissionId | null;
   hasPendingLegacyBackfill: boolean;
 };
+
+export interface DirectoryWatcherHistoryPage {
+  files: { id: EntityId; fileName: string }[];
+  page: number;
+  totalPages: number;
+}

@@ -817,6 +817,7 @@ msgstr ""
 #: apps/postybirb-ui/src/components/shared/multi-scheduler-modal/multi-scheduler-modal.tsx
 #: apps/postybirb-ui/src/components/shared/submission-picker/submission-picker-modal.tsx
 #: apps/postybirb-ui/src/components/shared/template-picker/template-picker-modal.tsx
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
 msgid "Cancel"
 msgstr "ரத்துசெய்"
 
@@ -1113,6 +1114,18 @@ msgstr ""
 #: apps/postybirb-ui/src/components/shared/copy-to-clipboard/copy-to-clipboard.tsx
 msgid "Copy"
 msgstr "நகலெடு"
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "Couldn't forget the file."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "Couldn't forget the files."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "Couldn't load import history."
+msgstr ""
 
 #: apps/postybirb-ui/src/components/drawers/converter-drawer/converter-drawer.tsx
 #: apps/postybirb-ui/src/components/drawers/custom-shortcuts-drawer/custom-shortcuts-drawer.tsx
@@ -2009,6 +2022,26 @@ msgstr ""
 msgid "Folder"
 msgstr "கோப்புறை"
 
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "Forget"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "Forget {fileName}"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "Forget all"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "Forget all imported files?"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "Forgetting files won't delete them or their submissions. This watcher may import them again."
+msgstr ""
+
 #: apps/postybirb-ui/src/components/error-boundary/specialized-error-boundaries.tsx
 msgid "Form Error"
 msgstr ""
@@ -2245,6 +2278,11 @@ msgstr ""
 msgid "Import from PostyBirb Plus"
 msgstr ""
 
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "Import history"
+msgstr ""
+
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/import-settings-section.tsx
 msgid "Import your data from PostyBirb Plus. Select which types of data you want to import."
 msgstr ""
@@ -2406,6 +2444,10 @@ msgstr ""
 
 #: apps/postybirb-ui/src/i18n/languages.tsx
 msgid "Lithuanian"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "Loading import history"
 msgstr ""
 
 #: apps/postybirb-ui/src/components/website-login-views/megalodon/megalodon-login-view.tsx
@@ -2641,6 +2683,10 @@ msgstr ""
 
 #: apps/postybirb-ui/src/components/sections/submissions-section/file-submission-modal/file-list.tsx
 msgid "No files added yet"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "No files in import history."
 msgstr ""
 
 #: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
@@ -4296,6 +4342,10 @@ msgstr ""
 msgid "These mentioned users don't exist: {mentionsList}. Ensure that their tag is correct (e.g. name.bsky.social instead of name.bluesky.social)"
 msgstr ""
 
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "This clears this watcher's entire import history. The files and submissions will stay where they are."
+msgstr ""
+
 #: apps/postybirb-ui/src/components/error-boundary/error-boundary.tsx
 msgid "This component encountered an error and couldn't render properly."
 msgstr ""
@@ -4428,6 +4478,7 @@ msgstr "மொழிபெயர்ப்பு {id} காணப்படவி
 #: apps/postybirb-ui/src/components/error-boundary/specialized-error-boundaries.tsx
 #: apps/postybirb-ui/src/components/website-login-views/megalodon/megalodon-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/misskey/misskey-login-view.tsx
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
 msgid "Try again"
 msgstr ""
 
@@ -4909,6 +4960,10 @@ msgstr ""
 
 #: apps/postybirb-ui/src/components/disclaimer/disclaimer.tsx
 msgid "You agree to comply with all applicable laws, terms of service, and policies of any third party platforms you connect to or interact with through this application. Do not use this software to infringe intellectual property rights, violate privacy, or circumvent platform rules."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "You can forget files after PostyBirb finishes checking the old folder."
 msgstr ""
 
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/layout-tour.tsx

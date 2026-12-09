@@ -24,6 +24,7 @@ import {
   CheckPathResult,
   DirectoryWatcherFilters,
   DirectoryWatcherImportAction,
+  EntityId,
   SubmissionType,
   UpdateDirectoryWatcherDto,
 } from '@postybirb/types';
@@ -61,6 +62,7 @@ import { HoldToConfirmButton } from '../../hold-to-confirm';
 import { FILE_WATCHERS_TOUR_ID } from '../../onboarding-tour/tours/file-watchers-tour';
 import { TemplatePicker } from '../../shared/template-picker';
 import { SectionDrawer } from '../section-drawer';
+import { FileWatcherHistoryDialog } from './file-watcher-history-dialog';
 
 const DRAWER_KEY = 'fileWatchers' as const;
 const isDuplicateFolder = (value: string, tags: string[]) =>
@@ -146,12 +148,13 @@ function FolderConfirmModal({
 
 interface FileWatcherCardProps {
   watcher: DirectoryWatcherRecord;
+  onShowHistory: (id: EntityId) => void;
 }
 
 /**
  * Individual file watcher card with editable fields.
  */
-function FileWatcherCard({ watcher }: FileWatcherCardProps) {
+function FileWatcherCard({ watcher, onShowHistory }: FileWatcherCardProps) {
   const [path, setPath] = useState(watcher.path ?? '');
   const [importAction, setImportAction] = useState(watcher.importAction);
   const [template, setTemplate] = useState<string | null>(
@@ -459,6 +462,14 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
               </HoldToConfirmButton>
             </Tooltip>
 
+            <Button
+              size="compact-sm"
+              variant="subtle"
+              onClick={() => onShowHistory(watcher.id)}
+            >
+              <Trans>Import history</Trans>
+            </Button>
+
             <Tooltip
               label={
                 hasChanges ? (
@@ -562,12 +573,13 @@ function CreateWatcherButton() {
 
 interface WatcherListProps {
   watchers: DirectoryWatcherRecord[];
+  onShowHistory: (id: EntityId) => void;
 }
 
 /**
  * List of file watcher cards.
  */
-function WatcherList({ watchers }: WatcherListProps) {
+function WatcherList({ watchers, onShowHistory }: WatcherListProps) {
   if (watchers.length === 0) {
     return (
       <EmptyState
@@ -580,7 +592,11 @@ function WatcherList({ watchers }: WatcherListProps) {
   return (
     <Stack gap="sm">
       {watchers.map((watcher) => (
-        <FileWatcherCard key={watcher.id} watcher={watcher} />
+        <FileWatcherCard
+          key={watcher.id}
+          watcher={watcher}
+          onShowHistory={onShowHistory}
+        />
       ))}
     </Stack>
   );
@@ -609,11 +625,16 @@ export function FileWatcherDrawer() {
 function FileWatcherDrawerContent({ onClose }: { onClose: () => void }) {
   const watchers = useDirectoryWatchers();
   const { startTour } = useTourActions();
+  const [historyWatcherId, setHistoryWatcherId] = useState<EntityId | null>(
+    null,
+  );
+  const historyWatcher = watchers.find(({ id }) => id === historyWatcherId);
 
   return (
     <SectionDrawer
       opened
       onClose={onClose}
+      closeOnEscape={!historyWatcher}
       title={
         <Group gap="xs">
           <Trans>File Watchers</Trans>
@@ -646,9 +667,19 @@ function FileWatcherDrawerContent({ onClose }: { onClose: () => void }) {
 
         {/* Watcher list */}
         <Box style={{ flex: 1, overflow: 'auto' }}>
-          <WatcherList watchers={watchers} />
+          <WatcherList
+            watchers={watchers}
+            onShowHistory={setHistoryWatcherId}
+          />
         </Box>
       </Stack>
+      {historyWatcher && (
+        <FileWatcherHistoryDialog
+          key={historyWatcher.id}
+          watcher={historyWatcher}
+          onClose={() => setHistoryWatcherId(null)}
+        />
+      )}
     </SectionDrawer>
   );
 }

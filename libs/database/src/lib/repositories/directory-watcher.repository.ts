@@ -1,10 +1,16 @@
-import type { EntityId, SubmissionId } from '@postybirb/types';
-import { and, eq } from 'drizzle-orm';
+import type {
+  DirectoryWatcherHistoryPage,
+  EntityId,
+  SubmissionId,
+} from '@postybirb/types';
+import { and, count, eq } from 'drizzle-orm';
 import { getDatabase, type PostyBirbDatabaseType } from '../database';
 import { DirectoryWatcher } from '../entities/directory-watcher.entity';
 import type { Insert, PostyBirbTransaction } from '../helper-types';
 import { DirectoryWatcherFileSchema, DirectoryWatcherSchema } from '../schemas';
 import { EntityRepository } from './base/entity-repository';
+
+const HISTORY_PAGE_SIZE = 25;
 
 export type DirectoryWatcherFile = Pick<
   Insert<'DirectoryWatcherFileSchema'>,
@@ -73,6 +79,51 @@ export class DirectoryWatcherRepository extends EntityRepository<
       watcherId,
       eq(DirectoryWatcherFileSchema.fileHash, fileHash),
     );
+  }
+
+  listImportedFiles(
+    watcherId: EntityId,
+    requestedPage: number,
+  ): DirectoryWatcherHistoryPage {
+    const { id, fileName } = DirectoryWatcherFileSchema;
+    const scope = eq(DirectoryWatcherFileSchema.watcherId, watcherId);
+    const [{ total }] = this.db
+      .select({ total: count() })
+      .from(DirectoryWatcherFileSchema)
+      .where(scope)
+      .all();
+    const totalPages = Math.max(1, Math.ceil(total / HISTORY_PAGE_SIZE));
+    const page = Math.min(requestedPage, totalPages);
+    const files = this.db
+      .select({ id, fileName })
+      .from(DirectoryWatcherFileSchema)
+      .where(scope)
+      .orderBy(fileName)
+      .limit(HISTORY_PAGE_SIZE)
+      .offset((page - 1) * HISTORY_PAGE_SIZE)
+      .all();
+    return { files, page, totalPages };
+  }
+
+  forgetImportedFile(watcherId: EntityId, fileId: EntityId): boolean {
+    return (
+      this.db
+        .delete(DirectoryWatcherFileSchema)
+        .where(
+          and(
+            eq(DirectoryWatcherFileSchema.watcherId, watcherId),
+            eq(DirectoryWatcherFileSchema.id, fileId),
+          ),
+        )
+        .run().changes > 0
+    );
+  }
+
+  forgetAllImportedFiles(watcherId: EntityId): void {
+    this.db
+      .delete(DirectoryWatcherFileSchema)
+      .where(eq(DirectoryWatcherFileSchema.watcherId, watcherId))
+      .run();
   }
 
   static recordImport(

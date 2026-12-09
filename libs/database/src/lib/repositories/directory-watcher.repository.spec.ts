@@ -75,4 +75,44 @@ describe('DirectoryWatcherRepository', () => {
     expect(repos.watcher.hasImportedHash(first.id, file.fileHash)).toBe(false);
     expect(repos.watcher.hasImportedFile(second.id, file.fileName)).toBe(true);
   });
+
+  it('pages through only the selected watcher and clamps a page after its last row is forgotten', async () => {
+    const first = await repos.watcher.insert({ path: '/one' });
+    const second = await repos.watcher.insert({ path: '/two' });
+    const fileNames = Array.from(
+      { length: 26 },
+      (_, index) => `art/${String(index).padStart(2, '0')}.png`,
+    );
+    for (const fileName of [...fileNames].reverse()) {
+      repos.watcher.recordLegacyFile({
+        watcherId: first.id,
+        fileName,
+        fileHash: 'hash',
+        fileLastModified: 123,
+      });
+    }
+    repos.watcher.recordLegacyFile({
+      watcherId: second.id,
+      fileName: 'other.png',
+      fileHash: 'hash',
+      fileLastModified: 123,
+    });
+
+    const firstPage = repos.watcher.listImportedFiles(first.id, 1);
+    expect(firstPage).toMatchObject({ page: 1, totalPages: 2 });
+    expect(firstPage.files.map(({ fileName }) => fileName)).toEqual(
+      fileNames.slice(0, 25),
+    );
+    const lastPage = repos.watcher.listImportedFiles(first.id, 2);
+    expect(lastPage).toEqual({
+      files: [{ id: expect.any(String), fileName: fileNames[25] }],
+      page: 2,
+      totalPages: 2,
+    });
+    repos.watcher.forgetImportedFile(first.id, lastPage.files[0].id);
+    expect(repos.watcher.listImportedFiles(first.id, 2)).toEqual({
+      ...firstPage,
+      totalPages: 1,
+    });
+  });
 });

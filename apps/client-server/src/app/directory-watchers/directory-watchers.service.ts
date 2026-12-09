@@ -7,12 +7,18 @@ import {
   SubmissionType,
   UpdateDirectoryWatcherDto,
 } from '@postybirb/types';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import {
   DirectoryWatcher,
   DirectoryWatcherRepository,
+  EntityNotFoundError,
 } from '@postybirb/database';
 import { IsTestEnvironment, toError } from '@postybirb/utils/common';
 import type { Stats } from 'fs';
@@ -307,6 +313,42 @@ export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherR
   override async removeMany(ids: EntityId[]): Promise<void> {
     for (const id of ids) this.runningWatchers.get(id)?.abort();
     await super.removeMany(ids);
+  }
+
+  listImportedFiles(id: EntityId, page: number) {
+    if (!Number.isSafeInteger(page) || page < 1) {
+      throw new BadRequestException('Page must be a positive integer.');
+    }
+    this.getImportHistoryBackfillPath(id);
+    return this.repository.listImportedFiles(id, page);
+  }
+
+  forgetImportedFile(id: EntityId, fileId: EntityId): void {
+    this.assertCanForgetImportedFiles(id);
+    if (!this.repository.forgetImportedFile(id, fileId)) {
+      throw new NotFoundException(`Imported file '${fileId}' not found.`);
+    }
+  }
+
+  forgetAllImportedFiles(id: EntityId): void {
+    this.assertCanForgetImportedFiles(id);
+    this.repository.forgetAllImportedFiles(id);
+  }
+
+  private getImportHistoryBackfillPath(id: EntityId): string | null {
+    const path = this.repository.getLegacyBackfillPath(id);
+    if (path === undefined) {
+      throw new EntityNotFoundError('DirectoryWatcherSchema', id);
+    }
+    return path;
+  }
+
+  private assertCanForgetImportedFiles(id: EntityId): void {
+    if (this.getImportHistoryBackfillPath(id) !== null) {
+      throw new ConflictException(
+        'The old completed folder is still being checked.',
+      );
+    }
   }
 
   async skipLegacyBackfill(id: EntityId): Promise<DirectoryWatcher> {

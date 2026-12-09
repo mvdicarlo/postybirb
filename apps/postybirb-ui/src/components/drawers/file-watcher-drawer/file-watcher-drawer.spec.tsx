@@ -3,16 +3,21 @@ import { Window } from 'happy-dom';
 import * as React from 'react';
 import { act, createElement, type ReactNode } from 'react';
 import type { Root } from 'react-dom/client';
+import type { QueryClient } from 'react-query';
 import { DirectoryWatcherRecord } from '../../../stores/records/directory-watcher-record';
 
 const mockPost = jest.fn();
 const mockPatch = jest.fn();
+const mockGet = jest.fn();
+const mockDelete = jest.fn();
 let mockWatcher: DirectoryWatcherRecord;
 
 jest.mock('../../../transports/http-client', () => ({
   HttpClient: class {
     post = mockPost;
     patch = mockPatch;
+    get = mockGet;
+    delete = mockDelete;
   },
 }));
 jest.mock('../../../stores', () => ({
@@ -30,7 +35,11 @@ jest.mock('../../../utils/notifications', () => ({
   showUpdateErrorNotification: jest.fn(),
 }));
 jest.mock('@lingui/core/macro', () => ({
-  t: (strings: TemplateStringsArray) => strings.join(''),
+  t: (strings: TemplateStringsArray, ...values: string[]) =>
+    strings.reduce(
+      (message, text, index) => message + text + (values[index] ?? ''),
+      '',
+    ),
 }));
 jest.mock('@lingui/react/macro', () => ({
   Trans: ({ children }: { children: ReactNode }) => children,
@@ -95,7 +104,9 @@ describe('FileWatcherDrawer settings', () => {
   let container: HTMLDivElement;
   let root: Root;
   let MantineProvider: typeof import('@mantine/core').MantineProvider;
+  let reactQuery: typeof import('react-query');
   let FileWatcherDrawer: typeof import('./file-watcher-drawer').FileWatcherDrawer;
+  let queryClient: QueryClient;
 
   beforeAll(async () => {
     browser = new Window({ url: 'http://localhost' });
@@ -129,6 +140,7 @@ describe('FileWatcherDrawer settings', () => {
     });
     const { createRoot } = await import('react-dom/client');
     ({ MantineProvider } = await import('@mantine/core'));
+    reactQuery = await import('react-query');
     ({ FileWatcherDrawer } = await import('./file-watcher-drawer'));
     container = document.createElement('div');
     document.body.append(container);
@@ -148,6 +160,10 @@ describe('FileWatcherDrawer settings', () => {
     act(() => root.render(null));
     mockPost.mockReset();
     mockPatch.mockReset();
+    mockGet.mockReset();
+    mockDelete.mockReset();
+    queryClient?.clear();
+    queryClient = new reactQuery.QueryClient();
   });
 
   function renderDrawer() {
@@ -156,7 +172,11 @@ describe('FileWatcherDrawer settings', () => {
         createElement(
           MantineProvider,
           { env: 'test' },
-          createElement(FileWatcherDrawer),
+          createElement(
+            reactQuery.QueryClientProvider,
+            { client: queryClient },
+            createElement(FileWatcherDrawer),
+          ),
         ),
       ),
     );
@@ -172,6 +192,98 @@ describe('FileWatcherDrawer settings', () => {
     }
     return input;
   }
+
+  function button(label: string, within: ParentNode = container) {
+    const element = Array.from(within.querySelectorAll('button')).find(
+      (entry) =>
+        (entry.getAttribute('aria-label') ?? entry.textContent) === label,
+    );
+    if (!element) throw new Error(`Missing button '${label}'`);
+    return element;
+  }
+
+  async function clickButton(label: string, within?: ParentNode) {
+    await act(async () => button(label, within).click());
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+  }
+
+  it('opens import history, forgets a single row, and confirms before clearing the watcher', async () => {
+    const first = { id: 'first', fileName: 'finished/first.webp' };
+    const second = { id: 'second', fileName: 'second.webp' };
+    mockWatcher = new DirectoryWatcherRecord(dto);
+    mockGet
+      .mockResolvedValueOnce({
+        body: { files: [second], page: 1, totalPages: 2 },
+      })
+      .mockResolvedValueOnce({
+        body: { files: [first], page: 2, totalPages: 2 },
+      })
+      .mockResolvedValueOnce({
+        body: { files: [second], page: 1, totalPages: 1 },
+      })
+      .mockResolvedValueOnce({ body: { files: [], page: 1, totalPages: 1 } });
+    mockDelete.mockResolvedValue({ body: { success: true } });
+    renderDrawer();
+    expect(mockGet).not.toHaveBeenCalled();
+
+    await clickButton('Import history');
+    expect(mockGet).toHaveBeenCalledWith('watcher/files', { page: 1 });
+    await clickButton('2');
+    expect(mockGet).toHaveBeenLastCalledWith('watcher/files', { page: 2 });
+    await clickButton(`Forget ${first.fileName}`);
+    expect(mockDelete).toHaveBeenCalledWith('watcher/files/first');
+    expect(container.textContent).not.toContain(first.fileName);
+    expect(container.textContent).toContain(second.fileName);
+
+    await clickButton('Forget all');
+    expect(mockDelete).toHaveBeenCalledTimes(1);
+    const confirmation = Array.from(
+      container.querySelectorAll('[role="dialog"]'),
+    ).find((dialog) =>
+      dialog.textContent?.startsWith('Forget all imported files?'),
+    );
+    expect(confirmation).toBeDefined();
+    await clickButton('Cancel', confirmation);
+    expect(mockDelete).toHaveBeenCalledTimes(1);
+
+    await clickButton('Forget all');
+    const confirmDialog = Array.from(
+      container.querySelectorAll('[role="dialog"]'),
+    ).find((dialog) =>
+      dialog.textContent?.startsWith('Forget all imported files?'),
+    );
+    await clickButton('Forget all', confirmDialog);
+    expect(mockDelete).toHaveBeenLastCalledWith('watcher/files');
+    expect(container.textContent).toContain('No files in import history.');
+    expect(container.textContent).not.toContain(second.fileName);
+  });
+
+  it('can retry loading history and disables forgetting while the old folder is being checked', async () => {
+    mockWatcher = new DirectoryWatcherRecord({
+      ...dto,
+      hasPendingLegacyBackfill: true,
+    });
+    mockGet
+      .mockRejectedValueOnce(new Error('Unable to load'))
+      .mockResolvedValue({
+        body: {
+          files: [{ id: 'old', fileName: 'old.webp' }],
+          page: 1,
+          totalPages: 1,
+        },
+      });
+    renderDrawer();
+
+    await clickButton('Import history');
+    expect(container.textContent).toContain("Couldn't load import history.");
+    await clickButton('Try again');
+    expect(container.textContent).toContain('old.webp');
+    expect(button('Forget old.webp').disabled).toBe(true);
+    expect(button('Forget all').disabled).toBe(true);
+    expect(mockDelete).not.toHaveBeenCalled();
+  });
 
   it.each([
     { count: 10, unreadableFolders: [], confirmNeeded: false },

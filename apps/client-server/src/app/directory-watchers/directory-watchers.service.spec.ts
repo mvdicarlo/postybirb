@@ -1,3 +1,8 @@
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { EventEmitter2, EventEmitterModule } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
@@ -5,6 +10,7 @@ import {
   DirectoryWatcher,
   DirectoryWatcherFileSchema,
   DirectoryWatcherSchema,
+  EntityNotFoundError,
   getDatabase,
   SubmissionSchema,
 } from '@postybirb/database';
@@ -206,6 +212,80 @@ describe('DirectoryWatchersService', () => {
     await scan(watcher);
     expect(submissionRows()).toEqual([]);
     expect(history(watcher)).toMatchObject([{ submissionId: submission.id }]);
+  });
+
+  it('forgets one or all files only for the chosen watcher without deleting the files or submissions', async () => {
+    await writeFile(join(root, 'first.png'), image);
+    await writeFile(join(root, 'second.png'), otherImage);
+    const watcher = await createWatcher();
+    const otherWatcher = await createWatcher();
+    await scan(watcher);
+    await scan(otherWatcher);
+
+    const [first, second] = history(watcher);
+    const otherHistory = history(otherWatcher);
+    const submissions = submissionRows();
+    expect(() =>
+      service.forgetImportedFile(watcher.id, otherHistory[0].id),
+    ).toThrow(NotFoundException);
+    expect(history(watcher)).toEqual([first, second]);
+
+    service.forgetImportedFile(watcher.id, first.id);
+    expect(history(watcher)).toEqual([second]);
+    expect(submissionRows()).toEqual(submissions);
+    expect(await readFile(join(root, first.fileName))).toEqual(image);
+
+    await scan(watcher);
+    expect(history(watcher)).toEqual([
+      expect.objectContaining({ fileName: first.fileName }),
+      second,
+    ]);
+    expect(submissionRows()).toHaveLength(submissions.length + 1);
+
+    const beforeClear = submissionRows();
+    service.forgetAllImportedFiles(watcher.id);
+    expect(service.listImportedFiles(watcher.id, 1)).toEqual({
+      files: [],
+      page: 1,
+      totalPages: 1,
+    });
+    expect(history(otherWatcher)).toEqual(otherHistory);
+    expect(submissionRows()).toEqual(beforeClear);
+    expect((await readdir(root)).sort()).toEqual(['first.png', 'second.png']);
+  });
+
+  it('allows viewing history but not forgetting it while the old archive check is pending', async () => {
+    const watcher = await createWatcher();
+    markBackfillPending(watcher, root);
+    getDatabase()
+      .insert(DirectoryWatcherFileSchema)
+      .values({
+        watcherId: watcher.id,
+        fileName: 'old.png',
+        fileLastModified: 0,
+        fileHash: hash(image),
+      })
+      .run();
+
+    const { files } = service.listImportedFiles(watcher.id, 1);
+    expect(files).toEqual([{ id: expect.any(String), fileName: 'old.png' }]);
+    expect(() => service.forgetImportedFile(watcher.id, files[0].id)).toThrow(
+      ConflictException,
+    );
+    expect(() => service.forgetAllImportedFiles(watcher.id)).toThrow(
+      ConflictException,
+    );
+    expect(service.listImportedFiles(watcher.id, 1).files).toEqual(files);
+    expect(() => service.listImportedFiles(watcher.id, 0)).toThrow(
+      BadRequestException,
+    );
+    expect(() => service.listImportedFiles('unknown', 1)).toThrow(
+      EntityNotFoundError,
+    );
+
+    await service.skipLegacyBackfill(watcher.id);
+    service.forgetImportedFile(watcher.id, files[0].id);
+    expect(history(watcher)).toEqual([]);
   });
 
   it('does not reopen unchanged duplicate files but imports them when changed or allowed', async () => {
