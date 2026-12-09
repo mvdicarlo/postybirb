@@ -14,28 +14,134 @@ msgstr ""
 "Plural-Forms: \n"
 
 #: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Only skip if the old completed folder cannot be recovered. Existing import history is kept, but files not yet recorded may be imported again."
+msgid "Add at least one file extension."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
+msgid "Choose which file extensions to import. You can also read subfolders, ignore duplicates, or use a template for new submissions."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Enter one file extension at a time, like png."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "File extensions to import"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Ignore duplicate files"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Read subfolders"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Skip files that are identical to ones this watcher already imported."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
+msgid "Add a file watcher"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Add a watcher to choose your first folder."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Choose a folder to watch. PostyBirb makes submissions from new files and leaves them where they are."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
+msgid "Choose what to import"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
+msgid "Click the plus button, then choose the folder you want PostyBirb to watch."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Create a submission"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
+msgid "Drop a file into a watched folder and PostyBirb can turn it into a submission. The original file stays where it is."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Enter a subfolder like exports/art. Don't use a full path or \"..\"."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Folder to watch"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
+msgid "How file watchers work"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Matching files in \"{folderName}\": {fileCount}"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "New imports are paused while PostyBirb checks the old \"completed\" folder for files it already imported."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "PostyBirb couldn't check these subfolders. You can still save your settings."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "PostyBirb skips these folders and everything inside them, even if they're included above."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Review matching files"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Save settings"
 msgstr ""
 
 #: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
 #: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Skip legacy backfill"
+msgid "Skip checking the old folder"
 msgstr ""
 
 #: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Skip legacy backfill?"
+msgid "Skip checking the old folder?"
 msgstr ""
 
 #: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Some subfolders could not be read"
+msgid "Skip this only if you can't get to the old folder anymore. PostyBirb will keep the import history it already saved, but it may import some old files again if it sees them later."
 msgstr ""
 
 #: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "These subfolders were skipped in the preview:"
+msgid "Some subfolders were skipped"
 msgstr ""
 
 #: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "This watcher is waiting to read its old completed folder before importing new files."
+msgid "Start from the folder you chose, for example exports/art. Leave this blank to look in every subfolder except the ones you skip below."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Subfolders to look in"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Subfolders to skip"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Use a template for each new submission (optional)."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "When PostyBirb imports a file"
 msgstr ""
 
 #: apps/postybirb-ui/src/i18n/validation-translation.tsx
@@ -45,26 +151,6 @@ msgstr "({fileName}) Alt text length is greater then maximum ({currentLength} / 
 #: apps/postybirb-ui/src/i18n/validation-translation.tsx
 msgid "({fileSizeString}) is too large (max {maxFileSizeString}) and an attempt will be made to reduce size when posting"
 msgstr "({fileSizeString}) is too large (max {maxFileSizeString}) and an attempt will be made to reduce size when posting"
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "{fileCount} files in \"{folderName}\" match the import rules."
-msgstr ""
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Allow identical content at different paths. Previously imported paths are always skipped."
-msgstr ""
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Allowed file extensions"
-msgstr ""
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Allowed subfolders"
-msgstr ""
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Also look for files inside subfolders of the watched folder."
-msgstr ""
 
 #: apps/postybirb-ui/src/components/website-login-views/yiff-party/yiff-party-login-view.tsx
 msgid "Apply for a Yiff Party artist API key"
@@ -674,10 +760,6 @@ msgstr "Auto"
 msgid "Automatically import files from watched folders on your computer. New files are picked up and turned into submissions."
 msgstr "Automatically import files from watched folders on your computer. New files are picked up and turned into submissions."
 
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Automatically import new files from specified folders"
-msgstr "Automatically import new files from specified folders"
-
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/layout-tour.tsx
 msgid "Automatically replace tags on a per-website basis. Useful when different sites use different names for the same tag."
 msgstr "Automatically replace tags on a per-website basis. Useful when different sites use different names for the same tag."
@@ -838,10 +920,6 @@ msgstr "Choose What To Post"
 msgid "Choose which accounts to post to. Click to open the dropdown, then select individual accounts or entire website groups."
 msgstr "Choose which accounts to post to. Click to open the dropdown, then select individual accounts or entire website groups."
 
-#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
-msgid "Choose which extensions to import and whether to scan subfolders or import identical files at different paths. You can also apply a template. Imported files stay in their original folders."
-msgstr ""
-
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/body/submission-edit-card-body.tsx
 msgid "Choose which submissions should be posted before this one."
 msgstr "Choose which submissions should be posted before this one."
@@ -896,10 +974,6 @@ msgstr "Click the button below to get your authorization URL"
 #: apps/postybirb-ui/src/components/website-login-views/twitter/twitter-login-view.tsx
 msgid "Click the link above, authorize the app, and copy the PIN code below"
 msgstr "Click the link above, authorize the app, and copy the PIN code below"
-
-#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
-msgid "Click to create a new file watcher. You'll then configure which folder to watch and what to do with new files."
-msgstr "Click to create a new file watcher. You'll then configure which folder to watch and what to do with new files."
 
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/remote-settings-section.tsx
 msgid "Client"
@@ -998,7 +1072,6 @@ msgid "Configure Meta App"
 msgstr "Configure Meta App"
 
 #: apps/postybirb-ui/src/components/confirm-action-modal/confirm-action-modal.tsx
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
 msgid "Confirm"
 msgstr "Confirm"
 
@@ -1063,10 +1136,6 @@ msgstr "Copy"
 msgid "Create"
 msgstr "Create"
 
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Create a file watcher to automatically import new files from a folder"
-msgstr "Create a file watcher to automatically import new files from a folder"
-
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/user-converters-tour.tsx
 msgid "Create Alias"
 msgstr "Create Alias"
@@ -1090,14 +1159,6 @@ msgstr "Create File Submissions"
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-section-header.tsx
 msgid "Create Message"
 msgstr "Create Message"
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Create new file watcher"
-msgstr "Create new file watcher"
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Create new submission"
-msgstr "Create new submission"
 
 #: apps/postybirb-ui/src/components/sections/templates-section/templates-section.tsx
 #: apps/postybirb-ui/src/components/sections/templates-section/templates-section.tsx
@@ -1130,10 +1191,6 @@ msgstr "Create telegram app to retrieve api_id and api_hash"
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/templates-tour.tsx
 msgid "Create Template"
 msgstr "Create Template"
-
-#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
-msgid "Create Watcher"
-msgstr "Create Watcher"
 
 #: apps/postybirb-ui/src/utils/notifications.tsx
 msgid "Created successfully"
@@ -1606,22 +1663,10 @@ msgstr "English"
 msgid "Ensure the IP is correct"
 msgstr "Ensure the IP is correct"
 
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Enter extensions such as png or jpg. An empty list imports nothing. Source files stay in place."
-msgstr ""
-
 #: apps/postybirb-ui/src/components/website-login-views/megalodon/megalodon-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/misskey/misskey-login-view.tsx
 msgid "Enter Instance URL"
 msgstr "Enter Instance URL"
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Enter one extension per tag, such as png."
-msgstr ""
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Enter paths relative to the watched folder. Do not use absolute paths or \"..\"."
-msgstr ""
 
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/remote-settings-section.tsx
 msgid "Enter the host URL and password to connect to a remote PostyBirb instance."
@@ -1674,10 +1719,6 @@ msgstr "Errors"
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-history/account-unit-group.tsx
 msgid "Evict so this is posted again on the next attempt"
 msgstr "Evict so this is posted again on the next attempt"
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Excluded subfolders"
-msgstr ""
 
 #: apps/postybirb-ui/src/components/drawers/custom-shortcuts-drawer/custom-shortcuts-drawer.tsx
 msgid "Expand"
@@ -1912,18 +1953,6 @@ msgstr "File Watcher Success"
 msgid "File Watchers"
 msgstr "File Watchers"
 
-#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
-msgid "File watchers monitor folders on your computer and automatically create submissions when new files appear. Great for streamlining your upload workflow."
-msgstr "File watchers monitor folders on your computer and automatically create submissions when new files appear. Great for streamlining your upload workflow."
-
-#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
-msgid "File Watchers Overview"
-msgstr "File Watchers Overview"
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "File Watchers Tour"
-msgstr "File Watchers Tour"
-
 #: apps/postybirb-ui/src/i18n/validation-translation.tsx
 msgid "File will be modified to support website requirements"
 msgstr "File will be modified to support website requirements"
@@ -1995,14 +2024,6 @@ msgstr "Flip vertical"
 #: libs/translations/src/lib/field-translations.ts
 msgid "Folder"
 msgstr "Folder"
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Folder Contains Files"
-msgstr "Folder Contains Files"
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Folder Path"
-msgstr "Folder Path"
 
 #: apps/postybirb-ui/src/components/error-boundary/specialized-error-boundaries.tsx
 msgid "Form Error"
@@ -2228,17 +2249,9 @@ msgstr "Images, videos, audio, and text files up to 100MB"
 msgid "Import"
 msgstr "Import"
 
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Import Action"
-msgstr "Import Action"
-
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/import-settings-section.tsx
 msgid "Import completed successfully!"
 msgstr "Import completed successfully!"
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Import duplicate files"
-msgstr ""
 
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/import-settings-section.tsx
 msgid "Import encountered errors:"
@@ -2851,10 +2864,6 @@ msgstr "Open PostyBirb on computer startup"
 msgid "Open Twitter Authorization Page"
 msgstr "Open Twitter Authorization Page"
 
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Optional template to apply to imported files"
-msgstr "Optional template to apply to imported files"
-
 #: apps/postybirb-ui/src/components/shared/template-picker/template-picker-modal.tsx
 msgid "Options"
 msgstr "Options"
@@ -3195,10 +3204,6 @@ msgstr "Read"
 msgid "Read Status Filter"
 msgstr "Read Status Filter"
 
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Read subfolders"
-msgstr ""
-
 #: apps/postybirb-ui/src/components/sections/submissions-section/post-preview-modal/post-preview-modal.tsx
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-card/submission-badges.tsx
 msgid "Ready"
@@ -3492,10 +3497,6 @@ msgstr "Save Credentials"
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/layout-tour.tsx
 msgid "Save submission settings as reusable templates. Great for repeated posts with the same tags, description, or account selection."
 msgstr "Save submission settings as reusable templates. Great for repeated posts with the same tags, description, or account selection."
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Save these import rules?"
-msgstr ""
 
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/actions/save-to-many-action.tsx
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/actions/save-to-many-action.tsx
@@ -3839,10 +3840,6 @@ msgstr "Skip"
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/file-management/file-metadata.tsx
 msgid "Skip Accounts"
 msgstr "Skip Accounts"
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Skip these relative paths and all their descendants, even if allowed above."
-msgstr ""
 
 #: libs/translations/src/lib/field-translations.ts
 msgid "Software"
@@ -4646,10 +4643,6 @@ msgstr "URL"
 msgid "Use custom description"
 msgstr "Use custom description"
 
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Use relative paths such as exports/art. Leave empty to allow all subfolders not excluded."
-msgstr ""
-
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/account-selection/account-default-template-modal.tsx
 msgid "Use the template you are currently editing as the default"
 msgstr "Use the template you are currently editing as the default"
@@ -4830,10 +4823,6 @@ msgstr "warnings"
 msgid "Warnings"
 msgstr "Warnings"
 
-#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
-msgid "Watcher Settings"
-msgstr "Watcher Settings"
-
 #: libs/translations/src/lib/field-translations.ts
 msgid "Watermark"
 msgstr "Watermark"
@@ -4890,10 +4879,6 @@ msgstr "Weekly"
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/layout-tour.tsx
 msgid "Welcome to PostyBirb!"
 msgstr "Welcome to PostyBirb!"
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "What to do when new files are detected"
-msgstr "What to do when new files are detected"
 
 #: apps/postybirb-ui/src/components/update-button/update-modal.tsx
 msgid "What's New"

@@ -198,9 +198,10 @@ describe('FileWatcherDrawer settings', () => {
       renderDrawer();
 
       expect(switchInput('Read subfolders').checked).toBe(false);
-      expect(container.textContent).not.toContain('Allowed subfolders');
+      expect(switchInput('Ignore duplicate files').checked).toBe(true);
+      expect(container.textContent).not.toContain('Subfolders to look in');
       act(() => switchInput('Read subfolders').click());
-      act(() => switchInput('Import duplicate files').click());
+      act(() => switchInput('Ignore duplicate files').click());
       expect(container.textContent).toContain('finished/drafts');
 
       const save = container.querySelector<HTMLButtonElement>(
@@ -216,7 +217,7 @@ describe('FileWatcherDrawer settings', () => {
         folderExcludeList: ['finished/drafts'],
       });
       const confirm = Array.from(container.querySelectorAll('button')).find(
-        (button) => button.textContent === 'Confirm',
+        (button) => button.textContent === 'Save settings',
       );
       if (confirmNeeded) {
         expect(mockPatch).not.toHaveBeenCalled();
@@ -244,11 +245,60 @@ describe('FileWatcherDrawer settings', () => {
       mockWatcher = new DirectoryWatcherRecord(savedDto);
       renderDrawer();
       expect(switchInput('Read subfolders').checked).toBe(true);
-      expect(switchInput('Import duplicate files').checked).toBe(true);
+      expect(switchInput('Ignore duplicate files').checked).toBe(false);
       expect(container.textContent).toContain('webp');
       expect(container.textContent).toContain('finished/drafts');
     },
   );
+
+  it('requires an extension before saving and accepts a leading dot', async () => {
+    mockWatcher = new DirectoryWatcherRecord(dto);
+    mockPost.mockResolvedValue({
+      body: { valid: true, count: 0, files: [], unreadableFolders: [] },
+    });
+    mockPatch.mockResolvedValue({ body: { ...dto, allowList: ['png'] } });
+    renderDrawer();
+
+    const label = Array.from(container.querySelectorAll('label')).find((node) =>
+      node.textContent?.startsWith('File extensions to import'),
+    );
+    const field = browser.document.getElementById(label?.htmlFor ?? '');
+    if (!(field instanceof browser.HTMLInputElement)) {
+      throw new Error('Missing file extensions input');
+    }
+    const save = container.querySelector<HTMLButtonElement>(
+      '[aria-label="Save changes"]',
+    );
+
+    act(() => {
+      field.dispatchEvent(
+        new browser.KeyboardEvent('keydown', {
+          key: 'Backspace',
+          bubbles: true,
+        }),
+      );
+    });
+    expect(field.required).toBe(true);
+    expect(container.textContent).toContain('Add at least one file extension.');
+    expect(save?.disabled).toBe(true);
+    act(() => save?.click());
+    expect(mockPost).not.toHaveBeenCalled();
+    expect(mockPatch).not.toHaveBeenCalled();
+
+    const clipboardData = new browser.DataTransfer();
+    clipboardData.setData('text/plain', '.PNG');
+    act(() => {
+      field.dispatchEvent(
+        new browser.ClipboardEvent('paste', { bubbles: true, clipboardData }),
+      );
+    });
+    expect(save?.disabled).toBe(false);
+    await act(async () => save?.click());
+    expect(mockPatch).toHaveBeenCalledWith(
+      'watcher',
+      expect.objectContaining({ allowList: ['png'] }),
+    );
+  });
 
   it('requires confirmation before skipping pending legacy history', async () => {
     mockWatcher = new DirectoryWatcherRecord({
@@ -259,7 +309,7 @@ describe('FileWatcherDrawer settings', () => {
     renderDrawer();
 
     const skip = Array.from(container.querySelectorAll('button')).find(
-      (button) => button.textContent === 'Skip legacy backfill',
+      (button) => button.textContent === 'Skip checking the old folder',
     );
     expect(skip).toBeDefined();
     act(() => skip?.click());
@@ -267,7 +317,7 @@ describe('FileWatcherDrawer settings', () => {
     const confirm = container.querySelector<HTMLButtonElement>(
       '[role="dialog"] button',
     );
-    expect(confirm?.textContent).toBe('Skip legacy backfill');
+    expect(confirm?.textContent).toBe('Skip checking the old folder');
     await act(async () => confirm?.click());
     expect(mockPost).toHaveBeenCalledWith('watcher/skip-legacy-backfill', {});
   });

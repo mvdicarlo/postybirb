@@ -106,16 +106,16 @@ function FolderConfirmModal({
       onConfirm={onConfirm}
       title={
         unreadableFolders.length ? (
-          <Trans>Some subfolders could not be read</Trans>
+          <Trans>Some subfolders were skipped</Trans>
         ) : (
-          <Trans>Folder Contains Files</Trans>
+          <Trans>Review matching files</Trans>
         )
       }
       message={
         <Stack gap="xs">
           <Text>
             <Trans>
-              {fileCount} files in "{folderName}" match the import rules.
+              Matching files in "{folderName}": {fileCount}
             </Trans>
           </Text>
           {pathCheckResult && pathCheckResult.files.length > 0 && (
@@ -124,17 +124,17 @@ function FolderConfirmModal({
           {unreadableFolders.length > 0 && (
             <>
               <Text>
-                <Trans>These subfolders were skipped in the preview:</Trans>
+                <Trans>
+                  PostyBirb couldn&apos;t check these subfolders. You can still
+                  save your settings.
+                </Trans>
               </Text>
               <PreviewNames names={unreadableFolders} />
             </>
           )}
-          <Text>
-            <Trans>Save these import rules?</Trans>
-          </Text>
         </Stack>
       }
-      confirmLabel={<Trans>Confirm</Trans>}
+      confirmLabel={<Trans>Save settings</Trans>}
       confirmColor="blue"
     />
   );
@@ -183,7 +183,7 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
   const importActionOptions = useMemo(
     () => [
       {
-        label: t`Create new submission`,
+        label: t`Create a submission`,
         value: DirectoryWatcherImportAction.NEW_SUBMISSION,
       },
     ],
@@ -203,7 +203,8 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
   const hasFilterError = (field: keyof DirectoryWatcherFilters) =>
     !update.success &&
     update.error.issues.some((issue) => issue.path[0] === field);
-  const folderError = t`Enter paths relative to the watched folder. Do not use absolute paths or "..".`;
+  const needsExtension = allowList.length === 0;
+  const folderError = t`Enter a subfolder like exports/art. Don't use a full path or "..".`;
   const filters = update.success
     ? update.data
     : { allowList, folderAllowList, folderExcludeList };
@@ -305,8 +306,8 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
               <Stack gap="xs" align="flex-start">
                 <Text size="sm">
                   <Trans>
-                    This watcher is waiting to read its old completed folder
-                    before importing new files.
+                    New imports are paused while PostyBirb checks the old
+                    "completed" folder for files it already imported.
                   </Trans>
                 </Text>
                 <Button
@@ -316,13 +317,13 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
                   onClick={() => setConfirmSkipBackfill(true)}
                   loading={isSkippingBackfill}
                 >
-                  <Trans>Skip legacy backfill</Trans>
+                  <Trans>Skip checking the old folder</Trans>
                 </Button>
               </Stack>
             </Alert>
           )}
           {/* Folder Path */}
-          <Input.Wrapper label={<Trans>Folder Path</Trans>} required>
+          <Input.Wrapper label={<Trans>Folder to watch</Trans>} required>
             <Input
               leftSection={<IconFolder size={16} />}
               value={path || t`No folder selected`}
@@ -343,41 +344,35 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
 
           <TagsInput
             size="sm"
-            label={<Trans>Allowed file extensions</Trans>}
-            description={
-              <Trans>
-                Enter extensions such as png or jpg. An empty list imports
-                nothing. Source files stay in place.
-              </Trans>
-            }
+            label={<Trans>File extensions to import</Trans>}
+            required
             value={allowList}
             onChange={setAllowList}
             error={
-              hasFilterError('allowList') && (
-                <Trans>Enter one extension per tag, such as png.</Trans>
+              needsExtension ? (
+                <Trans>Add at least one file extension.</Trans>
+              ) : (
+                hasFilterError('allowList') && (
+                  <Trans>Enter one file extension at a time, like png.</Trans>
+                )
               )
             }
           />
           <Switch
-            label={<Trans>Import duplicate files</Trans>}
+            label={<Trans>Ignore duplicate files</Trans>}
             description={
               <Trans>
-                Allow identical content at different paths. Previously imported
-                paths are always skipped.
+                Skip files that are identical to ones this watcher already
+                imported.
               </Trans>
             }
-            checked={importDuplicateFiles}
+            checked={!importDuplicateFiles}
             onChange={(event) =>
-              setImportDuplicateFiles(event.currentTarget.checked)
+              setImportDuplicateFiles(!event.currentTarget.checked)
             }
           />
           <Switch
             label={<Trans>Read subfolders</Trans>}
-            description={
-              <Trans>
-                Also look for files inside subfolders of the watched folder.
-              </Trans>
-            }
             checked={includeSubfolders}
             onChange={(event) =>
               setIncludeSubfolders(event.currentTarget.checked)
@@ -389,11 +384,12 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
             <>
               <TagsInput
                 size="sm"
-                label={<Trans>Allowed subfolders</Trans>}
+                label={<Trans>Subfolders to look in</Trans>}
                 description={
                   <Trans>
-                    Use relative paths such as exports/art. Leave empty to allow
-                    all subfolders not excluded.
+                    Start from the folder you chose, for example exports/art.
+                    Leave this blank to look in every subfolder except the ones
+                    you skip below.
                   </Trans>
                 }
                 value={folderAllowList}
@@ -404,11 +400,11 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
               />
               <TagsInput
                 size="sm"
-                label={<Trans>Excluded subfolders</Trans>}
+                label={<Trans>Subfolders to skip</Trans>}
                 description={
                   <Trans>
-                    Skip these relative paths and all their descendants, even if
-                    allowed above.
+                    PostyBirb skips these folders and everything inside them,
+                    even if they&apos;re included above.
                   </Trans>
                 }
                 value={folderExcludeList}
@@ -423,8 +419,7 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
           {/* Import Action */}
           <Select
             size="sm"
-            label={<Trans>Import Action</Trans>}
-            description={<Trans>What to do when new files are detected</Trans>}
+            label={<Trans>When PostyBirb imports a file</Trans>}
             data={importActionOptions}
             value={importAction}
             onChange={(value) =>
@@ -443,7 +438,9 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
               value={template ?? undefined}
               onChange={setTemplate}
               description={
-                <Trans>Optional template to apply to imported files</Trans>
+                <Trans>
+                  Use a template for each new submission (optional).
+                </Trans>
               }
             />
           )}
@@ -477,9 +474,11 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
                 size="md"
                 aria-label={t`Save changes`}
                 onClick={async () => {
-                  if (update.success) await save(update.data, scopeChanged);
+                  if (update.success && !needsExtension) {
+                    await save(update.data, scopeChanged);
+                  }
                 }}
-                disabled={!hasChanges || !update.success}
+                disabled={!hasChanges || !update.success || needsExtension}
                 loading={isSaving}
               >
                 <IconDeviceFloppy size={16} />
@@ -503,15 +502,15 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
         opened={confirmSkipBackfill && watcher.hasPendingLegacyBackfill}
         onClose={() => setConfirmSkipBackfill(false)}
         onConfirm={handleSkipBackfill}
-        title={<Trans>Skip legacy backfill?</Trans>}
+        title={<Trans>Skip checking the old folder?</Trans>}
         message={
           <Trans>
-            Only skip if the old completed folder cannot be recovered. Existing
-            import history is kept, but files not yet recorded may be imported
-            again.
+            Skip this only if you can&apos;t get to the old folder anymore.
+            PostyBirb will keep the import history it already saved, but it may
+            import some old files again if it sees them later.
           </Trans>
         }
-        confirmLabel={<Trans>Skip legacy backfill</Trans>}
+        confirmLabel={<Trans>Skip checking the old folder</Trans>}
         confirmColor="yellow"
       />
     </Card>
@@ -543,7 +542,7 @@ function CreateWatcherButton() {
   }, []);
 
   return (
-    <Tooltip label={<Trans>Create new file watcher</Trans>}>
+    <Tooltip label={<Trans>Add a file watcher</Trans>}>
       <ActionIcon
         data-tour-id="file-watchers-create"
         variant="filled"
@@ -573,12 +572,7 @@ function WatcherList({ watchers }: WatcherListProps) {
     return (
       <EmptyState
         preset="no-records"
-        description={
-          <Trans>
-            Create a file watcher to automatically import new files from a
-            folder
-          </Trans>
-        }
+        description={<Trans>Add a watcher to choose your first folder.</Trans>}
       />
     );
   }
@@ -623,7 +617,7 @@ function FileWatcherDrawerContent({ onClose }: { onClose: () => void }) {
       title={
         <Group gap="xs">
           <Trans>File Watchers</Trans>
-          <Tooltip label={<Trans>File Watchers Tour</Trans>}>
+          <Tooltip label={<Trans>How file watchers work</Trans>}>
             <ActionIcon
               variant="subtle"
               size="xs"
@@ -642,7 +636,8 @@ function FileWatcherDrawerContent({ onClose }: { onClose: () => void }) {
           <Box style={{ flex: 1 }}>
             <Text size="sm" c="dimmed">
               <Trans>
-                Automatically import new files from specified folders
+                Choose a folder to watch. PostyBirb makes submissions from new
+                files and leaves them where they are.
               </Trans>
             </Text>
           </Box>

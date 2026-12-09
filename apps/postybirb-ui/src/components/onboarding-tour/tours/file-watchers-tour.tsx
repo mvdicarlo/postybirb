@@ -18,13 +18,12 @@ export function useFileWatchersTourSteps(): Step[] {
       target: 'body',
       placement: 'center',
       skipBeacon: true,
-      title: <Trans>File Watchers Overview</Trans>,
+      title: <Trans>How file watchers work</Trans>,
       content: (
         <Text size="sm" c="dimmed">
           <Trans>
-            File watchers monitor folders on your computer and automatically
-            create submissions when new files appear. Great for streamlining
-            your upload workflow.
+            Drop a file into a watched folder and PostyBirb can turn it into a
+            submission. The original file stays where it is.
           </Trans>
         </Text>
       ),
@@ -33,12 +32,12 @@ export function useFileWatchersTourSteps(): Step[] {
       target: '[data-tour-id="file-watchers-create"]',
       placement: 'bottom',
       skipBeacon: true,
-      title: <Trans>Create Watcher</Trans>,
+      title: <Trans>Add a file watcher</Trans>,
       content: (
         <Text size="sm" c="dimmed">
           <Trans>
-            Click to create a new file watcher. You&apos;ll then configure which
-            folder to watch and what to do with new files.
+            Click the plus button, then choose the folder you want PostyBirb to
+            watch.
           </Trans>
         </Text>
       ),
@@ -47,13 +46,13 @@ export function useFileWatchersTourSteps(): Step[] {
       target: '[data-tour-id="file-watchers-card"]',
       placement: 'right',
       skipBeacon: true,
-      title: <Trans>Watcher Settings</Trans>,
+      title: <Trans>Choose what to import</Trans>,
       content: (
         <Text size="sm" c="dimmed">
           <Trans>
-            Choose which extensions to import and whether to scan subfolders or
-            import identical files at different paths. You can also apply a
-            template. Imported files stay in their original folders.
+            Choose which file extensions to import. You can also read
+            subfolders, ignore duplicates, or use a template for new
+            submissions.
           </Trans>
         </Text>
       ),
