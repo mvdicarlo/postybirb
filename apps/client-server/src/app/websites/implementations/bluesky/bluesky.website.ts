@@ -283,7 +283,7 @@ export default class Bluesky
     return postResult;
   }
 
-  private createPostResponse(
+  private async createPostResponse(
     postResult: { uri: string },
     profile: AppBskyActorGetProfile.Response,
     postData: PostData<BlueskyMessageSubmission | BlueskyFileSubmission>,
@@ -298,7 +298,7 @@ export default class Bluesky
 
       // After the post has been made, check to see if we need to set a ThreadGate; these are the options to control who can reply to your post, and need additional calls
       if (postData.options.whoCanReplyGlobal) {
-        this.createThreadgate(
+        await this.createThreadgate(
           agent,
           postResult.uri,
           postData.options.whoCanReplyGlobal,
@@ -307,7 +307,7 @@ export default class Bluesky
       }
 
       if (!postData.options.allowQuotePosts) {
-        this.createPostgate(agent, postResult.uri);
+       await this.createPostgate(agent, postResult.uri);
       }
 
       const response =
@@ -544,7 +544,7 @@ export default class Bluesky
     return counts;
   }
 
-  private createThreadgate(
+  private async createThreadgate(
     agent: LoggedInAgent,
     postUri: string,
     whoCanReplyGlobal: NonNullable<BlueskyFileSubmission['whoCanReplyGlobal']>,
@@ -580,14 +580,14 @@ export default class Bluesky
       }
     }
 
-    agent.app.bsky.feed.threadgate.create(
+    await agent.app.bsky.feed.threadgate.create(
       { repo: agent.session.did, rkey: new AtUri(postUri).rkey },
       { post: postUri, createdAt: new Date().toISOString(), allow },
     );
   }
 
-  private createPostgate(agent: LoggedInAgent, postUri: string) {
-    agent.app.bsky.feed.postgate.create(
+  private async createPostgate(agent: LoggedInAgent, postUri: string) {
+    await agent.app.bsky.feed.postgate.create(
       { repo: agent.session.did, rkey: new AtUri(postUri).rkey },
       {
         post: postUri,
@@ -633,7 +633,7 @@ export default class Bluesky
       ) {
         // Only IMAGE file type left is a GIF
         const altText = file.metadata.altText || '';
-        this.checkVideoUploadLimits(agent);
+        await this.checkVideoUploadLimits(agent);
         const ref = await this.uploadVideo(agent, file);
         return { 
           video: ref,
