@@ -9,7 +9,6 @@ import {
 } from '@postybirb/types';
 import {
   BadRequestException,
-  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -18,22 +17,17 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import {
   DirectoryWatcher,
   DirectoryWatcherRepository,
-  EntityNotFoundError,
 } from '@postybirb/database';
 import { IsTestEnvironment, toError } from '@postybirb/utils/common';
-import type { Stats } from 'fs';
-import { lstat, stat } from 'fs/promises';
 import { getType } from 'mime';
 import { join } from 'path';
 import { PostyBirbService } from '../common/service/postybirb-service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { SubmissionService } from '../submission/services/submission.service';
 import {
-  hasFileSystemErrorCode,
   listDirectory,
   listImportableFiles,
   readFileSnapshot,
-  regularFiles,
 } from './directory-watcher-files';
 import { DIRECTORY_WATCHER_EVENT_PREFIX } from './directory-watcher.events';
 
@@ -106,18 +100,6 @@ export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherR
     };
 
     try {
-      const legacyPath = this.repository.getLegacyBackfillPath(id);
-      if (legacyPath === undefined) return;
-      if (legacyPath) {
-        await this.backfillCompleted(id, legacyPath, signal);
-        if (signal.aborted) return;
-        if (this.repository.finishLegacyBackfill(id, legacyPath)) {
-          const updated = await this.repository.findById(id);
-          if (updated) this.publishUpdated(updated.toDTO());
-        }
-      }
-      if (signal.aborted) return;
-
       for await (const file of listImportableFiles(
         path,
         watcher,
@@ -198,48 +180,6 @@ export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherR
     else this.reportedErrors.delete(id);
   }
 
-  private async backfillCompleted(
-    id: EntityId,
-    root: string,
-    signal: AbortSignal,
-  ): Promise<void> {
-    const archive = join(root, 'completed');
-    let entry: Stats;
-    try {
-      entry = await lstat(archive);
-    } catch (error) {
-      if (!hasFileSystemErrorCode(error, 'ENOENT')) throw error;
-      // A missing archive is expected, but a missing watched root may be temporary.
-      if (!signal.aborted) await listDirectory(root);
-      return;
-    }
-
-    if (signal.aborted) return;
-    // A broken legacy directory link is unavailable, not an absent archive.
-    if (!(entry.isSymbolicLink() ? await stat(archive) : entry).isDirectory()) {
-      throw new Error(`Legacy archive '${archive}' is not a directory`);
-    }
-    if (signal.aborted) return;
-    for (const file of regularFiles(archive, await listDirectory(archive))) {
-      if (signal.aborted) return;
-      if (this.repository.hasImportedFile(id, file.name)) continue;
-      const snapshot = await readFileSnapshot(file.path, signal);
-      if (signal.aborted) return;
-      if (!snapshot) {
-        throw new Error(
-          `Legacy archive file '${file.path}' changed while being read`,
-        );
-      }
-      const { fileHash, fileLastModified } = snapshot;
-      this.repository.recordLegacyFile({
-        watcherId: id,
-        fileName: file.name,
-        fileHash,
-        fileLastModified,
-      });
-    }
-  }
-
   private async validatePath(path: string): Promise<void> {
     try {
       await listDirectory(path);
@@ -286,54 +226,24 @@ export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherR
     await super.removeMany(ids);
   }
 
-  listImportedFiles(id: EntityId, page: number) {
+  async listImportedFiles(id: EntityId, page: number) {
     if (!Number.isSafeInteger(page) || page < 1) {
       throw new BadRequestException('Page must be a positive integer.');
     }
-    this.getImportHistoryBackfillPath(id);
+    await this.findByIdOrThrow(id);
     return this.repository.listImportedFiles(id, page);
   }
 
-  forgetImportedFile(id: EntityId, fileId: EntityId): void {
-    this.assertCanForgetImportedFiles(id);
+  async forgetImportedFile(id: EntityId, fileId: EntityId): Promise<void> {
+    await this.findByIdOrThrow(id);
     if (!this.repository.forgetImportedFile(id, fileId)) {
       throw new NotFoundException(`Imported file '${fileId}' not found.`);
     }
   }
 
-  forgetAllImportedFiles(id: EntityId): void {
-    this.assertCanForgetImportedFiles(id);
+  async forgetAllImportedFiles(id: EntityId): Promise<void> {
+    await this.findByIdOrThrow(id);
     this.repository.forgetAllImportedFiles(id);
-  }
-
-  private getImportHistoryBackfillPath(id: EntityId): string | null {
-    const path = this.repository.getLegacyBackfillPath(id);
-    if (path === undefined) {
-      throw new EntityNotFoundError('DirectoryWatcherSchema', id);
-    }
-    return path;
-  }
-
-  private assertCanForgetImportedFiles(id: EntityId): void {
-    if (this.getImportHistoryBackfillPath(id) !== null) {
-      throw new ConflictException(
-        'The old completed folder is still being checked.',
-      );
-    }
-  }
-
-  async skipLegacyBackfill(id: EntityId): Promise<DirectoryWatcher> {
-    const path = this.repository.getLegacyBackfillPath(id);
-    const skipped = !!path && this.repository.finishLegacyBackfill(id, path);
-    if (skipped) {
-      this.runningWatchers.get(id)?.abort();
-      this.logger.warn(
-        `Skipped legacy archive '${path}' for directory watcher '${id}'`,
-      );
-    }
-    const watcher = await this.repository.findByIdOrThrow(id);
-    if (skipped) this.publishUpdated(watcher.toDTO());
-    return watcher;
   }
 
   async checkPath(

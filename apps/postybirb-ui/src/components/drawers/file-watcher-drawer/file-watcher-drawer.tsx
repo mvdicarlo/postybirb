@@ -7,7 +7,6 @@ import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import {
   ActionIcon,
-  Alert,
   Box,
   Button,
   Card,
@@ -175,8 +174,6 @@ function FileWatcherCard({ watcher, onShowHistory }: FileWatcherCardProps) {
   );
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [confirmSkipBackfill, setConfirmSkipBackfill] = useState(false);
-  const [isSkippingBackfill, setIsSkippingBackfill] = useState(false);
   const [pendingSave, setPendingSave] = useState<{
     update: UpdateDirectoryWatcherDto;
     preview: CheckPathResult;
@@ -277,18 +274,6 @@ function FileWatcherCard({ watcher, onShowHistory }: FileWatcherCardProps) {
     }
   };
 
-  const handleSkipBackfill = async () => {
-    setIsSkippingBackfill(true);
-    try {
-      await directoryWatchersApi.skipLegacyBackfill(watcher.id);
-      showUpdatedNotification();
-    } catch {
-      showUpdateErrorNotification();
-    } finally {
-      setIsSkippingBackfill(false);
-    }
-  };
-
   const handleDelete = useCallback(async () => {
     setIsDeleting(true);
     try {
@@ -304,27 +289,6 @@ function FileWatcherCard({ watcher, onShowHistory }: FileWatcherCardProps) {
     <Card padding="md" withBorder data-tour-id="file-watchers-card">
       <ComponentErrorBoundary>
         <Stack gap="sm">
-          {watcher.hasPendingLegacyBackfill && (
-            <Alert color="yellow">
-              <Stack gap="xs" align="flex-start">
-                <Text size="sm">
-                  <Trans>
-                    New imports are paused while PostyBirb checks the old
-                    "completed" folder for files it already imported.
-                  </Trans>
-                </Text>
-                <Button
-                  size="compact-sm"
-                  variant="light"
-                  color="yellow"
-                  onClick={() => setConfirmSkipBackfill(true)}
-                  loading={isSkippingBackfill}
-                >
-                  <Trans>Skip checking the old folder</Trans>
-                </Button>
-              </Stack>
-            </Alert>
-          )}
           {/* Folder Path */}
           <Input.Wrapper label={<Trans>Folder to watch</Trans>} required>
             <Input
@@ -508,21 +472,6 @@ function FileWatcherCard({ watcher, onShowHistory }: FileWatcherCardProps) {
           setPendingSave(null);
           if (pendingSave) await save(pendingSave.update, false);
         }}
-      />
-      <ConfirmActionModal
-        opened={confirmSkipBackfill && watcher.hasPendingLegacyBackfill}
-        onClose={() => setConfirmSkipBackfill(false)}
-        onConfirm={handleSkipBackfill}
-        title={<Trans>Skip checking the old folder?</Trans>}
-        message={
-          <Trans>
-            Skip this only if you can&apos;t get to the old folder anymore.
-            PostyBirb will keep the import history it already saved, but it may
-            import some old files again if it sees them later.
-          </Trans>
-        }
-        confirmLabel={<Trans>Skip checking the old folder</Trans>}
-        confirmColor="yellow"
       />
     </Card>
   );

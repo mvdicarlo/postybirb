@@ -4,6 +4,7 @@ import {
   ScheduleType,
   SubmissionType,
 } from '@postybirb/types';
+import { DirectoryWatcherFileSchema } from '../schemas';
 import { createTestRepositories } from './base/test-utils';
 import { DirectoryWatcherRepository } from './directory-watcher.repository';
 import { SubmissionRepository } from './submission.repository';
@@ -83,20 +84,18 @@ describe('DirectoryWatcherRepository', () => {
       { length: 26 },
       (_, index) => `art/${String(index).padStart(2, '0')}.png`,
     );
-    for (const fileName of [...fileNames].reverse()) {
-      repos.watcher.recordLegacyFile({
-        watcherId: first.id,
-        fileName,
-        fileHash: 'hash',
-        fileLastModified: 123,
-      });
-    }
-    repos.watcher.recordLegacyFile({
-      watcherId: second.id,
-      fileName: 'other.png',
-      fileHash: 'hash',
-      fileLastModified: 123,
-    });
+    const file = { fileHash: 'hash', fileLastModified: 123 };
+    repos.watcher.db
+      .insert(DirectoryWatcherFileSchema)
+      .values([
+        ...[...fileNames].reverse().map((fileName) => ({
+          ...file,
+          watcherId: first.id,
+          fileName,
+        })),
+        { ...file, watcherId: second.id, fileName: 'other.png' },
+      ])
+      .run();
 
     const firstPage = repos.watcher.listImportedFiles(first.id, 1);
     expect(firstPage).toMatchObject({ page: 1, totalPages: 2 });

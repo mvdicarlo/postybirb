@@ -18,7 +18,6 @@ import {
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
-  ApiConflictResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiTags,
@@ -70,29 +69,20 @@ export class DirectoryWatchersController extends PostyBirbController<DirectoryWa
   @Delete(':id/files/:fileId')
   @ApiOkResponse({ description: 'Imported file forgotten.' })
   @ApiNotFoundResponse({ description: 'Watcher or imported file not found.' })
-  @ApiConflictResponse({ description: 'Legacy archive check is pending.' })
-  forgetImportedFile(
+  async forgetImportedFile(
     @Param('id') id: EntityId,
     @Param('fileId') fileId: EntityId,
   ) {
-    this.service.forgetImportedFile(id, fileId);
+    await this.service.forgetImportedFile(id, fileId);
     return { success: true };
   }
 
   @Delete(':id/files')
   @ApiOkResponse({ description: 'All imported files forgotten.' })
   @ApiNotFoundResponse({ description: 'Watcher not found.' })
-  @ApiConflictResponse({ description: 'Legacy archive check is pending.' })
-  forgetAllImportedFiles(@Param('id') id: EntityId) {
-    this.service.forgetAllImportedFiles(id);
+  async forgetAllImportedFiles(@Param('id') id: EntityId) {
+    await this.service.forgetAllImportedFiles(id);
     return { success: true };
-  }
-
-  @Post(':id/skip-legacy-backfill')
-  @ApiOkResponse({ description: 'Legacy archive backfill skipped.' })
-  @ApiNotFoundResponse({ description: 'Entity not found.' })
-  skipLegacyBackfill(@Param('id') id: EntityId) {
-    return this.service.skipLegacyBackfill(id).then((entity) => entity.toDTO());
   }
 
   @Post('check-path')

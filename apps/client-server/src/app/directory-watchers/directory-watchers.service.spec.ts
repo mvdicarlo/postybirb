@@ -1,15 +1,10 @@
-import {
-  BadRequestException,
-  ConflictException,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2, EventEmitterModule } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   clearDatabase,
   DirectoryWatcher,
   DirectoryWatcherFileSchema,
-  DirectoryWatcherSchema,
   EntityNotFoundError,
   getDatabase,
   SubmissionSchema,
@@ -20,7 +15,6 @@ import {
   SubmissionType,
 } from '@postybirb/types';
 import { createHash } from 'crypto';
-import { eq } from 'drizzle-orm';
 import { readFileSync } from 'fs';
 import {
   mkdir,
@@ -101,12 +95,6 @@ describe('DirectoryWatchersService', () => {
     });
   const scan = (watcher: DirectoryWatcher) =>
     service['scanWatcher'](watcher.id);
-  const markBackfillPending = (watcher: DirectoryWatcher, path: string) =>
-    getDatabase()
-      .update(DirectoryWatcherSchema)
-      .set({ legacyBackfillPath: path })
-      .where(eq(DirectoryWatcherSchema.id, watcher.id))
-      .run();
   const history = (watcher: DirectoryWatcher) =>
     getDatabase()
       .query.DirectoryWatcherFileSchema.findMany({
@@ -225,12 +213,12 @@ describe('DirectoryWatchersService', () => {
     const [first, second] = history(watcher);
     const otherHistory = history(otherWatcher);
     const submissions = submissionRows();
-    expect(() =>
+    await expect(
       service.forgetImportedFile(watcher.id, otherHistory[0].id),
-    ).toThrow(NotFoundException);
+    ).rejects.toThrow(NotFoundException);
     expect(history(watcher)).toEqual([first, second]);
 
-    service.forgetImportedFile(watcher.id, first.id);
+    await service.forgetImportedFile(watcher.id, first.id);
     expect(history(watcher)).toEqual([second]);
     expect(submissionRows()).toEqual(submissions);
     expect(await readFile(join(root, first.fileName))).toEqual(image);
@@ -243,8 +231,8 @@ describe('DirectoryWatchersService', () => {
     expect(submissionRows()).toHaveLength(submissions.length + 1);
 
     const beforeClear = submissionRows();
-    service.forgetAllImportedFiles(watcher.id);
-    expect(service.listImportedFiles(watcher.id, 1)).toEqual({
+    await service.forgetAllImportedFiles(watcher.id);
+    expect(await service.listImportedFiles(watcher.id, 1)).toEqual({
       files: [],
       page: 1,
       totalPages: 1,
@@ -254,38 +242,17 @@ describe('DirectoryWatchersService', () => {
     expect((await readdir(root)).sort()).toEqual(['first.png', 'second.png']);
   });
 
-  it('allows viewing history but not forgetting it while the old archive check is pending', async () => {
+  it('rejects invalid pages and missing watchers when accessing import history', async () => {
     const watcher = await createWatcher();
-    markBackfillPending(watcher, root);
-    getDatabase()
-      .insert(DirectoryWatcherFileSchema)
-      .values({
-        watcherId: watcher.id,
-        fileName: 'old.png',
-        fileLastModified: 0,
-        fileHash: hash(image),
-      })
-      .run();
-
-    const { files } = service.listImportedFiles(watcher.id, 1);
-    expect(files).toEqual([{ id: expect.any(String), fileName: 'old.png' }]);
-    expect(() => service.forgetImportedFile(watcher.id, files[0].id)).toThrow(
-      ConflictException,
-    );
-    expect(() => service.forgetAllImportedFiles(watcher.id)).toThrow(
-      ConflictException,
-    );
-    expect(service.listImportedFiles(watcher.id, 1).files).toEqual(files);
-    expect(() => service.listImportedFiles(watcher.id, 0)).toThrow(
+    await expect(service.listImportedFiles(watcher.id, 0)).rejects.toThrow(
       BadRequestException,
     );
-    expect(() => service.listImportedFiles('unknown', 1)).toThrow(
+    await expect(service.listImportedFiles('unknown', 1)).rejects.toThrow(
       EntityNotFoundError,
     );
-
-    await service.skipLegacyBackfill(watcher.id);
-    service.forgetImportedFile(watcher.id, files[0].id);
-    expect(history(watcher)).toEqual([]);
+    await expect(service.forgetAllImportedFiles('unknown')).rejects.toThrow(
+      EntityNotFoundError,
+    );
   });
 
   it('rechecks skipped duplicates and imports them only when their contents change or duplicates are allowed', async () => {
@@ -558,128 +525,6 @@ describe('DirectoryWatchersService', () => {
       );
     },
   );
-
-  it('retries legacy backfill before new imports, retaining all completed names and not modifying the archive', async () => {
-    const legacyRoot = join(root, 'original');
-    const completed = join(legacyRoot, 'completed');
-    await writeFile(join(root, 'archived-copy.png'), image);
-    const watcher = await createWatcher();
-    markBackfillPending(watcher, legacyRoot);
-    await scan(watcher);
-    await scan(watcher);
-    expect(history(watcher)).toEqual([]);
-    expect(submissionRows()).toEqual([]);
-    expect(notify).toHaveBeenCalledTimes(1);
-
-    await mkdir(completed, { recursive: true });
-    await writeFile(join(completed, 'archive.psd'), image);
-    await writeFile(join(completed, 'other-name.png'), image);
-    await mkdir(join(legacyRoot, 'failed'));
-    await writeFile(join(legacyRoot, 'failed', 'not-imported.png'), otherImage);
-    await scan(watcher);
-    await scan(watcher);
-    expect(history(watcher)).toMatchObject([
-      {
-        fileName: 'archive.psd',
-        fileLastModified: (await stat(join(completed, 'archive.psd'))).mtimeMs,
-        fileHash: hash(image),
-        submissionId: null,
-      },
-      { fileName: 'other-name.png', fileHash: hash(image), submissionId: null },
-    ]);
-    expect(submissionRows()).toEqual([]);
-    expect((await readdir(completed)).sort()).toEqual([
-      'archive.psd',
-      'other-name.png',
-    ]);
-    expect(await readFile(join(root, 'archived-copy.png'))).toEqual(image);
-    expect(
-      (await service.findByIdOrThrow(watcher.id)).toDTO()
-        .hasPendingLegacyBackfill,
-    ).toBe(false);
-    expect(notify).toHaveBeenCalledTimes(1);
-  });
-
-  it('resumes a repointed watcher after skipping an unavailable archive without deleting history', async () => {
-    const legacyRoot = join(root, 'old-root');
-    const newRoot = join(root, 'new-root');
-    await mkdir(legacyRoot);
-    await mkdir(newRoot);
-    await writeFile(join(newRoot, 'new.png'), image);
-    const watcher = await createWatcher({ path: legacyRoot });
-    markBackfillPending(watcher, legacyRoot);
-    getDatabase()
-      .insert(DirectoryWatcherFileSchema)
-      .values({
-        watcherId: watcher.id,
-        fileName: 'already-recorded.png',
-        fileLastModified: 0,
-        fileHash: hash(otherImage),
-      })
-      .run();
-    await rm(legacyRoot, { recursive: true });
-    const repointed = await service.update(watcher.id, { path: newRoot });
-    expect(repointed.toDTO().hasPendingLegacyBackfill).toBe(true);
-    await scan(repointed);
-    expect(submissionRows()).toEqual([]);
-
-    const skipped = await service.skipLegacyBackfill(watcher.id);
-    expect(skipped.toDTO().hasPendingLegacyBackfill).toBe(false);
-    expect(emit).toHaveBeenCalledWith(
-      getEntityCrudEventNames(DIRECTORY_WATCHER_EVENT_PREFIX).updated,
-      [expect.objectContaining({ entity: skipped.toDTO() })],
-    );
-    await scan(skipped);
-    expect(history(watcher).map(({ fileName }) => fileName)).toEqual([
-      'already-recorded.png',
-      'new.png',
-    ]);
-    expect(submissionRows()).toHaveLength(1);
-  });
-
-  it('retries a broken legacy archive link and backfills the target once it is readable', async () => {
-    const watched = join(root, 'drop');
-    const target = join(root, 'archive');
-    const completed = join(watched, 'completed');
-    await mkdir(watched);
-    await mkdir(target);
-    await symlink(
-      target,
-      completed,
-      process.platform === 'win32' ? 'junction' : 'dir',
-    );
-    await rm(target, { recursive: true });
-    await writeFile(join(watched, 'new.png'), otherImage);
-    const watcher = await createWatcher({
-      path: watched,
-      includeSubfolders: true,
-      folderExcludeList: [],
-      importDuplicateFiles: true,
-    });
-    markBackfillPending(watcher, watched);
-
-    await scan(watcher);
-    expect(
-      (await service.findByIdOrThrow(watcher.id)).toDTO()
-        .hasPendingLegacyBackfill,
-    ).toBe(true);
-    expect(submissionRows()).toEqual([]);
-
-    await mkdir(target);
-    await writeFile(join(target, 'legacy.png'), image);
-    await scan(watcher);
-
-    expect(
-      (await service.findByIdOrThrow(watcher.id)).toDTO()
-        .hasPendingLegacyBackfill,
-    ).toBe(false);
-    expect(history(watcher)).toMatchObject([
-      { fileName: 'legacy.png', fileHash: hash(image), submissionId: null },
-      { fileName: 'new.png', submissionId: expect.any(String) },
-    ]);
-    expect(submissionRows()).toHaveLength(1);
-    expect(await readFile(join(target, 'legacy.png'))).toEqual(image);
-  });
 
   it('rolls back both history and the submission when initialization fails and retries successfully with the template', async () => {
     await writeFile(join(root, 'retry.png'), image);

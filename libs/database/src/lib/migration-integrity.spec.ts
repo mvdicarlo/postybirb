@@ -151,7 +151,7 @@ function newDatabase(): Database.Database {
 }
 
 describe('migration integrity', () => {
-  it('upgrades watchers without losing settings and flags only old paths for backfill', () => {
+  it('preserves existing watcher settings and starts with empty import history', () => {
     const sqlite = newDatabase();
     try {
       const migrations = loadMigrations();
@@ -180,7 +180,7 @@ describe('migration integrity', () => {
         .run('new', 'now', 'now', '/new');
 
       const fields =
-        'path, importAction, allowList, importDuplicateFiles, includeSubfolders, folderAllowList, folderExcludeList, legacyBackfillPath';
+        'path, importAction, allowList, importDuplicateFiles, includeSubfolders, folderAllowList, folderExcludeList';
       const read = sqlite.prepare(
         `SELECT ${fields} FROM "directory-watcher" WHERE id = ?`,
       );
@@ -192,17 +192,22 @@ describe('migration integrity', () => {
         includeSubfolders: 0,
         folderAllowList: '[]',
         folderExcludeList: '["processing","completed","failed"]',
-        legacyBackfillPath: '/original',
       };
       expect(read.get('old')).toEqual(oldWatcher);
       expect(read.get('new')).toEqual({
         ...oldWatcher,
         path: '/new',
-        legacyBackfillPath: null,
       });
-      expect(read.get('unconfigured')).toMatchObject({
-        legacyBackfillPath: null,
+      expect(read.get('unconfigured')).toEqual({
+        ...oldWatcher,
+        path: null,
       });
+      expect(countRows(sqlite, 'directory-watcher-file')).toBe(0);
+      expect(
+        sqlite
+          .prepare('SELECT * FROM "directory-watcher" WHERE id = ?')
+          .get('old'),
+      ).not.toHaveProperty('legacyBackfillPath');
     } finally {
       sqlite.close();
     }

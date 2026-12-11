@@ -52,10 +52,7 @@ export function FileWatcherHistoryDialog({
     },
   );
   const canForget =
-    !watcher.hasPendingLegacyBackfill &&
-    !forget.isLoading &&
-    !history.isFetching &&
-    !history.isError;
+    !forget.isLoading && !history.isFetching && !history.isError;
   const closeConfirmation = () => {
     if (!forget.isLoading) {
       forget.reset();
@@ -87,14 +84,6 @@ export function FileWatcherHistoryDialog({
               watcher may import them again.
             </Trans>
           </Text>
-          {watcher.hasPendingLegacyBackfill && (
-            <Alert color="yellow">
-              <Trans>
-                You can forget files after PostyBirb finishes checking the old
-                folder.
-              </Trans>
-            </Alert>
-          )}
           {!confirmForgetAll && forget.isError && (
             <Alert color="red" role="alert">
               <Trans>Couldn&apos;t forget the file.</Trans>
@@ -213,7 +202,6 @@ export function FileWatcherHistoryDialog({
             </Button>
             <Button
               color="red"
-              disabled={watcher.hasPendingLegacyBackfill}
               loading={forget.isLoading}
               onClick={() => forget.mutate(undefined)}
             >

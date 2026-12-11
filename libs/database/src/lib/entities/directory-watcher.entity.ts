@@ -42,8 +42,6 @@ export class DirectoryWatcher
 
   public template!: Submission;
 
-  private legacyBackfillPath: string | null = null;
-
   constructor(init: Partial<IDirectoryWatcher> = {}) {
     super(init);
     Object.defineProperty(this, 'entitySchemaKey', {
@@ -89,7 +87,6 @@ export class DirectoryWatcher
     return {
       ...rest,
       template: template?.id ?? this.templateId,
-      hasPendingLegacyBackfill: !!this.legacyBackfillPath,
     };
   }
 
@@ -98,7 +95,6 @@ export class DirectoryWatcher
     ctx: HydrationContext = new HydrationContext(),
   ): DirectoryWatcher {
     return ctx.hydrate('DirectoryWatcherSchema', row, DirectoryWatcher, (e) => {
-      e.legacyBackfillPath = row.legacyBackfillPath;
       if (row.template) e.template = ctx.hydrateOne(Submission, row.template);
     });
   }

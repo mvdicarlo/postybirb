@@ -35,7 +35,7 @@ PostyBirb supports a wide range of websites, see the full list [here](./apps/cli
 - 📄 File & notification posts – Supports both media uploads and text‑only posts.
 - 📅 Scheduling – Post at exact dates or repeating intervals. Login credentials stay on your device, and PostyBirb must be running for scheduled posts to go out - your credentials remain private and under your control.
 - 🐳 Docker self‑host / remote – Advanced users can run PostyBirb on their own server with Docker. Scheduled posts work even when your main device is off, and you can access the same instance from multiple devices (e.g., start a draft on desktop, finish and schedule it from a laptop). [Detailed documentation on remote, Docker, and headless setup](./docs/DOCKER.md)
-- 👁️ Directory watcher – Automatically creates submissions from matching files without moving them. Open a watcher's **Import history** to forget one or all imported files without deleting them or their submissions. Matching files may be imported again. After an upgrade, the watcher reads its old `completed` folder, including directory links, before importing. If that archive is permanently unavailable, use **Skip checking the old folder** to resume imports without clearing recorded history.
+- 👁️ Directory watcher – Automatically creates submissions from matching files without moving them. Open a watcher's **Import history** to forget one or all imported files without deleting them or their submissions. Matching files may be imported again. Files in the old `completed` folder aren't added to import history during an upgrade.
 
 ## V4 Initiative
 

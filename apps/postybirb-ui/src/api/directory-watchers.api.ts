@@ -37,13 +37,6 @@ class DirectoryWatchersApi extends BaseApi<
   public forgetAllImportedFiles(id: EntityId) {
     return this.client.delete<{ success: boolean }>(`${id}/files`);
   }
-
-  public skipLegacyBackfill(id: string) {
-    return this.client.post<DirectoryWatcherDto>(
-      `${id}/skip-legacy-backfill`,
-      {},
-    );
-  }
 }
 
 export default new DirectoryWatchersApi();

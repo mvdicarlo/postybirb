@@ -86,10 +86,6 @@ msgid "Matching files in \"{folderName}\": {fileCount}"
 msgstr ""
 
 #: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "New imports are paused while PostyBirb checks the old \"completed\" folder for files it already imported."
-msgstr ""
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
 msgid "PostyBirb couldn't check these subfolders. You can still save your settings."
 msgstr ""
 
@@ -103,19 +99,6 @@ msgstr ""
 
 #: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
 msgid "Save settings"
-msgstr ""
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Skip checking the old folder"
-msgstr ""
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Skip checking the old folder?"
-msgstr ""
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Skip this only if you can't get to the old folder anymore. PostyBirb will keep the import history it already saved, but it may import some old files again if it sees them later."
 msgstr ""
 
 #: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
@@ -4960,10 +4943,6 @@ msgstr ""
 
 #: apps/postybirb-ui/src/components/disclaimer/disclaimer.tsx
 msgid "You agree to comply with all applicable laws, terms of service, and policies of any third party platforms you connect to or interact with through this application. Do not use this software to infringe intellectual property rights, violate privacy, or circumvent platform rules."
-msgstr ""
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
-msgid "You can forget files after PostyBirb finishes checking the old folder."
 msgstr ""
 
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/layout-tour.tsx

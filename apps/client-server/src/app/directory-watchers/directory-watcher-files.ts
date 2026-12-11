@@ -14,10 +14,7 @@ interface WatcherFilePath {
   path: string;
 }
 
-export function hasFileSystemErrorCode(
-  error: unknown,
-  ...codes: string[]
-): boolean {
+function hasFileSystemErrorCode(error: unknown, ...codes: string[]): boolean {
   return (
     typeof error === 'object' &&
     error !== null &&
@@ -59,10 +56,10 @@ async function matchingChildRules(
   return matches;
 }
 
-export function* regularFiles(
+function* regularFiles(
   directory: string,
   entries: Awaited<ReturnType<typeof listDirectory>>,
-  relativeFolder = '',
+  relativeFolder: string,
 ): Generator<WatcherFilePath> {
   for (const entry of entries) {
     if (entry.isFile()) {

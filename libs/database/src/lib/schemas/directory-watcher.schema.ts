@@ -42,7 +42,6 @@ export const DirectoryWatcherSchema = sqliteTable('directory-watcher', {
     .$type<string[]>()
     .notNull()
     .default([...DEFAULT_DIRECTORY_WATCHER_EXCLUDED_FOLDERS]),
-  legacyBackfillPath: text(),
 });
 
 export const DirectoryWatcherFileSchema = sqliteTable(

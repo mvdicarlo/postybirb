@@ -355,13 +355,6 @@
           "notNull": true,
           "autoincrement": false,
           "default": "'[\"processing\",\"completed\",\"failed\"]'"
-        },
-        "legacyBackfillPath": {
-          "name": "legacyBackfillPath",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
         }
       },
       "indexes": {

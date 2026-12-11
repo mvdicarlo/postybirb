@@ -21,7 +21,6 @@ export class DirectoryWatcherRecord extends BaseRecord {
   readonly includeSubfolders: boolean;
   readonly folderAllowList: string[];
   readonly folderExcludeList: string[];
-  readonly hasPendingLegacyBackfill: boolean;
 
   constructor(dto: DirectoryWatcherDto) {
     super(dto);
@@ -33,7 +32,6 @@ export class DirectoryWatcherRecord extends BaseRecord {
     this.includeSubfolders = dto.includeSubfolders;
     this.folderAllowList = dto.folderAllowList;
     this.folderExcludeList = dto.folderExcludeList;
-    this.hasPendingLegacyBackfill = dto.hasPendingLegacyBackfill;
   }
 
   /**

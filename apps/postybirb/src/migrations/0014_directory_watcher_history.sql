@@ -17,7 +17,4 @@ ALTER TABLE `directory-watcher` ADD `allowList` text DEFAULT '["png","jpeg","jpg
 ALTER TABLE `directory-watcher` ADD `importDuplicateFiles` integer DEFAULT false NOT NULL;--> statement-breakpoint
 ALTER TABLE `directory-watcher` ADD `includeSubfolders` integer DEFAULT false NOT NULL;--> statement-breakpoint
 ALTER TABLE `directory-watcher` ADD `folderAllowList` text DEFAULT '[]' NOT NULL;--> statement-breakpoint
-ALTER TABLE `directory-watcher` ADD `folderExcludeList` text DEFAULT '["processing","completed","failed"]' NOT NULL;--> statement-breakpoint
-ALTER TABLE `directory-watcher` ADD `legacyBackfillPath` text;
---> statement-breakpoint
-UPDATE `directory-watcher` SET `legacyBackfillPath` = `path` WHERE `path` <> '';
+ALTER TABLE `directory-watcher` ADD `folderExcludeList` text DEFAULT '["processing","completed","failed"]' NOT NULL;

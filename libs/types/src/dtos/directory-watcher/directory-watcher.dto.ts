@@ -6,7 +6,6 @@ export type DirectoryWatcherDto = Omit<
   'template'
 > & {
   template?: SubmissionId | null;
-  hasPendingLegacyBackfill: boolean;
 };
 
 export interface DirectoryWatcherHistoryPage {

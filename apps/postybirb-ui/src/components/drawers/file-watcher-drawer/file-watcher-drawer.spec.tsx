@@ -97,7 +97,6 @@ describe('FileWatcherDrawer settings', () => {
     includeSubfolders: false,
     folderAllowList: ['finished'],
     folderExcludeList: ['finished/drafts'],
-    hasPendingLegacyBackfill: false,
   };
   const originalGlobals = new Map<string, PropertyDescriptor | undefined>();
   let browser: Window;
@@ -260,11 +259,8 @@ describe('FileWatcherDrawer settings', () => {
     expect(container.textContent).not.toContain(second.fileName);
   });
 
-  it('can retry loading history and disables forgetting while the old folder is being checked', async () => {
-    mockWatcher = new DirectoryWatcherRecord({
-      ...dto,
-      hasPendingLegacyBackfill: true,
-    });
+  it('can retry loading history', async () => {
+    mockWatcher = new DirectoryWatcherRecord(dto);
     mockGet
       .mockRejectedValueOnce(new Error('Unable to load'))
       .mockResolvedValue({
@@ -280,9 +276,7 @@ describe('FileWatcherDrawer settings', () => {
     expect(container.textContent).toContain("Couldn't load import history.");
     await clickButton('Try again');
     expect(container.textContent).toContain('old.webp');
-    expect(button('Forget old.webp').disabled).toBe(true);
-    expect(button('Forget all').disabled).toBe(true);
-    expect(mockDelete).not.toHaveBeenCalled();
+    expect(button('Forget old.webp').disabled).toBe(false);
   });
 
   it.each([
@@ -410,27 +404,5 @@ describe('FileWatcherDrawer settings', () => {
       'watcher',
       expect.objectContaining({ allowList: ['png'] }),
     );
-  });
-
-  it('requires confirmation before skipping pending legacy history', async () => {
-    mockWatcher = new DirectoryWatcherRecord({
-      ...dto,
-      hasPendingLegacyBackfill: true,
-    });
-    mockPost.mockResolvedValue({ body: dto });
-    renderDrawer();
-
-    const skip = Array.from(container.querySelectorAll('button')).find(
-      (button) => button.textContent === 'Skip checking the old folder',
-    );
-    expect(skip).toBeDefined();
-    act(() => skip?.click());
-    expect(mockPost).not.toHaveBeenCalled();
-    const confirm = container.querySelector<HTMLButtonElement>(
-      '[role="dialog"] button',
-    );
-    expect(confirm?.textContent).toBe('Skip checking the old folder');
-    await act(async () => confirm?.click());
-    expect(mockPost).toHaveBeenCalledWith('watcher/skip-legacy-backfill', {});
   });
 });

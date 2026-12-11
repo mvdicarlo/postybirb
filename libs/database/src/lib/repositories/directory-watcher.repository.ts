@@ -30,41 +30,6 @@ export class DirectoryWatcherRepository extends EntityRepository<
     });
   }
 
-  getLegacyBackfillPath(watcherId: EntityId): string | null | undefined {
-    return this.db
-      .select({ path: DirectoryWatcherSchema.legacyBackfillPath })
-      .from(DirectoryWatcherSchema)
-      .where(eq(DirectoryWatcherSchema.id, watcherId))
-      .get()?.path;
-  }
-
-  recordLegacyFile(file: DirectoryWatcherFile): void {
-    this.db
-      .insert(DirectoryWatcherFileSchema)
-      .values(file)
-      .onConflictDoNothing({
-        target: [
-          DirectoryWatcherFileSchema.watcherId,
-          DirectoryWatcherFileSchema.fileName,
-        ],
-      })
-      .run();
-  }
-
-  finishLegacyBackfill(watcherId: EntityId, path: string): boolean {
-    const result = this.db
-      .update(DirectoryWatcherSchema)
-      .set({ legacyBackfillPath: null })
-      .where(
-        and(
-          eq(DirectoryWatcherSchema.id, watcherId),
-          eq(DirectoryWatcherSchema.legacyBackfillPath, path),
-        ),
-      )
-      .run();
-    return result.changes > 0;
-  }
-
   hasImportedFile(watcherId: EntityId, fileName: string): boolean {
     return DirectoryWatcherRepository.hasHistory(
       this.db,
