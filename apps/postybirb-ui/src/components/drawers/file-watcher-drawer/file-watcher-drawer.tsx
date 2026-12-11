@@ -6,43 +6,53 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import {
-    ActionIcon,
-    Box,
-    Card,
-    Group,
-    Input,
-    Select,
-    Stack,
-    Text,
-    Tooltip,
+  ActionIcon,
+  Box,
+  Button,
+  Card,
+  Group,
+  Input,
+  Select,
+  Stack,
+  Switch,
+  TagsInput,
+  Text,
+  Tooltip,
 } from '@mantine/core';
-import { DirectoryWatcherImportAction, SubmissionType } from '@postybirb/types';
 import {
-    IconDeviceFloppy,
-    IconFolder,
-    IconHelp,
-    IconPlus,
-    IconTrash,
+  CheckPathResult,
+  DirectoryWatcherFilters,
+  DirectoryWatcherImportAction,
+  EntityId,
+  SubmissionType,
+  UpdateDirectoryWatcherDto,
+} from '@postybirb/types';
+import {
+  IconDeviceFloppy,
+  IconFolder,
+  IconHelp,
+  IconPlus,
+  IconTrash,
 } from '@tabler/icons-react';
+import { isEqual } from 'lodash';
 import { useCallback, useMemo, useState } from 'react';
 import directoryWatchersApi, {
-    CheckPathResult,
-    FILE_COUNT_WARNING_THRESHOLD,
+  FILE_COUNT_WARNING_THRESHOLD,
 } from '../../../api/directory-watchers.api';
 import { useDirectoryWatchers } from '../../../stores';
 import type { DirectoryWatcherRecord } from '../../../stores/records';
 import {
-    useActiveDrawer,
-    useDrawerActions,
+  useActiveDrawer,
+  useDrawerActions,
 } from '../../../stores/ui/drawer-store';
 import { useTourActions } from '../../../stores/ui/tour-store';
 import {
-    showCreatedNotification,
-    showCreateErrorNotification,
-    showDeletedNotification,
-    showDeleteErrorNotification,
-    showUpdatedNotification,
-    showUpdateErrorNotification,
+  showCreatedNotification,
+  showCreateErrorNotification,
+  showDeletedNotification,
+  showDeleteErrorNotification,
+  showUpdatedNotification,
+  showUpdateErrorNotification,
 } from '../../../utils/notifications';
 import { ConfirmActionModal } from '../../confirm-action-modal';
 import { EmptyState } from '../../empty-state';
@@ -51,8 +61,11 @@ import { HoldToConfirmButton } from '../../hold-to-confirm';
 import { FILE_WATCHERS_TOUR_ID } from '../../onboarding-tour/tours/file-watchers-tour';
 import { TemplatePicker } from '../../shared/template-picker';
 import { SectionDrawer } from '../section-drawer';
+import { FileWatcherHistoryDialog } from './file-watcher-history-dialog';
 
 const DRAWER_KEY = 'fileWatchers' as const;
+const isDuplicateFolder = (value: string, tags: string[]) =>
+  tags.includes(value);
 
 // ============================================================================
 // Folder Confirm Modal Component
@@ -66,9 +79,16 @@ interface FolderConfirmModalProps {
   onConfirm: () => void;
 }
 
-/**
- * Extracted confirmation modal for folders with many files.
- */
+function PreviewNames({ names }: { names: string[] }) {
+  const remainingCount = names.length - 5;
+  return (
+    <Text size="sm" c="dimmed">
+      {names.slice(0, 5).join(', ')}
+      {remainingCount > 0 && `, ... ${t`and ${remainingCount} more`}`}
+    </Text>
+  );
+}
+
 function FolderConfirmModal({
   opened,
   pendingPath,
@@ -76,36 +96,46 @@ function FolderConfirmModal({
   onCancel,
   onConfirm,
 }: FolderConfirmModalProps) {
-  const folderName = pendingPath?.split('/').pop() ?? pendingPath ?? '';
+  const folderName = pendingPath?.split(/[\\/]/).filter(Boolean).pop() ?? '';
   const fileCount = pathCheckResult?.count ?? 0;
-  const remainingCount = pathCheckResult ? pathCheckResult.files.length - 5 : 0;
+  const unreadableFolders = pathCheckResult?.unreadableFolders ?? [];
 
   return (
     <ConfirmActionModal
       opened={opened}
       onClose={onCancel}
       onConfirm={onConfirm}
-      title={<Trans>Folder Contains Files</Trans>}
+      title={
+        unreadableFolders.length ? (
+          <Trans>Some subfolders were skipped</Trans>
+        ) : (
+          <Trans>Review matching files</Trans>
+        )
+      }
       message={
         <Stack gap="xs">
           <Text>
             <Trans>
-              The folder "{folderName}" contains {fileCount} files.
+              Matching files in "{folderName}": {fileCount}
             </Trans>
           </Text>
           {pathCheckResult && pathCheckResult.files.length > 0 && (
-            <Text size="sm" c="dimmed">
-              {pathCheckResult.files.slice(0, 5).join(', ')}
-              {pathCheckResult.files.length > 5 &&
-                `, ... ${t`and ${remainingCount} more`}`}
-            </Text>
+            <PreviewNames names={pathCheckResult.files} />
           )}
-          <Text>
-            <Trans>Are you sure you want to watch this folder?</Trans>
-          </Text>
+          {unreadableFolders.length > 0 && (
+            <>
+              <Text>
+                <Trans>
+                  PostyBirb couldn&apos;t check these subfolders. You can still
+                  save your settings.
+                </Trans>
+              </Text>
+              <PreviewNames names={unreadableFolders} />
+            </>
+          )}
         </Stack>
       }
-      confirmLabel={<Trans>Confirm</Trans>}
+      confirmLabel={<Trans>Save settings</Trans>}
       confirmColor="blue"
     />
   );
@@ -117,98 +147,132 @@ function FolderConfirmModal({
 
 interface FileWatcherCardProps {
   watcher: DirectoryWatcherRecord;
+  onShowHistory: (id: EntityId) => void;
 }
 
 /**
  * Individual file watcher card with editable fields.
  */
-function FileWatcherCard({ watcher }: FileWatcherCardProps) {
+function FileWatcherCard({ watcher, onShowHistory }: FileWatcherCardProps) {
   const [path, setPath] = useState(watcher.path ?? '');
   const [importAction, setImportAction] = useState(watcher.importAction);
   const [template, setTemplate] = useState<string | null>(
     watcher.template ?? null,
   );
+  const [allowList, setAllowList] = useState(watcher.allowList);
+  const [importDuplicateFiles, setImportDuplicateFiles] = useState(
+    watcher.importDuplicateFiles,
+  );
+  const [includeSubfolders, setIncludeSubfolders] = useState(
+    watcher.includeSubfolders,
+  );
+  const [folderAllowList, setFolderAllowList] = useState(
+    watcher.folderAllowList,
+  );
+  const [folderExcludeList, setFolderExcludeList] = useState(
+    watcher.folderExcludeList,
+  );
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [confirmModalOpened, setConfirmModalOpened] = useState(false);
-  const [pendingPath, setPendingPath] = useState<string | null>(null);
-  const [pathCheckResult, setPathCheckResult] =
-    useState<CheckPathResult | null>(null);
+  const [pendingSave, setPendingSave] = useState<{
+    update: UpdateDirectoryWatcherDto;
+    preview: CheckPathResult;
+  } | null>(null);
 
   // Memoize import action options to avoid re-renders
   const importActionOptions = useMemo(
     () => [
       {
-        label: t`Create new submission`,
+        label: t`Create a submission`,
         value: DirectoryWatcherImportAction.NEW_SUBMISSION,
       },
     ],
     [],
   );
 
-  // Check if there are unsaved changes
-  const hasChanges =
+  const update = UpdateDirectoryWatcherDto.schema.safeParse({
+    path: path || undefined,
+    importAction,
+    templateId: template,
+    allowList,
+    importDuplicateFiles,
+    includeSubfolders,
+    folderAllowList,
+    folderExcludeList,
+  });
+  const hasFilterError = (field: keyof DirectoryWatcherFilters) =>
+    !update.success &&
+    update.error.issues.some((issue) => issue.path[0] === field);
+  const needsExtension = allowList.length === 0;
+  const folderError = t`Enter a subfolder like exports/art. Don't use a full path or "..".`;
+  const filters = update.success
+    ? update.data
+    : { allowList, folderAllowList, folderExcludeList };
+  const folderRulesChanged =
+    !isEqual(filters.folderAllowList, watcher.folderAllowList) ||
+    !isEqual(filters.folderExcludeList, watcher.folderExcludeList);
+  const scopeChanged =
     path !== (watcher.path ?? '') ||
+    !isEqual(filters.allowList, watcher.allowList) ||
+    includeSubfolders !== watcher.includeSubfolders ||
+    (includeSubfolders && folderRulesChanged);
+  const hasChanges =
+    scopeChanged ||
     importAction !== watcher.importAction ||
-    template !== (watcher.template ?? null);
+    template !== (watcher.template ?? null) ||
+    importDuplicateFiles !== watcher.importDuplicateFiles ||
+    folderRulesChanged;
 
-  const handlePickFolder = useCallback(async () => {
-    if (window?.electron?.pickDirectory) {
-      const folder = await window.electron.pickDirectory(path);
-      if (folder) {
-        try {
-          const result = await directoryWatchersApi.checkPath(folder);
-          if (!result.body.valid) {
-            // Show error notification for invalid path
-            showUpdateErrorNotification();
-            return;
-          }
-
-          if (result.body.count > FILE_COUNT_WARNING_THRESHOLD) {
-            setPendingPath(folder);
-            setPathCheckResult(result.body);
-            setConfirmModalOpened(true);
-          } else {
-            setPath(folder);
-          }
-        } catch {
-          // If check fails, still allow selecting the folder
-          setPath(folder);
-        }
-      }
+  const handlePickFolder = async () => {
+    try {
+      const folder = await window?.electron?.pickDirectory?.(path);
+      if (folder) setPath(folder);
+    } catch {
+      showUpdateErrorNotification();
     }
-  }, [path]);
+  };
 
-  const handleConfirmPath = useCallback(() => {
-    if (pendingPath) {
-      setPath(pendingPath);
-      setPendingPath(null);
-      setPathCheckResult(null);
-      setConfirmModalOpened(false);
-    }
-  }, [pendingPath]);
-
-  const handleCancelPath = useCallback(() => {
-    setPendingPath(null);
-    setPathCheckResult(null);
-    setConfirmModalOpened(false);
-  }, []);
-
-  const handleSave = useCallback(async () => {
+  const save = async (
+    settings: UpdateDirectoryWatcherDto,
+    checkScope: boolean,
+  ) => {
     setIsSaving(true);
     try {
-      await directoryWatchersApi.update(watcher.id, {
-        path: path || undefined,
-        importAction,
-        templateId: template,
-      });
+      if (checkScope && settings.path) {
+        const {
+          path: watchedPath,
+          allowList: extensions,
+          includeSubfolders: subfolders,
+          folderAllowList: allowed,
+          folderExcludeList: excluded,
+        } = settings;
+        const { body } = await directoryWatchersApi.checkPath({
+          path: watchedPath,
+          allowList: extensions,
+          includeSubfolders: subfolders,
+          folderAllowList: allowed,
+          folderExcludeList: excluded,
+        });
+        if (!body.valid) {
+          showUpdateErrorNotification();
+          return;
+        }
+        if (
+          body.count > FILE_COUNT_WARNING_THRESHOLD ||
+          body.unreadableFolders.length
+        ) {
+          setPendingSave({ update: settings, preview: body });
+          return;
+        }
+      }
+      await directoryWatchersApi.update(watcher.id, settings);
       showUpdatedNotification();
     } catch {
       showUpdateErrorNotification();
     } finally {
       setIsSaving(false);
     }
-  }, [watcher.id, path, importAction, template]);
+  };
 
   const handleDelete = useCallback(async () => {
     setIsDeleting(true);
@@ -226,7 +290,7 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
       <ComponentErrorBoundary>
         <Stack gap="sm">
           {/* Folder Path */}
-          <Input.Wrapper label={<Trans>Folder Path</Trans>} required>
+          <Input.Wrapper label={<Trans>Folder to watch</Trans>} required>
             <Input
               leftSection={<IconFolder size={16} />}
               value={path || t`No folder selected`}
@@ -245,11 +309,84 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
             />
           </Input.Wrapper>
 
+          <TagsInput
+            size="sm"
+            label={<Trans>File extensions to import</Trans>}
+            required
+            value={allowList}
+            onChange={setAllowList}
+            error={
+              needsExtension ? (
+                <Trans>Add at least one file extension.</Trans>
+              ) : (
+                hasFilterError('allowList') && (
+                  <Trans>Enter one file extension at a time, like png.</Trans>
+                )
+              )
+            }
+          />
+          <Switch
+            label={<Trans>Ignore duplicate files</Trans>}
+            description={
+              <Trans>
+                Skip files that are identical to ones this watcher already
+                imported.
+              </Trans>
+            }
+            checked={!importDuplicateFiles}
+            onChange={(event) =>
+              setImportDuplicateFiles(!event.currentTarget.checked)
+            }
+          />
+          <Switch
+            label={<Trans>Read subfolders</Trans>}
+            checked={includeSubfolders}
+            onChange={(event) =>
+              setIncludeSubfolders(event.currentTarget.checked)
+            }
+          />
+          {(includeSubfolders ||
+            hasFilterError('folderAllowList') ||
+            hasFilterError('folderExcludeList')) && (
+            <>
+              <TagsInput
+                size="sm"
+                label={<Trans>Subfolders to look in</Trans>}
+                description={
+                  <Trans>
+                    Start from the folder you chose, for example exports/art.
+                    Leave this blank to look in every subfolder except the ones
+                    you skip below.
+                  </Trans>
+                }
+                value={folderAllowList}
+                onChange={setFolderAllowList}
+                isDuplicate={isDuplicateFolder}
+                splitChars={[]}
+                error={hasFilterError('folderAllowList') && folderError}
+              />
+              <TagsInput
+                size="sm"
+                label={<Trans>Subfolders to skip</Trans>}
+                description={
+                  <Trans>
+                    PostyBirb skips these folders and everything inside them,
+                    even if they&apos;re included above.
+                  </Trans>
+                }
+                value={folderExcludeList}
+                onChange={setFolderExcludeList}
+                isDuplicate={isDuplicateFolder}
+                splitChars={[]}
+                error={hasFilterError('folderExcludeList') && folderError}
+              />
+            </>
+          )}
+
           {/* Import Action */}
           <Select
             size="sm"
-            label={<Trans>Import Action</Trans>}
-            description={<Trans>What to do when new files are detected</Trans>}
+            label={<Trans>When PostyBirb imports a file</Trans>}
             data={importActionOptions}
             value={importAction}
             onChange={(value) =>
@@ -268,7 +405,9 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
               value={template ?? undefined}
               onChange={setTemplate}
               description={
-                <Trans>Optional template to apply to imported files</Trans>
+                <Trans>
+                  Use a template for each new submission (optional).
+                </Trans>
               }
             />
           )}
@@ -287,6 +426,14 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
               </HoldToConfirmButton>
             </Tooltip>
 
+            <Button
+              size="compact-sm"
+              variant="subtle"
+              onClick={() => onShowHistory(watcher.id)}
+            >
+              <Trans>Import history</Trans>
+            </Button>
+
             <Tooltip
               label={
                 hasChanges ? (
@@ -300,8 +447,13 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
                 variant="filled"
                 color="blue"
                 size="md"
-                onClick={handleSave}
-                disabled={!hasChanges}
+                aria-label={t`Save changes`}
+                onClick={async () => {
+                  if (update.success && !needsExtension) {
+                    await save(update.data, scopeChanged);
+                  }
+                }}
+                disabled={!hasChanges || !update.success || needsExtension}
                 loading={isSaving}
               >
                 <IconDeviceFloppy size={16} />
@@ -311,13 +463,15 @@ function FileWatcherCard({ watcher }: FileWatcherCardProps) {
         </Stack>
       </ComponentErrorBoundary>
 
-      {/* Confirmation modal for folders with many files */}
       <FolderConfirmModal
-        opened={confirmModalOpened}
-        pendingPath={pendingPath}
-        pathCheckResult={pathCheckResult}
-        onCancel={handleCancelPath}
-        onConfirm={handleConfirmPath}
+        opened={!!pendingSave}
+        pendingPath={pendingSave?.update.path ?? null}
+        pathCheckResult={pendingSave?.preview ?? null}
+        onCancel={() => setPendingSave(null)}
+        onConfirm={async () => {
+          setPendingSave(null);
+          if (pendingSave) await save(pendingSave.update, false);
+        }}
       />
     </Card>
   );
@@ -348,7 +502,7 @@ function CreateWatcherButton() {
   }, []);
 
   return (
-    <Tooltip label={<Trans>Create new file watcher</Trans>}>
+    <Tooltip label={<Trans>Add a file watcher</Trans>}>
       <ActionIcon
         data-tour-id="file-watchers-create"
         variant="filled"
@@ -368,22 +522,18 @@ function CreateWatcherButton() {
 
 interface WatcherListProps {
   watchers: DirectoryWatcherRecord[];
+  onShowHistory: (id: EntityId) => void;
 }
 
 /**
  * List of file watcher cards.
  */
-function WatcherList({ watchers }: WatcherListProps) {
+function WatcherList({ watchers, onShowHistory }: WatcherListProps) {
   if (watchers.length === 0) {
     return (
       <EmptyState
         preset="no-records"
-        description={
-          <Trans>
-            Create a file watcher to automatically import new files from a
-            folder
-          </Trans>
-        }
+        description={<Trans>Add a watcher to choose your first folder.</Trans>}
       />
     );
   }
@@ -391,7 +541,11 @@ function WatcherList({ watchers }: WatcherListProps) {
   return (
     <Stack gap="sm">
       {watchers.map((watcher) => (
-        <FileWatcherCard key={watcher.id} watcher={watcher} />
+        <FileWatcherCard
+          key={watcher.id}
+          watcher={watcher}
+          onShowHistory={onShowHistory}
+        />
       ))}
     </Stack>
   );
@@ -420,15 +574,20 @@ export function FileWatcherDrawer() {
 function FileWatcherDrawerContent({ onClose }: { onClose: () => void }) {
   const watchers = useDirectoryWatchers();
   const { startTour } = useTourActions();
+  const [historyWatcherId, setHistoryWatcherId] = useState<EntityId | null>(
+    null,
+  );
+  const historyWatcher = watchers.find(({ id }) => id === historyWatcherId);
 
   return (
     <SectionDrawer
       opened
       onClose={onClose}
+      closeOnEscape={!historyWatcher}
       title={
         <Group gap="xs">
           <Trans>File Watchers</Trans>
-          <Tooltip label={<Trans>File Watchers Tour</Trans>}>
+          <Tooltip label={<Trans>How file watchers work</Trans>}>
             <ActionIcon
               variant="subtle"
               size="xs"
@@ -447,7 +606,8 @@ function FileWatcherDrawerContent({ onClose }: { onClose: () => void }) {
           <Box style={{ flex: 1 }}>
             <Text size="sm" c="dimmed">
               <Trans>
-                Automatically import new files from specified folders
+                Choose a folder to watch. PostyBirb makes submissions from new
+                files and leaves them where they are.
               </Trans>
             </Text>
           </Box>
@@ -456,9 +616,19 @@ function FileWatcherDrawerContent({ onClose }: { onClose: () => void }) {
 
         {/* Watcher list */}
         <Box style={{ flex: 1, overflow: 'auto' }}>
-          <WatcherList watchers={watchers} />
+          <WatcherList
+            watchers={watchers}
+            onShowHistory={setHistoryWatcherId}
+          />
         </Box>
       </Stack>
+      {historyWatcher && (
+        <FileWatcherHistoryDialog
+          key={historyWatcher.id}
+          watcher={historyWatcher}
+          onClose={() => setHistoryWatcherId(null)}
+        />
+      )}
     </SectionDrawer>
   );
 }

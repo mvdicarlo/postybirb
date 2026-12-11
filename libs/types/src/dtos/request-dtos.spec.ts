@@ -347,6 +347,38 @@ describe('shared request DTOs', () => {
     });
   });
 
+  it('normalizes watcher filters and preserves explicit empty lists and false', () => {
+    expect(
+      Types.UpdateDirectoryWatcherDto.create({
+        allowList: ['.PNG', ' png ', 'GIF'],
+        folderAllowList: ['art\\finished/', 'art/finished'],
+        folderExcludeList: [],
+        importDuplicateFiles: false,
+      }),
+    ).toEqual({
+      allowList: ['png', 'gif'],
+      folderAllowList: ['art/finished'],
+      folderExcludeList: [],
+      importDuplicateFiles: false,
+    });
+    expect(
+      Types.CheckPathDto.create({ path: '/watch', allowList: [] }),
+    ).toEqual({
+      path: '/watch',
+      allowList: [],
+    });
+  });
+
+  it.each([
+    { allowList: ['archive.tar.gz'] },
+    { allowList: [''] },
+    { folderAllowList: ['/absolute'] },
+    { folderAllowList: ['C:\\absolute'] },
+    { folderExcludeList: ['art/../other'] },
+  ])('rejects malformed directory watcher rules (%j)', (rules) => {
+    expect(() => Types.UpdateDirectoryWatcherDto.create(rules)).toThrow();
+  });
+
   it('preserves legacy constructor defaults for internal callers', () => {
     expect(new Types.CreateNotificationDto()).toMatchObject({
       data: {},

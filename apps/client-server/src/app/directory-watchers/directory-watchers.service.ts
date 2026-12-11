@@ -1,78 +1,47 @@
 import {
+  CheckPathResult,
   CreateDirectoryWatcherDto,
+  DirectoryWatcherFilters,
   DirectoryWatcherImportAction,
   EntityId,
   SubmissionType,
   UpdateDirectoryWatcherDto,
 } from '@postybirb/types';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import {
   DirectoryWatcher,
   DirectoryWatcherRepository,
 } from '@postybirb/database';
-
 import { IsTestEnvironment, toError } from '@postybirb/utils/common';
-import { mkdir, readdir, rename, writeFile } from 'fs/promises';
+import { Semaphore } from 'async-mutex';
 import { getType } from 'mime';
 import { join } from 'path';
 import { PostyBirbService } from '../common/service/postybirb-service';
-import { MulterFileInfo } from '../file/models/multer-file-info';
 import { NotificationsService } from '../notifications/notifications.service';
 import { SubmissionService } from '../submission/services/submission.service';
+import {
+  listDirectory,
+  listImportableFiles,
+  readFileSnapshot,
+  type WatcherFilePath,
+} from './directory-watcher-files';
 import { DIRECTORY_WATCHER_EVENT_PREFIX } from './directory-watcher.events';
 
-/**
- * Directory structure for file processing:
- *
- * {watch-path}/        <- Users drop files here
- *   ├── processing/    <- Files being actively processed
- *   ├── completed/     <- Successfully processed files
- *   └── failed/        <- Files that failed processing (with .error.txt)
- */
-
-/**
- * A directory watcher service that reads created watchers and checks
- * for new files added to the folder.
- *
- * Files are moved through different folders based on processing status,
- * eliminating the need for metadata tracking.
- *
- * @class DirectoryWatchersService
- * @extends {PostyBirbService<DirectoryWatcher>}
- */
-/**
- * Threshold for warning users about folders with many files.
- * If a folder contains more than this number of files, a confirmation will be required.
- */
-export const FILE_COUNT_WARNING_THRESHOLD = 10;
-
-/**
- * Result of checking a directory path for file watcher usage.
- */
-export interface CheckPathResult {
-  /** Whether the path is valid and accessible */
-  valid: boolean;
-  /** Number of files in the directory (excluding subfolders) */
-  count: number;
-  /** List of file names in the directory */
-  files: string[];
-  /** Error message if the path is invalid */
-  error?: string;
-}
+const MAX_CONCURRENT_IMPORTS = 2;
 
 @Injectable()
 export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherRepository> {
-  private runningWatchers = new Set<EntityId>();
+  private readonly runningWatchers = new Map<EntityId, AbortController>();
 
-  private recoveredWatchers = new Set<EntityId>();
+  private readonly reportedErrors = new Map<EntityId, Map<string, string>>();
 
-  private readonly SUBFOLDER_PROCESSING = 'processing';
-
-  private readonly SUBFOLDER_COMPLETED = 'completed';
-
-  private readonly SUBFOLDER_FAILED = 'failed';
+  private readonly importSlots = new Semaphore(MAX_CONCURRENT_IMPORTS);
 
   constructor(
     private readonly submissionService: SubmissionService,
@@ -83,319 +52,169 @@ export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherR
     this.configureCrudEvents(DIRECTORY_WATCHER_EVENT_PREFIX, eventEmitter);
   }
 
-  /**
-   * CRON run read of paths.
-   */
   @Cron(CronExpression.EVERY_30_SECONDS)
   private async run() {
-    if (!IsTestEnvironment()) {
-      const entities = await this.repository.findAll();
-      entities
-        .filter((e) => !!e.path)
-        .forEach((e) => {
-          // Recover orphaned files on first run
-          if (!this.recoveredWatchers.has(e.id)) {
-            this.recoverOrphanedFiles(e);
-            this.recoveredWatchers.add(e.id);
-          }
+    if (IsTestEnvironment()) return;
 
-          // Process new files if not already running
-          if (!this.runningWatchers.has(e.id)) {
-            this.runningWatchers.add(e.id);
-            this.read(e).finally(() => this.runningWatchers.delete(e.id));
-          }
-        });
+    const watchers = await this.repository.findAll();
+    const activeIds = new Set(watchers.map(({ id }) => id));
+    for (const id of this.reportedErrors.keys()) {
+      if (!activeIds.has(id)) this.reportedErrors.delete(id);
     }
+    await Promise.all(watchers.map(({ id }) => this.scanWatcher(id)));
   }
 
-  /**
-   * Ensures all required subdirectories exist.
-   * Skips if the base path doesn't exist.
-   *
-   * @param {string} basePath
-   */
-  private async ensureDirectoryStructure(basePath: string): Promise<void> {
-    // Check if base path exists, skip if it doesn't
+  private async scanWatcher(id: EntityId): Promise<void> {
+    if (this.runningWatchers.has(id)) return;
+    const controller = new AbortController();
+    this.runningWatchers.set(id, controller);
     try {
-      await readdir(basePath);
-    } catch {
-      return;
-    }
-
-    const subfolders = [
-      this.SUBFOLDER_PROCESSING,
-      this.SUBFOLDER_COMPLETED,
-      this.SUBFOLDER_FAILED,
-    ];
-
-    for (const folder of subfolders) {
-      await mkdir(join(basePath, folder), { recursive: true });
-    }
-  }
-
-  /**
-   * Recovers files that were left in the processing folder due to app crash/restart.
-   * Moves them back to the main watch folder for reprocessing.
-   *
-   * @param {DirectoryWatcher} watcher
-   */
-  private async recoverOrphanedFiles(watcher: DirectoryWatcher): Promise<void> {
-    try {
-      if (!watcher.path) return;
-
-      await this.ensureDirectoryStructure(watcher.path);
-
-      const processingPath = join(watcher.path, this.SUBFOLDER_PROCESSING);
-      const orphanedFiles = await readdir(processingPath);
-
-      if (orphanedFiles.length > 0) {
-        this.logger.info(
-          `Recovering ${orphanedFiles.length} orphaned files in ${watcher.path}`,
-        );
-
-        for (const file of orphanedFiles) {
-          const sourcePath = join(processingPath, file);
-          const targetPath = join(watcher.path, file);
-
-          try {
-            await rename(sourcePath, targetPath);
-            this.logger.info(`Recovered orphaned file: ${file}`);
-          } catch (err) {
-            this.logger
-              .withError(err)
-              .error(`Failed to recover orphaned file: ${file}`);
-          }
-        }
-
-        this.notificationService.create({
-          title: 'Directory Watcher Recovery',
-          message: `Recovered ${orphanedFiles.length} orphaned files in '${watcher.path}'`,
-          type: 'info',
-          tags: ['directory-watcher', 'recovery'],
-          data: {
-            recoveredFiles: orphanedFiles,
-            watcherId: watcher.id,
-          },
-        });
+      const watcher = await this.repository.findById(id);
+      if (watcher?.path && !controller.signal.aborted) {
+        await this.importFromPath(watcher, watcher.path, controller.signal);
       }
-    } catch (err) {
+    } catch (error) {
       this.logger
-        .withError(err)
-        .error(`Failed to recover orphaned files for watcher ${watcher.id}`);
+        .withError(error)
+        .error(`Directory watcher '${id}' scan failed`);
+    } finally {
+      this.runningWatchers.delete(id);
     }
   }
 
-  /**
-   * Reads directory for processable files.
-   *
-   * @param {DirectoryWatcher} watcher
-   */
-  private async read(watcher: DirectoryWatcher) {
-    try {
-      if (!watcher.path) return;
-
-      // Ensure directory structure exists
-      await this.ensureDirectoryStructure(watcher.path);
-
-      const allFiles = await readdir(watcher.path);
-      const filesInDirectory = allFiles.filter(
-        (file) =>
-          file !== this.SUBFOLDER_PROCESSING &&
-          file !== this.SUBFOLDER_COMPLETED &&
-          file !== this.SUBFOLDER_FAILED,
-      );
-
-      // Only process and notify if there are files
-      if (filesInDirectory.length === 0) {
-        return;
-      }
-
-      const results = {
-        success: [] as string[],
-        failed: [] as { file: string; error: string }[],
-      };
-
-      // Process files sequentially
-      for (const file of filesInDirectory) {
-        try {
-          await this.processFileWithMove(watcher, file);
-          results.success.push(file);
-        } catch (err) {
-          this.logger.withError(err).error(`Failed to process file ${file}`);
-          results.failed.push({
-            file,
-            error: toError(err).message,
-          });
-        }
-      }
-
-      // Create notification with success/failure breakdown
-      this.notificationService.create({
-        title: 'Directory Watcher',
-        message: `Processed ${results.success.length} of ${filesInDirectory.length} files in '${watcher.path}'`,
-        type: results.failed.length > 0 ? 'warning' : 'info',
-        tags: ['directory-watcher'],
-        data: {
-          successCount: results.success.length,
-          failedCount: results.failed.length,
-          successFiles: results.success,
-          failedFiles: results.failed,
-          watcherId: watcher.id,
-        },
-      });
-    } catch (e) {
-      this.logger
-        .withError(e)
-        .error(`Failed to read directory ${watcher.path}`);
-      this.notificationService.create({
-        title: 'Directory Watcher Error',
-        message: `Failed to read directory ${watcher.path}`,
-        type: 'error',
-        tags: ['directory-watcher'],
-        data: {
-          error: (e as Error).message,
-        },
-      });
-    }
-  }
-
-  /**
-   * Processes a file using the move/archive pattern.
-   * Files are moved through: main folder -> processing -> completed/failed
-   *
-   * @param {DirectoryWatcher} watcher
-   * @param {string} fileName
-   */
-  private async processFileWithMove(
+  private async importFromPath(
     watcher: DirectoryWatcher,
-    fileName: string,
+    path: string,
+    signal: AbortSignal,
   ): Promise<void> {
-    if (!watcher.path) return;
-
-    const sourcePath = join(watcher.path, fileName);
-    const processingPath = join(
-      watcher.path,
-      this.SUBFOLDER_PROCESSING,
-      fileName,
-    );
-    const completedPath = join(
-      watcher.path,
-      this.SUBFOLDER_COMPLETED,
-      fileName,
-    );
-    const failedPath = join(watcher.path, this.SUBFOLDER_FAILED, fileName);
-
-    let currentLocation = sourcePath;
-    let submissionId: EntityId | null = null;
+    const { id } = watcher;
+    const previousErrors = this.reportedErrors.get(id);
+    const currentErrors = new Map<string, string>();
+    const successes: string[] = [];
+    const failures: { file: string; error: string }[] = [];
+    const reportError = (file: string, error: unknown) => {
+      if (signal.aborted) return;
+      const { message } = toError(error);
+      const key = join(path, file);
+      currentErrors.set(key, message);
+      this.logger
+        .withError(error)
+        .error(`Directory watcher '${id}' failed: ${file || path}`);
+      if (previousErrors?.get(key) !== message) {
+        failures.push({ file: file || path, error: message });
+      }
+    };
 
     try {
-      // Step 1: Move to processing folder (atomic operation)
-      await rename(sourcePath, processingPath);
-      currentLocation = processingPath;
-      this.logger.info(`Processing file ${fileName}`);
-
-      // Step 2: Process the file
-      const multerInfo: MulterFileInfo = {
-        fieldname: '',
-        origin: 'directory-watcher',
-        originalname: fileName,
-        encoding: '',
-        mimetype: getType(fileName) ?? '',
-        size: 0,
-        destination: '',
-        filename: fileName,
-        path: processingPath, // Use processing path
-      };
-
-      switch (watcher.importAction) {
-        case DirectoryWatcherImportAction.NEW_SUBMISSION: {
-          const submission = await this.submissionService.create(
-            {
-              name: fileName,
-              type: SubmissionType.FILE,
-            },
-            multerInfo,
-          );
-          submissionId = submission.id;
-
-          if (watcher.templateId) {
-            await this.submissionService.applyOverridingTemplate(
-              submission.id,
-              watcher.templateId,
-            );
+      for await (const file of listImportableFiles(
+        path,
+        watcher,
+        (folder, error) => reportError(`${folder}/`, error),
+        signal,
+      )) {
+        if (signal.aborted) break;
+        try {
+          if (this.repository.hasImportedFile(id, file.relativePath)) continue;
+          if (
+            await this.importSlots.runExclusive(() =>
+              this.importFile(watcher, file, signal),
+            )
+          ) {
+            successes.push(file.relativePath);
           }
-          break;
+        } catch (error) {
+          reportError(file.relativePath, error);
         }
-
-        default:
-          break;
       }
+    } catch (error) {
+      reportError('', error);
+    }
 
-      // Step 3: Move to completed folder
-      await rename(processingPath, completedPath);
-      this.logger.info(
-        `Successfully processed file ${fileName} (submission: ${submissionId})`,
+    if (successes.length || failures.length) {
+      await this.notificationService.create({
+        title: 'Directory Watcher',
+        message: `Imported ${successes.length} file(s); ${failures.length} new failure(s) in '${path}'`,
+        type: failures.length ? 'warning' : 'info',
+        tags: ['directory-watcher'],
+        data: {
+          successCount: successes.length,
+          failedCount: failures.length,
+          successFiles: successes,
+          failedFiles: failures,
+          watcherId: id,
+        },
+      });
+    }
+    if (currentErrors.size) this.reportedErrors.set(id, currentErrors);
+    else this.reportedErrors.delete(id);
+  }
+
+  private async importFile(
+    watcher: DirectoryWatcher,
+    file: WatcherFilePath,
+    signal: AbortSignal,
+  ): Promise<boolean> {
+    if (signal.aborted) return false;
+    const snapshot = await readFileSnapshot(file, signal);
+    if (signal.aborted || !snapshot) return false;
+    const { buffer, fileHash, fileLastModified } = snapshot;
+    if (
+      !watcher.importDuplicateFiles &&
+      this.repository.hasImportedHash(watcher.id, fileHash)
+    ) {
+      return false;
+    }
+
+    if (watcher.importAction !== DirectoryWatcherImportAction.NEW_SUBMISSION) {
+      throw new Error(
+        `Unsupported directory watcher action: ${watcher.importAction}`,
       );
-    } catch (err) {
-      this.logger.withError(err).error(`Failed to process file ${fileName}`);
+    }
+    const submission = await this.submissionService.create(
+      { name: file.name, type: SubmissionType.FILE },
+      {
+        origin: 'directory-watcher',
+        originalname: file.name,
+        mimetype: getType(file.name) ?? '',
+        size: buffer.length,
+        filename: file.name,
+        path: file.path,
+        buffer,
+        fieldname: '',
+        encoding: '',
+        destination: '',
+      },
+      {
+        templateId: watcher.templateId,
+        importDuplicateFiles: watcher.importDuplicateFiles,
+        history: {
+          watcherId: watcher.id,
+          fileName: file.relativePath,
+          fileHash,
+          fileLastModified,
+        },
+      },
+    );
+    return !!submission;
+  }
 
-      // Cleanup submission if it was created
-      if (submissionId) {
-        await this.submissionService
-          .remove(submissionId)
-          .catch((cleanupErr) => {
-            this.logger.error(
-              cleanupErr,
-              `Failed to cleanup submission ${submissionId}`,
-            );
-          });
-      }
-
-      // Move to failed folder and create error file
-      try {
-        await rename(currentLocation, failedPath);
-
-        // Create error details file
-        const errorFilePath = join(
-          watcher.path,
-          this.SUBFOLDER_FAILED,
-          `${fileName}.error.txt`,
-        );
-        const errorDetails = [
-          `File: ${fileName}`,
-          `Failed at: ${new Date().toISOString()}`,
-          `Error: ${(err as Error).message}`,
-          `Stack: ${(err as Error).stack || 'N/A'}`,
-        ].join('\n');
-
-        await writeFile(errorFilePath, errorDetails);
-      } catch (moveErr) {
-        this.logger
-          .withError(moveErr)
-          .error(`Failed to move file to failed folder: ${fileName}`);
-      }
-
-      throw err;
+  private async validatePath(path: string): Promise<void> {
+    try {
+      await listDirectory(path);
+    } catch (error) {
+      throw new BadRequestException(
+        `Path '${path}' does not exist or is not accessible`,
+        {
+          cause: error,
+        },
+      );
     }
   }
 
   async create(
     createDto: CreateDirectoryWatcherDto,
   ): Promise<DirectoryWatcher> {
-    // Validate path exists and is accessible (only if path is provided)
-    if (createDto.path) {
-      try {
-        await readdir(createDto.path);
-      } catch (err) {
-        throw new BadRequestException(
-          `Path '${createDto.path}' does not exist or is not accessible`,
-        );
-      }
-
-      // Create directory structure
-      await this.ensureDirectoryStructure(createDto.path);
-    }
-
+    if (createDto.path) await this.validatePath(createDto.path);
     const entity = await this.repository.insert(createDto);
     this.publishCreated(entity.toDTO());
     return entity;
@@ -404,20 +223,8 @@ export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherR
   async update(id: EntityId, update: UpdateDirectoryWatcherDto) {
     this.logger.withMetadata(update).info(`Updating DirectoryWatcher '${id}'`);
     const entity = await this.repository.findByIdOrThrow(id);
-
-    // Validate path if being updated
-    if (update.path && update.path !== entity.path) {
-      try {
-        await readdir(update.path);
-      } catch (err) {
-        throw new BadRequestException(
-          `Path '${update.path}' does not exist or is not accessible`,
-        );
-      }
-
-      // Create directory structure for new path
-      await this.ensureDirectoryStructure(update.path);
-    }
+    if (update.path && update.path !== entity.path)
+      await this.validatePath(update.path);
 
     const template = update.templateId
       ? await this.submissionService.findByIdOrThrow(update.templateId)
@@ -426,50 +233,66 @@ export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherR
       throw new BadRequestException('Template Id provided is not a template.');
     }
 
-    const updatedEntity = await this.repository.update(id, {
-      importAction: update.importAction ?? entity.importAction,
-      path: update.path ?? entity.path,
-      templateId: Object.prototype.hasOwnProperty.call(update, 'templateId')
-        ? update.templateId
-        : entity.templateId,
-    });
-
-    // If this is the first time setting a path (from null/empty to valid path), ensure directory structure
-    if (!entity.path && updatedEntity.path) {
-      await this.ensureDirectoryStructure(updatedEntity.path);
-    }
-
+    const updatedEntity = await this.repository.update(id, update);
+    this.runningWatchers.get(id)?.abort();
     this.publishUpdated(updatedEntity.toDTO());
     return updatedEntity;
   }
 
-  /**
-   * Checks a directory path for validity and returns file count information.
-   * Used to warn users before selecting folders with many files.
-   *
-   * @param {string} path - The directory path to check
-   * @returns {Promise<CheckPathResult>} Information about the directory
-   */
-  async checkPath(path: string): Promise<CheckPathResult> {
-    try {
-      const allFiles = await readdir(path);
-      const files = allFiles.filter(
-        (file) =>
-          file !== this.SUBFOLDER_PROCESSING &&
-          file !== this.SUBFOLDER_COMPLETED &&
-          file !== this.SUBFOLDER_FAILED,
-      );
+  override async removeMany(ids: EntityId[]): Promise<void> {
+    for (const id of ids) this.runningWatchers.get(id)?.abort();
+    await super.removeMany(ids);
+  }
 
-      return {
-        valid: true,
-        count: files.length,
-        files,
-      };
-    } catch (err) {
+  async listImportedFiles(id: EntityId, page: number) {
+    if (!Number.isSafeInteger(page) || page < 1) {
+      throw new BadRequestException('Page must be a positive integer.');
+    }
+    await this.findByIdOrThrow(id);
+    return this.repository.listImportedFiles(id, page);
+  }
+
+  async forgetImportedFile(id: EntityId, fileId: EntityId): Promise<void> {
+    await this.findByIdOrThrow(id);
+    if (!this.repository.forgetImportedFile(id, fileId)) {
+      throw new NotFoundException(`Imported file '${fileId}' not found.`);
+    }
+  }
+
+  async forgetAllImportedFiles(id: EntityId): Promise<void> {
+    await this.findByIdOrThrow(id);
+    this.repository.forgetAllImportedFiles(id);
+  }
+
+  async checkPath(
+    path: string,
+    filters: Partial<DirectoryWatcherFilters> = {},
+  ): Promise<CheckPathResult> {
+    try {
+      const files: string[] = [];
+      const unreadableFolders: string[] = [];
+      for await (const file of listImportableFiles(
+        path,
+        filters,
+        (folder, error) => {
+          unreadableFolders.push(folder);
+          this.logger
+            .withError(error)
+            .warn(`Unable to preview subfolder '${folder}' under '${path}'`);
+        },
+      )) {
+        files.push(file.relativePath);
+      }
+      return { valid: true, count: files.length, files, unreadableFolders };
+    } catch (error) {
+      this.logger
+        .withError(error)
+        .warn(`Unable to check directory watcher path '${path}'`);
       return {
         valid: false,
         count: 0,
         files: [],
+        unreadableFolders: [],
         error: `Path '${path}' does not exist or is not accessible`,
       };
     }

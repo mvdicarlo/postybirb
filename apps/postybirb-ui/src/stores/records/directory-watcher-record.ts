@@ -3,9 +3,9 @@
  */
 
 import type {
-    DirectoryWatcherDto,
-    DirectoryWatcherImportAction,
-    SubmissionId,
+  DirectoryWatcherDto,
+  DirectoryWatcherImportAction,
+  SubmissionId,
 } from '@postybirb/types';
 import { BaseRecord } from './base-record';
 
@@ -16,12 +16,22 @@ export class DirectoryWatcherRecord extends BaseRecord {
   readonly path?: string;
   readonly importAction: DirectoryWatcherImportAction;
   readonly template?: SubmissionId;
+  readonly allowList: string[];
+  readonly importDuplicateFiles: boolean;
+  readonly includeSubfolders: boolean;
+  readonly folderAllowList: string[];
+  readonly folderExcludeList: string[];
 
   constructor(dto: DirectoryWatcherDto) {
     super(dto);
     this.path = dto.path;
     this.importAction = dto.importAction;
     this.template = dto.template ?? dto.templateId ?? undefined;
+    this.allowList = dto.allowList;
+    this.importDuplicateFiles = dto.importDuplicateFiles;
+    this.includeSubfolders = dto.includeSubfolders;
+    this.folderAllowList = dto.folderAllowList;
+    this.folderExcludeList = dto.folderExcludeList;
   }
 
   /**

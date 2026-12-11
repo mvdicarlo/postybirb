@@ -25,6 +25,8 @@ import {
   OnModuleInit,
 } from '@nestjs/common';
 import {
+  DirectoryWatcherFile,
+  DirectoryWatcherRepository,
   FileBufferSchema,
   Insert,
   Submission,
@@ -50,6 +52,12 @@ import { FileSubmissionService } from './file-submission.service';
 import { MessageSubmissionService } from './message-submission.service';
 
 type SubmissionEntity = Submission<SubmissionMetadataType>;
+
+interface DirectoryWatcherImport {
+  history: DirectoryWatcherFile;
+  templateId: SubmissionId | null;
+  importDuplicateFiles: boolean;
+}
 
 /**
  * Service that handles the vast majority of submission management logic.
@@ -341,7 +349,17 @@ export class SubmissionService
   async create(
     createSubmissionDto: CreateSubmissionDto,
     file?: MulterFileInfo,
-  ): Promise<SubmissionEntity> {
+  ): Promise<SubmissionEntity>;
+  async create(
+    createSubmissionDto: CreateSubmissionDto,
+    file: MulterFileInfo,
+    watcherImport: DirectoryWatcherImport,
+  ): Promise<SubmissionEntity | null>;
+  async create(
+    createSubmissionDto: CreateSubmissionDto,
+    file?: MulterFileInfo,
+    watcherImport?: DirectoryWatcherImport,
+  ): Promise<SubmissionEntity | null> {
     this.logger.withMetadata(createSubmissionDto).info('Creating Submission');
 
     // Templates and multi-submissions are immediately initialized since they don't need file population
@@ -403,6 +421,7 @@ export class SubmissionService
         }
       : undefined;
 
+    let watcherImportCommitted = false;
     try {
       await this.websiteOptionsService.createDefaultSubmissionOptions(
         submission,
@@ -456,18 +475,58 @@ export class SubmissionService
         }
       }
 
-      // Re-save to capture any mutations during population and mark as initialized
-      await this.repository.update(submission.id, {
+      const updates = {
         ...submission.toObject(),
         isInitialized: true,
-      });
+      };
+      if (watcherImport) {
+        if (watcherImport.templateId) {
+          await this.applyOverridingTemplate(
+            submission.id,
+            watcherImport.templateId,
+          );
+        }
+        watcherImportCommitted = this.repository.db.transaction((tx) => {
+          if (
+            !DirectoryWatcherRepository.recordImport(
+              tx,
+              { ...watcherImport.history, submissionId: submission.id },
+              watcherImport.importDuplicateFiles,
+            )
+          ) {
+            tx.delete(SubmissionSchema)
+              .where(eq(SubmissionSchema.id, submission.id))
+              .run();
+            return false;
+          }
+          const result = tx
+            .update(SubmissionSchema)
+            .set(updates)
+            .where(eq(SubmissionSchema.id, submission.id))
+            .run();
+          if (result.changes !== 1) {
+            throw new Error(
+              `Missing submission '${submission.id}' during directory watcher import`,
+            );
+          }
+          return true;
+        });
+        if (!watcherImportCommitted) {
+          this.markRemoved(submission.id);
+          return null;
+        }
+      } else {
+        // Re-save mutations from population and mark the submission initialized.
+        await this.repository.update(submission.id, updates);
+      }
       this.markChanged(submission.id);
       return await this.findByIdOrThrow(submission.id);
     } catch (err) {
-      // Clean up on error, tx is too much work
       this.logger.error(err, 'Error creating submission');
-      await this.repository.deleteById([submission.id]);
-      this.markRemoved(submission.id);
+      if (!watcherImportCommitted) {
+        await this.repository.deleteById([submission.id]);
+        this.markRemoved(submission.id);
+      }
       throw err;
     }
   }
