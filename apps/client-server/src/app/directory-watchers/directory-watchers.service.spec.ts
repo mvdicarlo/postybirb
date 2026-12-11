@@ -288,7 +288,7 @@ describe('DirectoryWatchersService', () => {
     expect(history(watcher)).toEqual([]);
   });
 
-  it('does not reopen unchanged duplicate files but imports them when changed or allowed', async () => {
+  it('rechecks skipped duplicates and imports them only when their contents change or duplicates are allowed', async () => {
     const watcher = await createWatcher();
     await writeFile(join(root, 'original.png'), image);
     await scan(watcher);
@@ -297,13 +297,14 @@ describe('DirectoryWatchersService', () => {
     const unchangedCopy = join(root, 'unchanged.png');
     await writeFile(changedCopy, image);
     await writeFile(unchangedCopy, image);
+    await scan(watcher);
+
     const opens = jest.spyOn(fs, 'open');
     await scan(watcher);
-    expect(opens).toHaveBeenCalledTimes(2);
-    opens.mockClear();
-
-    await scan(watcher);
-    expect(opens).not.toHaveBeenCalled();
+    expect(opens.mock.calls.map(([path]) => path).sort()).toEqual([
+      changedCopy,
+      unchangedCopy,
+    ]);
     expect(history(watcher).map(({ fileName }) => fileName)).toEqual([
       'original.png',
     ]);
@@ -311,7 +312,6 @@ describe('DirectoryWatchersService', () => {
 
     await writeFile(changedCopy, otherImage);
     await scan(watcher);
-    expect(opens.mock.calls.map(([path]) => path)).toEqual([changedCopy]);
     expect(history(watcher).map(({ fileName }) => fileName)).toEqual([
       'changed.png',
       'original.png',
@@ -323,11 +323,8 @@ describe('DirectoryWatchersService', () => {
       'changed.png',
       'unchanged.png',
     ]);
-    opens.mockClear();
-
     await service.update(watcher.id, { importDuplicateFiles: true });
     await scan(watcher);
-    expect(opens.mock.calls.map(([path]) => path)).toEqual([unchangedCopy]);
     expect(history(watcher).map(({ fileName }) => fileName)).toEqual([
       'changed.png',
       'original.png',

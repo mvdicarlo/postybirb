@@ -169,7 +169,7 @@ export async function* listImportableFiles(
   yield* walk(root, rootEntries, '', !allowed.length, allowed, excluded);
 }
 
-export function sameFileVersion(expected: Stats, actual: Stats): boolean {
+function sameFileVersion(expected: Stats, actual: Stats): boolean {
   return (
     actual.isFile() &&
     expected.dev === actual.dev &&
@@ -180,9 +180,9 @@ export function sameFileVersion(expected: Stats, actual: Stats): boolean {
   );
 }
 
-export async function readFileSnapshot(path: string, stats?: Stats) {
-  const before = stats ?? (await lstat(path));
-  if (!before.isFile()) return null;
+export async function readFileSnapshot(path: string, signal: AbortSignal) {
+  const before = await lstat(path);
+  if (signal.aborted || !before.isFile()) return null;
   const file = await open(
     path,
     // eslint-disable-next-line no-bitwise -- open() expects a flag bitmask.

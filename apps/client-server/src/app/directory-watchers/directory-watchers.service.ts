@@ -34,22 +34,14 @@ import {
   listImportableFiles,
   readFileSnapshot,
   regularFiles,
-  sameFileVersion,
 } from './directory-watcher-files';
 import { DIRECTORY_WATCHER_EVENT_PREFIX } from './directory-watcher.events';
-
-const MAX_CACHED_DUPLICATES = 4096;
 
 @Injectable()
 export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherRepository> {
   private readonly runningWatchers = new Map<EntityId, AbortController>();
 
   private readonly reportedErrors = new Map<EntityId, Map<string, string>>();
-
-  private readonly skippedHashes = new Map<
-    string,
-    { stats: Stats; fileHash: string }
-  >();
 
   constructor(
     private readonly submissionService: SubmissionService,
@@ -135,19 +127,7 @@ export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherR
         if (signal.aborted) break;
         try {
           if (this.repository.hasImportedFile(id, file.relativePath)) continue;
-          const stats = await lstat(file.path);
-          if (signal.aborted) break;
-          const cached = watcher.importDuplicateFiles
-            ? undefined
-            : this.skippedHashes.get(file.path);
-          if (cached) {
-            if (!sameFileVersion(cached.stats, stats)) {
-              this.skippedHashes.delete(file.path);
-            } else if (this.repository.hasImportedHash(id, cached.fileHash)) {
-              continue;
-            }
-          }
-          const snapshot = await readFileSnapshot(file.path, stats);
+          const snapshot = await readFileSnapshot(file.path, signal);
           if (signal.aborted) break;
           if (!snapshot) continue;
           const { buffer, fileHash, fileLastModified } = snapshot;
@@ -155,7 +135,6 @@ export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherR
             !watcher.importDuplicateFiles &&
             this.repository.hasImportedHash(id, fileHash)
           ) {
-            this.rememberSkippedHash(file.path, stats, fileHash);
             continue;
           }
 
@@ -219,14 +198,6 @@ export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherR
     else this.reportedErrors.delete(id);
   }
 
-  private rememberSkippedHash(path: string, stats: Stats, fileHash: string) {
-    this.skippedHashes.set(path, { stats, fileHash });
-    if (this.skippedHashes.size > MAX_CACHED_DUPLICATES) {
-      const oldest = this.skippedHashes.keys().next();
-      if (!oldest.done) this.skippedHashes.delete(oldest.value);
-    }
-  }
-
   private async backfillCompleted(
     id: EntityId,
     root: string,
@@ -252,7 +223,7 @@ export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherR
     for (const file of regularFiles(archive, await listDirectory(archive))) {
       if (signal.aborted) return;
       if (this.repository.hasImportedFile(id, file.name)) continue;
-      const snapshot = await readFileSnapshot(file.path);
+      const snapshot = await readFileSnapshot(file.path, signal);
       if (signal.aborted) return;
       if (!snapshot) {
         throw new Error(
