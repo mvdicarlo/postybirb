@@ -5,13 +5,20 @@ import {
 } from '@postybirb/types';
 import { createHash } from 'crypto';
 import { constants, type Stats } from 'fs';
-import { lstat, open, readdir } from 'fs/promises';
+import { lstat, open, readdir, stat } from 'fs/promises';
 import { extname, join } from 'path';
 
-interface WatcherFilePath {
+interface DirectorySnapshot {
+  path: string;
+  identity: string;
+  parent?: DirectorySnapshot;
+}
+
+export interface WatcherFilePath {
   name: string;
   relativePath: string;
   path: string;
+  directory: DirectorySnapshot;
 }
 
 function hasFileSystemErrorCode(error: unknown, ...codes: string[]): boolean {
@@ -24,9 +31,12 @@ function hasFileSystemErrorCode(error: unknown, ...codes: string[]): boolean {
   );
 }
 
-async function directoryIdentity(path: string): Promise<string | null> {
+async function directoryIdentity(
+  path: string,
+  followLink = false,
+): Promise<string | null> {
   try {
-    const stats = await lstat(path, { bigint: true });
+    const stats = await (followLink ? stat : lstat)(path, { bigint: true });
     return stats.isDirectory() ? `${stats.dev}:${stats.ino}` : null;
   } catch (error) {
     if (hasFileSystemErrorCode(error, 'ENOENT', 'ENAMETOOLONG')) return null;
@@ -57,7 +67,7 @@ async function matchingChildRules(
 }
 
 function* regularFiles(
-  directory: string,
+  directory: DirectorySnapshot,
   entries: Awaited<ReturnType<typeof listDirectory>>,
   relativeFolder: string,
 ): Generator<WatcherFilePath> {
@@ -68,7 +78,8 @@ function* regularFiles(
         relativePath: relativeFolder
           ? `${relativeFolder}/${entry.name}`
           : entry.name,
-        path: join(directory, entry.name),
+        path: join(directory.path, entry.name),
+        directory,
       };
     }
   }
@@ -76,6 +87,33 @@ function* regularFiles(
 
 export function listDirectory(directory: string) {
   return readdir(directory, { withFileTypes: true });
+}
+
+async function assertCurrentDirectory(directory: DirectorySnapshot) {
+  for (
+    let current: DirectorySnapshot | undefined = directory;
+    current;
+    current = current.parent
+  ) {
+    // Only the configured root may be a directory link.
+    const identity = await directoryIdentity(current.path, !current.parent);
+    if (identity !== current.identity) {
+      throw new Error(`Directory '${current.path}' changed during the scan`);
+    }
+  }
+}
+
+async function readDirectorySnapshot(path: string, parent?: DirectorySnapshot) {
+  const identity = await directoryIdentity(path, !parent);
+  if (identity === null) {
+    throw new Error(`Directory '${path}' is no longer available for the scan`);
+  }
+
+  const directory = { path, identity, parent };
+  if (parent) await assertCurrentDirectory(parent);
+  const entries = await listDirectory(path);
+  await assertCurrentDirectory(directory);
+  return { directory, entries };
 }
 
 export async function* listImportableFiles(
@@ -90,11 +128,11 @@ export async function* listImportableFiles(
   const excluded =
     filters.folderExcludeList ?? DEFAULT_DIRECTORY_WATCHER_EXCLUDED_FOLDERS;
   const allowed = filters.folderAllowList ?? [];
-  const rootEntries = await listDirectory(root);
+  const initial = await readDirectorySnapshot(root);
   if (!extensions.size) return;
 
   async function* walk(
-    directory: string,
+    directory: DirectorySnapshot,
     entries: Awaited<ReturnType<typeof listDirectory>>,
     relativeFolder: string,
     allowAll: boolean,
@@ -115,7 +153,7 @@ export async function* listImportableFiles(
     const getIdentity = (name: string) => {
       const cached = identities.get(name);
       if (cached) return cached;
-      const identity = directoryIdentity(join(directory, name));
+      const identity = directoryIdentity(join(directory.path, name));
       identities.set(name, identity);
       return identity;
     };
@@ -125,8 +163,8 @@ export async function* listImportableFiles(
       const folder = relativeFolder
         ? `${relativeFolder}/${entry.name}`
         : entry.name;
-      const path = join(directory, entry.name);
-      let childEntries: Awaited<ReturnType<typeof listDirectory>>;
+      const path = join(directory.path, entry.name);
+      let child: Awaited<ReturnType<typeof readDirectorySnapshot>>;
       let childAllowRules: string[];
       let childExcludeRules: string[];
       try {
@@ -147,14 +185,14 @@ export async function* listImportableFiles(
         );
         if (childExcludeRules.includes('')) continue;
         if (signal?.aborted) return;
-        childEntries = await listDirectory(path);
+        child = await readDirectorySnapshot(path, directory);
       } catch (error) {
         onFolderError(folder, error);
         continue;
       }
       yield* walk(
-        path,
-        childEntries,
+        child.directory,
+        child.entries,
         folder,
         allowAll || childAllowRules.includes(''),
         childAllowRules,
@@ -163,7 +201,14 @@ export async function* listImportableFiles(
     }
   }
 
-  yield* walk(root, rootEntries, '', !allowed.length, allowed, excluded);
+  yield* walk(
+    initial.directory,
+    initial.entries,
+    '',
+    !allowed.length,
+    allowed,
+    excluded,
+  );
 }
 
 function sameFileVersion(expected: Stats, actual: Stats): boolean {
@@ -177,9 +222,14 @@ function sameFileVersion(expected: Stats, actual: Stats): boolean {
   );
 }
 
-export async function readFileSnapshot(path: string, signal: AbortSignal) {
+export async function readFileSnapshot(
+  { path, directory }: WatcherFilePath,
+  signal: AbortSignal,
+) {
   const before = await lstat(path);
   if (signal.aborted || !before.isFile()) return null;
+  await assertCurrentDirectory(directory);
+  if (signal.aborted) return null;
   const file = await open(
     path,
     // eslint-disable-next-line no-bitwise -- open() expects a flag bitmask.
@@ -189,12 +239,15 @@ export async function readFileSnapshot(path: string, signal: AbortSignal) {
   );
   try {
     if (!sameFileVersion(before, await file.stat())) return null;
+    await assertCurrentDirectory(directory);
+    if (signal.aborted) return null;
     const buffer = await file.readFile();
     if (
       buffer.length !== before.size ||
       !sameFileVersion(before, await lstat(path))
     )
       return null;
+    await assertCurrentDirectory(directory);
     return {
       buffer,
       fileLastModified: before.mtimeMs,

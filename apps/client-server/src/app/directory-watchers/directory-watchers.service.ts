@@ -19,6 +19,7 @@ import {
   DirectoryWatcherRepository,
 } from '@postybirb/database';
 import { IsTestEnvironment, toError } from '@postybirb/utils/common';
+import { Semaphore } from 'async-mutex';
 import { getType } from 'mime';
 import { join } from 'path';
 import { PostyBirbService } from '../common/service/postybirb-service';
@@ -28,14 +29,19 @@ import {
   listDirectory,
   listImportableFiles,
   readFileSnapshot,
+  type WatcherFilePath,
 } from './directory-watcher-files';
 import { DIRECTORY_WATCHER_EVENT_PREFIX } from './directory-watcher.events';
+
+const MAX_CONCURRENT_IMPORTS = 2;
 
 @Injectable()
 export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherRepository> {
   private readonly runningWatchers = new Map<EntityId, AbortController>();
 
   private readonly reportedErrors = new Map<EntityId, Map<string, string>>();
+
+  private readonly importSlots = new Semaphore(MAX_CONCURRENT_IMPORTS);
 
   constructor(
     private readonly submissionService: SubmissionService,
@@ -109,50 +115,13 @@ export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherR
         if (signal.aborted) break;
         try {
           if (this.repository.hasImportedFile(id, file.relativePath)) continue;
-          const snapshot = await readFileSnapshot(file.path, signal);
-          if (signal.aborted) break;
-          if (!snapshot) continue;
-          const { buffer, fileHash, fileLastModified } = snapshot;
           if (
-            !watcher.importDuplicateFiles &&
-            this.repository.hasImportedHash(id, fileHash)
+            await this.importSlots.runExclusive(() =>
+              this.importFile(watcher, file, signal),
+            )
           ) {
-            continue;
+            successes.push(file.relativePath);
           }
-
-          if (
-            watcher.importAction !== DirectoryWatcherImportAction.NEW_SUBMISSION
-          ) {
-            throw new Error(
-              `Unsupported directory watcher action: ${watcher.importAction}`,
-            );
-          }
-          const submission = await this.submissionService.create(
-            { name: file.name, type: SubmissionType.FILE },
-            {
-              origin: 'directory-watcher',
-              originalname: file.name,
-              mimetype: getType(file.name) ?? '',
-              size: buffer.length,
-              filename: file.name,
-              path: file.path,
-              buffer,
-              fieldname: '',
-              encoding: '',
-              destination: '',
-            },
-            {
-              templateId: watcher.templateId,
-              importDuplicateFiles: watcher.importDuplicateFiles,
-              history: {
-                watcherId: id,
-                fileName: file.relativePath,
-                fileHash,
-                fileLastModified,
-              },
-            },
-          );
-          if (submission) successes.push(file.relativePath);
         } catch (error) {
           reportError(file.relativePath, error);
         }
@@ -178,6 +147,55 @@ export class DirectoryWatchersService extends PostyBirbService<DirectoryWatcherR
     }
     if (currentErrors.size) this.reportedErrors.set(id, currentErrors);
     else this.reportedErrors.delete(id);
+  }
+
+  private async importFile(
+    watcher: DirectoryWatcher,
+    file: WatcherFilePath,
+    signal: AbortSignal,
+  ): Promise<boolean> {
+    if (signal.aborted) return false;
+    const snapshot = await readFileSnapshot(file, signal);
+    if (signal.aborted || !snapshot) return false;
+    const { buffer, fileHash, fileLastModified } = snapshot;
+    if (
+      !watcher.importDuplicateFiles &&
+      this.repository.hasImportedHash(watcher.id, fileHash)
+    ) {
+      return false;
+    }
+
+    if (watcher.importAction !== DirectoryWatcherImportAction.NEW_SUBMISSION) {
+      throw new Error(
+        `Unsupported directory watcher action: ${watcher.importAction}`,
+      );
+    }
+    const submission = await this.submissionService.create(
+      { name: file.name, type: SubmissionType.FILE },
+      {
+        origin: 'directory-watcher',
+        originalname: file.name,
+        mimetype: getType(file.name) ?? '',
+        size: buffer.length,
+        filename: file.name,
+        path: file.path,
+        buffer,
+        fieldname: '',
+        encoding: '',
+        destination: '',
+      },
+      {
+        templateId: watcher.templateId,
+        importDuplicateFiles: watcher.importDuplicateFiles,
+        history: {
+          watcherId: watcher.id,
+          fileName: file.relativePath,
+          fileHash,
+          fileLastModified,
+        },
+      },
+    );
+    return !!submission;
   }
 
   private async validatePath(path: string): Promise<void> {

@@ -5,6 +5,7 @@ import {
   clearDatabase,
   DirectoryWatcher,
   DirectoryWatcherFileSchema,
+  DirectoryWatcherRepository,
   EntityNotFoundError,
   getDatabase,
   SubmissionSchema,
@@ -36,6 +37,7 @@ import { TestPlatformModule } from '../platform/testing/test-platform.module';
 import { SubmissionService } from '../submission/services/submission.service';
 import { SubmissionModule } from '../submission/submission.module';
 import { DIRECTORY_WATCHER_EVENT_PREFIX } from './directory-watcher.events';
+import * as watcherFiles from './directory-watcher-files';
 import { DirectoryWatchersService } from './directory-watchers.service';
 
 describe('DirectoryWatchersService', () => {
@@ -299,6 +301,54 @@ describe('DirectoryWatchersService', () => {
     ]);
   });
 
+  it('limits concurrent snapshots until an import finishes using its file buffer', async () => {
+    await writeFile(join(root, 'image.png'), image);
+    const watchers = await Promise.all([
+      createWatcher(),
+      createWatcher(),
+      createWatcher(),
+    ]);
+    const readSnapshot = jest.spyOn(watcherFiles, 'readFileSnapshot');
+    let releaseImports: () => void = () => undefined;
+    const importsBlocked = new Promise<void>((resolve) => {
+      releaseImports = resolve;
+    });
+    const create = submissionService.create.bind(submissionService);
+    const twoImportsStarted = new Promise<void>((resolve) => {
+      const imports = jest
+        .spyOn(submissionService, 'create')
+        .mockImplementation(async (...args) => {
+          if (imports.mock.calls.length === 2) resolve();
+          await importsBlocked;
+          return create(...args);
+        });
+    });
+    const allWatchersFoundFiles = new Promise<void>((resolve) => {
+      const { hasImportedFile } = DirectoryWatcherRepository.prototype;
+      const checks = jest
+        .spyOn(DirectoryWatcherRepository.prototype, 'hasImportedFile')
+        .mockImplementation(function (
+          this: DirectoryWatcherRepository,
+          id,
+          name,
+        ) {
+          if (checks.mock.calls.length === watchers.length) resolve();
+          return hasImportedFile.call(this, id, name);
+        });
+    });
+
+    const scans = Promise.all(watchers.map(scan));
+    try {
+      await Promise.all([twoImportsStarted, allWatchersFoundFiles]);
+      expect(readSnapshot).toHaveBeenCalledTimes(2);
+    } finally {
+      releaseImports();
+      await scans;
+    }
+
+    expect(submissionRows()).toHaveLength(3);
+  });
+
   it('stops starting imports with old rules when watcher settings are saved mid-scan', async () => {
     await writeFile(join(root, 'first.png'), image);
     await writeFile(join(root, 'second.png'), otherImage);
@@ -404,6 +454,57 @@ describe('DirectoryWatchersService', () => {
     expect(history(watcher).map(({ fileName }) => fileName)).toEqual(expected);
     expect(submissionRows()).toHaveLength(3);
   });
+
+  it.each(['listing', 'opening'])(
+    'skips files from a subfolder replaced while %s files',
+    async (operation) => {
+      const subfolder = join(root, 'drafts');
+      const replacement = join(root, 'replacement');
+      const draft = join(subfolder, 'draft.png');
+      await mkdir(subfolder);
+      await mkdir(replacement);
+      await writeFile(draft, otherImage);
+      await writeFile(join(root, 'ready.png'), image);
+      const watcher = await createWatcher({ includeSubfolders: true });
+
+      let replaced = false;
+      if (operation === 'listing') {
+        const readDirectory = fs.readdir;
+        jest.spyOn(fs, 'readdir').mockImplementation(async (path, options) => {
+          const entries = await readDirectory(path, options);
+          if (path === subfolder) replaced = true;
+          return entries;
+        });
+      } else {
+        const openFile = fs.open;
+        jest.spyOn(fs, 'open').mockImplementation(async (path, flags, mode) => {
+          const file = await openFile(path, flags, mode);
+          if (path === draft) replaced = true;
+          return file;
+        });
+      }
+      const getStats = fs.lstat;
+      jest
+        .spyOn(fs, 'lstat')
+        .mockImplementation((path, options) =>
+          getStats(
+            replaced && path === subfolder ? replacement : path,
+            options,
+          ),
+        );
+
+      await scan(watcher);
+
+      expect(history(watcher).map(({ fileName }) => fileName)).toEqual([
+        'ready.png',
+      ]);
+      expect(notify).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ failedCount: 1 }),
+        }),
+      );
+    },
+  );
 
   it('previews readable files even when one eligible descendant cannot be listed', async () => {
     const unavailable = join(root, 'unavailable');
