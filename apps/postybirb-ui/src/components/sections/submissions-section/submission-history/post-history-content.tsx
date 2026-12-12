@@ -29,9 +29,14 @@ import {
 } from '@tabler/icons-react';
 import { useMemo } from 'react';
 import { useLocale } from '../../../../hooks';
-import { SubmissionRecord, useAccountsMap } from '../../../../stores';
+import {
+  SubmissionRecord,
+  useAccountsMap,
+  useQueuePaused,
+} from '../../../../stores';
 import { EmptyState } from '../../../empty-state';
 import { CopyToClipboard } from '../../../shared/copy-to-clipboard';
+import { QueuePausedBadge } from '../../../shared/queue-paused-badge';
 import { AccountUnitGroup } from './account-unit-group';
 import { buildPostDebugJson, exportPostToFile } from './post-export';
 import './post-history.css';
@@ -41,6 +46,7 @@ interface PostHistoryContentProps {
 }
 
 function PostStateBadge({ submission }: PostHistoryContentProps) {
+  const queuePaused = useQueuePaused();
   const { post } = submission;
   if (!post) return null;
 
@@ -87,6 +93,10 @@ function PostStateBadge({ submission }: PostHistoryContentProps) {
         <Trans>Completed</Trans>
       </Badge>
     );
+  }
+
+  if (queuePaused) {
+    return <QueuePausedBadge size="md" />;
   }
 
   return (
