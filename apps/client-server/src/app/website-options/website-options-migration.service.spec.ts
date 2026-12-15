@@ -19,6 +19,8 @@ import {
     getWebsiteOptionsMigrations,
     MigrateWebsiteOptions,
 } from '../websites/decorators/migrate-website-options.decorator';
+import { BlueskyFileSubmission } from '../websites/implementations/bluesky/models/bluesky-file-submission';
+import { BlueskyMessageSubmission } from '../websites/implementations/bluesky/models/bluesky-message-submission';
 import { TestFileSubmission } from '../websites/implementations/test/models/test-file-submission';
 import {
     WebsiteOptionsModelDefinition,
@@ -205,6 +207,63 @@ describe('Website option migrations', () => {
       data: { whoCanReply: ['mention'] },
     });
     expect(fixture.read('other').migrationVersion).toBe(0);
+  });
+
+  it('migrates Bluesky ratings for files and messages without changing existing arrays', async () => {
+    const fixture = await setup();
+    const definitions = [
+      { type: SubmissionType.FILE, Model: BlueskyFileSubmission },
+      { type: SubmissionType.MESSAGE, Model: BlueskyMessageSubmission },
+    ];
+    fixture.getOptionModelDefinitions.mockResolvedValue(
+      definitions.map(({ type, Model }) => ({
+        website: 'test',
+        type,
+        migrations: getWebsiteOptionsMigrations(Model),
+      })),
+    );
+
+    for (const { type } of definitions) {
+      for (const labelRating of ['', 'sexual', 'nudity', 'porn']) {
+        await fixture.insert(
+          `${type}-${labelRating}`,
+          { labelRating, title: 'Keep me' },
+          'test',
+          type,
+          1,
+        );
+      }
+      await fixture.insert(
+        `${type}-array`,
+        { labelRating: ['porn', 'graphic-media'] },
+        'test',
+        type,
+        1,
+      );
+      await fixture.insert(`${type}-missing`, {}, 'test', type, 1);
+    }
+
+    expect(await fixture.service.runPendingMigrations()).toMatchObject({
+      failed: 0,
+    });
+    for (const { type } of definitions) {
+      for (const labelRating of ['', 'sexual', 'nudity', 'porn']) {
+        expect(fixture.read(`${type}-${labelRating}`)).toMatchObject({
+          migrationVersion: 2,
+          data: { labelRating: [labelRating], title: 'Keep me' },
+        });
+      }
+      expect(fixture.read(`${type}-array`)).toMatchObject({
+        migrationVersion: 2,
+        data: { labelRating: ['porn', 'graphic-media'] },
+      });
+      expect(fixture.read(`${type}-missing`).data).toEqual({});
+    }
+    expect(await fixture.service.runPendingMigrations()).toMatchObject({
+      updated: 0,
+      advanced: 0,
+      failed: 0,
+    });
   });
 
   it('keeps the last successful version on failure and continues beyond a full page', async () => {

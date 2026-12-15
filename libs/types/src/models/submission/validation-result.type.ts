@@ -203,7 +203,7 @@ export interface ValidationMessages {
 
   'validation.file.bluesky.invalid-reply-url': object;
 
-  'validation.file.bluesky.rating-matches-default': object;
+  'validation.bluesky.content-labels.none-exclusive': object;
 
   'validation.file.bluesky.invalid-quote-url': { error: string };
 

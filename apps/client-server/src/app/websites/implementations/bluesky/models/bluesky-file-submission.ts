@@ -51,6 +51,18 @@ export enum BlueskyWhoCanReply {
       return data;
     },
   },
+  {
+    version: 2,
+    name: 'Convert label rating to multiple selections',
+    where: ({ data }) => sql`json_type(${data}, '$.labelRating') = 'text'`,
+    migrate(raw) {
+      if (typeof raw.labelRating !== 'string') {
+        return { ...raw };
+      }
+
+      return { ...raw, labelRating: [raw.labelRating] };
+    },
+  },
 ])
 export class BlueskyFileSubmission extends BaseWebsiteOptions {
   @DescriptionField({
@@ -73,16 +85,24 @@ export class BlueskyFileSubmission extends BaseWebsiteOptions {
   // Note: in v3 it was label_rating
   @SelectField({
     label: 'rating',
+    required: true,
+    allowMultiple: true,
+    minSelected: 1,
     options: [
-      { value: '', label: 'Suitable for all ages' },
-      { value: 'sexual', label: 'Adult: Suggestive' },
-      { value: 'nudity', label: 'Adult: Nudity' },
-      { value: 'porn', label: 'Adult: Porn' },
+      {
+        value: '',
+        label: 'None (suitable for all ages)',
+        mutuallyExclusive: true,
+      },
+      { value: 'sexual', label: 'Sexually suggestive (18+)' },
+      { value: 'nudity', label: 'Non-sexual nudity' },
+      { value: 'porn', label: 'Adult content (18+)' },
+      { value: 'graphic-media', label: 'Graphic media / violence (18+)' },
     ],
     section: 'website',
     span: 6,
   })
-  labelRating: '' | 'sexual' | 'nudity' | 'porn';
+  labelRating: ('' | 'sexual' | 'nudity' | 'porn' | 'graphic-media')[] = [];
 
   @TextField({ label: 'replyToUrl', section: 'website', span: 6 })
   replyToUrl?: string;
