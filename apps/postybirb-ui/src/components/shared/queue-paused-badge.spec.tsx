@@ -134,9 +134,12 @@ describe('QueuePausedBadge', () => {
     act(() => badgeButton().click());
     await act(async () => resumeButton().click());
 
-    expect(mockCancelQueries).toHaveBeenCalledWith('posting-paused');
+    expect(mockCancelQueries).toHaveBeenCalledWith('posting-status');
     expect(mockUnpause).toHaveBeenCalledTimes(1);
-    expect(mockSetQueryData).toHaveBeenCalledWith('posting-paused', false);
+    expect(mockSetQueryData).toHaveBeenCalledWith('posting-status', {
+      paused: false,
+      startupPauseRemainingMs: null,
+    });
     expect(badgeButton().getAttribute('aria-expanded')).toBe('false');
   });
 
@@ -153,6 +156,9 @@ describe('QueuePausedBadge', () => {
 
     await act(async () => resumeButton().click());
     expect(mockUnpause).toHaveBeenCalledTimes(2);
-    expect(mockSetQueryData).toHaveBeenCalledWith('posting-paused', false);
+    expect(mockSetQueryData).toHaveBeenCalledWith('posting-status', {
+      paused: false,
+      startupPauseRemainingMs: null,
+    });
   });
 });
