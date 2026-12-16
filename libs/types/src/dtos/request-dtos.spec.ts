@@ -427,6 +427,19 @@ describe('submission requests', () => {
   };
   const fileMetadata = [{ filename: 'image.png', title: 'Image' }];
 
+  it('validates whether to apply the template title, defaulting to false', () => {
+    expect(Types.ApplyTemplateSchema.parse(undefined)).toEqual({
+      applyTitle: false,
+    });
+    expect(Types.ApplyTemplateSchema.parse({})).toEqual({ applyTitle: false });
+    expect(Types.ApplyTemplateSchema.parse({ applyTitle: true })).toEqual({
+      applyTitle: true,
+    });
+    expect(
+      Types.ApplyTemplateSchema.safeParse({ applyTitle: 'true' }).success,
+    ).toBe(false);
+  });
+
   it('parses JSON and multipart payloads to the same result', () => {
     const json = {
       type: Types.SubmissionType.FILE,

@@ -45,6 +45,7 @@ import { WebsiteRegistryService } from '../../websites/website-registry.service'
 import { WebsitesModule } from '../../websites/websites.module';
 
 import { SubmissionEventPublisher } from '../submission-event.publisher';
+import { SubmissionController } from '../submission.controller';
 import { FileSubmissionService } from './file-submission.service';
 import { MessageSubmissionService } from './message-submission.service';
 import { SubmissionService } from './submission.service';
@@ -285,6 +286,34 @@ describe('SubmissionService', () => {
       options: [defaultOptions.toObject()],
       validations: [],
     });
+  });
+
+  it('uses per-file titles when creating uploads, while preserving explicit names and filename fallbacks', async () => {
+    const controller = new SubmissionController(service);
+    const dto = createSubmissionDto();
+    dto.type = SubmissionType.FILE;
+    dto.name = '';
+    dto.fileMetadata = [
+      { filename: 'small_image.jpg', title: 'My custom title' },
+    ];
+
+    const [custom] = await controller.create(dto, [createMulterData(setup())]);
+    expect(custom.options[0].data.title).toBe('My custom title');
+
+    dto.fileMetadata = [{ filename: 'another.jpg', title: 'Other title' }];
+    const [fallback] = await controller.create(dto, [
+      createMulterData(setup()),
+    ]);
+    expect(fallback.options[0].data.title).toBe('small_image');
+
+    dto.name = 'Explicit name';
+    dto.fileMetadata = [
+      { filename: 'small_image.jpg', title: 'My custom title' },
+    ];
+    const [explicit] = await controller.create(dto, [
+      createMulterData(setup()),
+    ]);
+    expect(explicit.options[0].data.title).toBe('Explicit name');
   });
 
   it.each(['image', 'text'])(
@@ -595,11 +624,23 @@ describe('SubmissionService', () => {
     );
     const defaultOptions = updatedRecord.options[0];
     // The default title should not be updated
-    expect(defaultOptions.data.title).not.toEqual('Template Test');
+    expect(defaultOptions.data.title).toEqual('Test');
     const nonDefault = updatedRecord.options.find((o) => !o.isDefault);
     expect(nonDefault).toBeDefined();
     expect(nonDefault?.data.title).toEqual('Template Test');
     expect(nonDefault?.data.rating).toEqual(SubmissionRating.MATURE);
+
+    const withTemplateTitle = await service.applyOverridingTemplate(
+      record.id,
+      template.id,
+      true,
+    );
+    expect(
+      withTemplateTitle.options.find((option) => option.isDefault)?.data.title,
+    ).toEqual('Template');
+    expect(
+      withTemplateTitle.options.find((option) => !option.isDefault)?.data.title,
+    ).toEqual('Template Test');
   });
 
   it('should reject a template with a different submission type without changing options', async () => {

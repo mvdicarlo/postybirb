@@ -26,6 +26,7 @@ export interface FileSubmissionUploadParams {
     rating?: SubmissionRating;
   };
   templateId?: SubmissionId;
+  applyTemplateTitle: boolean;
 }
 
 interface UseSubmissionCreateProps {
@@ -71,7 +72,13 @@ export function useSubmissionCreate({
   // Handle uploading files from the modal
   const handleFileUpload = useCallback(
     async (params: FileSubmissionUploadParams) => {
-      const { files, fileMetadata, defaultOptions, templateId } = params;
+      const {
+        files,
+        fileMetadata,
+        defaultOptions,
+        templateId,
+        applyTemplateTitle,
+      } = params;
 
       // Convert Description to DescriptionValue for the API
       const apiDefaultOptions = defaultOptions
@@ -104,7 +111,7 @@ export function useSubmissionCreate({
           : [response.body];
         await Promise.all(
           submissions.map((sub: { id: SubmissionId }) =>
-            submissionApi.applyTemplate(sub.id, templateId),
+            submissionApi.applyTemplate(sub.id, templateId, applyTemplateTitle),
           ),
         );
       }

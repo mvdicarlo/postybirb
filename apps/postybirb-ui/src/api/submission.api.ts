@@ -115,8 +115,14 @@ class SubmissionsApi extends BaseApi<
     return this.client.patch('apply/multi', dto);
   }
 
-  applyTemplate(id: SubmissionId, templateId: SubmissionId) {
-    return this.client.patch(`apply/template/${id}/${templateId}`);
+  applyTemplate(
+    id: SubmissionId,
+    templateId: SubmissionId,
+    applyTitle = false,
+  ) {
+    return this.client.patch(`apply/template/${id}/${templateId}`, {
+      applyTitle,
+    });
   }
 
   applyTemplateOptions(dto: ApplyTemplateOptionsDto) {
