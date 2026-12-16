@@ -148,6 +148,7 @@ export function FilePreview({
         {preview}
         <div className="postybirb__file_preview_content">
           <TextInput
+            aria-label={t`Title for ${filename}`}
             size="xs"
             value={editedTitle}
             onChange={(e) => setEditedTitle(e.target.value)}
