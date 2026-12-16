@@ -8,6 +8,7 @@ import {
   UnstyledButton,
 } from '@mantine/core';
 import { useTimeout } from '@mantine/hooks';
+import type { IPostingStatus } from '@postybirb/types';
 import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useQueryClient } from 'react-query';
@@ -31,9 +32,12 @@ export function QueuePausedBadge({ size = 'xs' }: { size?: 'xs' | 'md' }) {
     setIsLoading(true);
     setUpdateFailed(false);
     try {
-      await queryClient.cancelQueries('posting-paused');
+      await queryClient.cancelQueries('posting-status');
       const response = await postingApi.unpause();
-      queryClient.setQueryData('posting-paused', response.body.paused);
+      queryClient.setQueryData<IPostingStatus>('posting-status', {
+        paused: response.body.paused,
+        startupPauseRemainingMs: null,
+      });
       setOpened(false);
     } catch {
       setUpdateFailed(true);
