@@ -6,30 +6,32 @@
 
 import { Trans } from '@lingui/react/macro';
 import {
-    ActionIcon,
-    Alert,
-    Box,
-    CopyButton,
-    Group,
-    Loader,
-    ScrollArea,
-    Tabs,
-    Text,
-    Textarea,
-    Tooltip,
-    Typography,
+  ActionIcon,
+  Alert,
+  Box,
+  CopyButton,
+  Group,
+  Loader,
+  ScrollArea,
+  Tabs,
+  Text,
+  Textarea,
+  Tooltip,
+  Typography,
 } from '@mantine/core';
 import {
-    DescriptionType,
-    IDescriptionPreviewResult,
-    SubmissionId,
-    WebsiteOptionsDto,
+  DescriptionType,
+  IDescriptionPreviewResult,
+  SubmissionId,
+  WebsiteOptionsDto,
 } from '@postybirb/types';
 import { IconCheck, IconCopy } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import websiteOptionsApi from '../../../../../../../api/website-options.api';
 import { useWebsitesMap } from '../../../../../../../stores/entity/website-store';
+import { useDescriptionEditorColorScheme } from '../../../../../../../stores/ui/appearance-store';
 import { ComponentErrorBoundary } from '../../../../../../error-boundary';
+import { EditorColorSchemeSection } from '../../../../../../shared/description-editor/components/editor-color-scheme-section';
 import { SafeHtml } from '../../../../../../shared/safe-html/safe-html';
 
 interface DescriptionPreviewPanelProps {
@@ -74,6 +76,8 @@ function PreviewContent({
   preview: PreviewState;
   websiteId: string;
 }) {
+  const editorColorScheme = useDescriptionEditorColorScheme();
+
   if (preview.loading) {
     return (
       <Box p="md" style={{ display: 'flex', justifyContent: 'center' }}>
@@ -127,19 +131,28 @@ function PreviewContent({
       </Group>
 
       {/* Raw output */}
-      <Textarea
-        value={description}
-        readOnly
-        autosize
-        minRows={3}
-        maxRows={12}
-        styles={{
-          input: {
-            fontFamily: 'monospace',
-            fontSize: '12px',
-          },
-        }}
-      />
+      <EditorColorSchemeSection>
+        <Box
+          style={{ borderRadius: 'var(--mantine-radius-sm)' }}
+          className="description-preview-content"
+        >
+          <Textarea
+            value={description}
+            readOnly
+            autosize
+            minRows={3}
+            maxRows={12}
+            classNames={{ input: 'editor-background' }}
+            styles={{
+              input: {
+                fontFamily: 'monospace',
+                fontSize: '12px',
+                border: '1px solid var(--mantine-color-default-border)',
+              },
+            }}
+          />
+        </Box>
+      </EditorColorSchemeSection>
 
       {/* HTML rendered preview */}
       {description && Renderer && (
@@ -149,18 +162,22 @@ function PreviewContent({
           </Text>
           <ScrollArea.Autosize mah={300}>
             <Typography>
-              <Box
-                style={{
-                  border: '1px solid var(--mantine-color-default-border)',
-                  borderRadius: 'var(--mantine-radius-sm)',
-                  padding: 'var(--mantine-spacing-xs)',
-                  fontSize: '13px',
-                }}
-              >
-                <ComponentErrorBoundary>
-                  <Renderer description={description} />
-                </ComponentErrorBoundary>
-              </Box>
+              <EditorColorSchemeSection>
+                <Box
+                  className="description-preview-content editor-background"
+                  variant="filled"
+                  style={{
+                    border: '1px solid var(--mantine-color-default-border)',
+                    borderRadius: 'var(--mantine-radius-sm)',
+                    padding: 'var(--mantine-spacing-xs)',
+                    fontSize: '13px',
+                  }}
+                >
+                  <ComponentErrorBoundary>
+                    <Renderer description={description} />
+                  </ComponentErrorBoundary>
+                </Box>
+              </EditorColorSchemeSection>
             </Typography>
           </ScrollArea.Autosize>
         </Box>
