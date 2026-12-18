@@ -249,12 +249,12 @@ describe('Website option migrations', () => {
     for (const { type } of definitions) {
       for (const labelRating of ['', 'sexual', 'nudity', 'porn']) {
         expect(fixture.read(`${type}-${labelRating}`)).toMatchObject({
-          migrationVersion: 3,
+          migrationVersion: 2,
           data: { labelRating: [labelRating], title: 'Keep me' },
         });
       }
       expect(fixture.read(`${type}-array`)).toMatchObject({
-        migrationVersion: 3,
+        migrationVersion: 2,
         data: { labelRating: ['porn', 'graphic-media'] },
       });
       expect(fixture.read(`${type}-missing`).data).toEqual({});

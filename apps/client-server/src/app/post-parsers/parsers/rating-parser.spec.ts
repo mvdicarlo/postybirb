@@ -1,4 +1,5 @@
 import { IWebsiteOptions, SubmissionRating } from '@postybirb/types';
+import { BlueskyFileSubmission } from '../../websites/implementations/bluesky/models/bluesky-file-submission';
 import { BaseWebsiteOptions } from '../../websites/models/base-website-options';
 import { DefaultWebsiteOptions } from '../../websites/models/default-website-options';
 import { RatingParser } from './rating-parser';
@@ -46,12 +47,30 @@ describe('RatingParser', () => {
     ).toEqual(SubmissionRating.GENERAL);
   });
 
+  it('should ignore stored rating when the rating field is hidden', () => {
+    // Bluesky hides the rating field and derives the rating from content
+    // labels, so a stale value in saved options must not take precedence
+    // over the default rating used by validation.
+    const options = Object.assign(new BlueskyFileSubmission(), {
+      rating: SubmissionRating.ADULT,
+    });
+    const defaultOptions = new DefaultWebsiteOptions({
+      rating: SubmissionRating.GENERAL,
+    });
+    expect(parser.parse(defaultOptions, options)).toEqual(
+      SubmissionRating.GENERAL,
+    );
+  });
+
   it('should throw on parsing no rating', () => {
-    expect(() =>
-      parser.parse(
-        { rating: null } as unknown as DefaultWebsiteOptions,
-        { rating: null } as unknown as BaseWebsiteOptions,
-      ),
-    ).toThrow(Error);
+    const defaultOptions = Object.assign(new DefaultWebsiteOptions(), {
+      rating: null,
+    });
+    const options = Object.assign(new BaseWebsiteOptions(), {
+      rating: null,
+    });
+    expect(() => parser.parse(defaultOptions, options)).toThrow(
+      'No rating found',
+    );
   });
 });

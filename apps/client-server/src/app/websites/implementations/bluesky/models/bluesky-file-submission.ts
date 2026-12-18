@@ -65,14 +65,6 @@ export enum BlueskyWhoCanReply {
       return { ...raw, labelRating: [raw.labelRating] };
     },
   },
-  {
-    version: 3,
-    name: 'Reset rating to use default part value',
-    where: ({ data }) => sql`json_type(${data}, '$.rating') = 'text'`,
-    migrate({ rating: _, ...raw }) {
-      return { ...raw };
-    },
-  },
 ])
 export class BlueskyFileSubmission extends BaseWebsiteOptions {
   @RatingField({
