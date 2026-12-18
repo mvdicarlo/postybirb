@@ -11,8 +11,9 @@ import {
   SubmissionRating,
 } from '@postybirb/types';
 import { getFileTypeFromMimeType } from '@postybirb/utils/file-type';
+import axios from 'axios';
+import FormData from 'form-data';
 import { parse } from 'node-html-parser';
-import request from 'request';
 import { CancellationToken } from '../../../posting/cancellation-token';
 import { PostingFile } from '../../../posting/models/posting-file';
 import FileSize from '../../../utils/filesize.util';
@@ -183,8 +184,7 @@ export default class Weasyl
 
   /*
    * For whatever reason Weasyl does not play well with our electron HTTP client.
-   * This method uses the request library instead which mimic what is already working
-   * in PostyBirb-Plus.
+   * This method uses Axios to preserve the known-good request behavior.
    */
   private async sendWeasylRequest(
     url: string,
@@ -200,62 +200,64 @@ export default class Weasyl
     let error: Error | undefined;
 
     try {
-      const formData = builder
-        ? Object.fromEntries(
-            Object.entries(builder.build()).map(([key, value]) => [
-              key,
-              value instanceof FormFile
-                ? { value: value.buffer, options: value.fileOptions }
-                : value,
-            ]),
-          )
-        : undefined;
+      const formData = builder ? new FormData() : undefined;
+      if (formData && builder) {
+        Object.entries(builder.build()).forEach(([key, value]) => {
+          if (value === undefined || value === null) {
+            return;
+          }
 
-      const result = await new Promise<HttpResponse<string>>(
-        (resolve, reject) => {
-          const onAbort = () => {
-            reject(cancellationToken.signal.reason);
-            pendingRequest.abort();
-          };
-          const pendingRequest = request(
-            {
-              url,
-              method,
-              jar: false,
-              formData,
-              headers: {
-                Referer: url,
-                Origin: this.BASE_URL,
-                Cookie: cookieHeader,
-                Host: 'www.weasyl.com',
-              },
-              followAllRedirects: true,
-              followRedirect: (response) =>
-                new URL(response.headers.location ?? url, url).origin ===
-                this.BASE_URL,
-              gzip: true,
-              timeout: 300_000,
-            },
-            (requestError, response, body: string) => {
-              cancellationToken.signal.removeEventListener('abort', onAbort);
-              if (requestError) {
-                reject(requestError);
-                return;
+          if (value instanceof FormFile) {
+            formData.append(key, value.buffer, value.fileOptions);
+          } else if (Array.isArray(value)) {
+            value.forEach((item) => {
+              if (item instanceof FormFile) {
+                formData.append(key, item.buffer, item.fileOptions);
+              } else if (item !== undefined && item !== null) {
+                formData.append(key, item.toString());
               }
-              resolve({
-                body,
-                statusCode: response.statusCode ?? 0,
-                statusMessage: response.statusMessage ?? '',
-                responseUrl: response.request.uri.href ?? url,
-              });
-            },
-          );
-          cancellationToken.signal.addEventListener('abort', onAbort, {
-            once: true,
-          });
-          if (cancellationToken.aborted) onAbort();
+            });
+          } else {
+            formData.append(key, value.toString());
+          }
+        });
+      }
+
+      let responseUrl = url;
+      const response = await axios.request<string>({
+        url,
+        method,
+        data: formData,
+        headers: {
+          ...formData?.getHeaders(),
+          Referer: url,
+          Origin: this.BASE_URL,
+          Cookie: cookieHeader,
+          Host: new URL(this.BASE_URL).host,
         },
-      );
+        maxRedirects: 10,
+        beforeRedirect: (_options, responseDetails) => {
+          const redirectUrl = new URL(
+            responseDetails.headers.location ?? responseUrl,
+            responseUrl,
+          );
+          if (redirectUrl.origin !== new URL(this.BASE_URL).origin) {
+            throw new Error(`Refusing external redirect to ${redirectUrl}`);
+          }
+          responseUrl = redirectUrl.href;
+        },
+        timeout: 300_000,
+        signal: cancellationToken.signal,
+        responseType: 'text',
+        validateStatus: () => true,
+      });
+
+      const result: HttpResponse<string> = {
+        body: response.data,
+        statusCode: response.status,
+        statusMessage: response.statusText ?? '',
+        responseUrl: response.request?.res?.responseUrl ?? responseUrl,
+      };
 
       statusCode = result.statusCode;
       cancellationToken.throwIfAborted();
@@ -267,6 +269,7 @@ export default class Weasyl
         requestError instanceof Error
           ? requestError
           : new Error(String(requestError));
+      cancellationToken.throwIfAborted();
       throw requestError;
     } finally {
       trackHttpDependency(
