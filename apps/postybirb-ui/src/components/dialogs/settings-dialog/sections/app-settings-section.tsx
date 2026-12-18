@@ -76,6 +76,26 @@ export function AppSettingsSection() {
             }}
           />
 
+          <Stack gap="xs">
+            <Switch
+              label={<Trans>Hardware Acceleration</Trans>}
+              checked={startupSettings?.hardwareAcceleration ?? true}
+              onChange={(event) => {
+                settingsApi
+                  .updateSystemStartupSettings({
+                    hardwareAcceleration: event.currentTarget.checked,
+                  })
+                  .finally(refetch);
+              }}
+            />
+            <Text size="xs" c="dimmed">
+              <Trans>
+                Use your GPU to render the app for better performance. Disable
+                this if you experience rendering issues such as flickering, blurry fonts or other visual glitches.
+              </Trans>
+            </Text>
+          </Stack>
+
           <Box>
             <Text size="sm" fw={500} mb="xs">
               <Trans>App Folder</Trans>
