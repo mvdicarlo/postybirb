@@ -7,16 +7,16 @@ implement the `FileWebsite<T>` interface.
 
 ```ts
 class FooFileSubmission extends BaseWebsiteOptions {
-  @TitleField({ 'title', required: true, row: 0, col: 1 })
+  @TitleField({ required: true })
   declare title: string;
 
-  @TagField({ row: 2, col: 1 })
+  @TagField()
   declare tags: TagValue;
 
-  @DescriptionField({ row: 3, col: 1 })
+  @DescriptionField({ descriptionType: DescriptionType.HTML })
   declare description: DescriptionValue;
 
-  @RatingField({ required: true, row: 0, col: 0 })
+  @RatingField({ required: true })
   declare rating: SubmissionRating;
 }
 
@@ -27,6 +27,9 @@ class FooFileSubmission extends BaseWebsiteOptions {
 @UserLoginFlow('https://foo.net/login')
 @SupportsFiles({
   acceptedMimeTypes: ['image/png', 'image/jpeg'], // Limits to only these mime types
+  acceptedFileSizes: {
+    [FileType.IMAGE]: FileSize.megabytes(16),
+  },
   fileBatchSize: 2,
 })
 export default class Foo extends Website<FooAccountData> implements FileWebsite<FooFileSubmission> {
@@ -40,12 +43,22 @@ export default class Foo extends Website<FooAccountData> implements FileWebsite<
     return undefined;
   }
 
-  onPostFileSubmission(postData: PostData<FileSubmission, FooFileSubmission>, files: PostingFile[], batchIndex: number, cancellationToken: CancellableToken): Promise<PostResponse> {
-    throw new Error('Method not implemented.');
+  async onPostFileSubmission(
+    postData: PostData<FooFileSubmission>,
+    files: PostingFile[],
+    cancellationToken: CancellationToken,
+    batch: PostBatchData,
+  ): Promise<PostResponse> {
+    cancellationToken.throwIfAborted();
+    // Upload files and build the post here
   }
 
-  async onValidateFileSubmission(postData: PostData<FileSubmission, FooFileSubmission>): Promise<SimpleValidationResult> {
-    // Stub
+  async onValidateFileSubmission(
+    postData: PostData<FooFileSubmission>,
+  ): Promise<SimpleValidationResult> {
+    const validator = this.createValidator<FooFileSubmission>();
+
+    return validator.result;
   }
 }
 ```
@@ -77,8 +90,10 @@ overall file size.
 #### onPostFileSubmission
 
 This is where the actual logic to submit a submission to any particular website is.
-This section will be better filled once a standard pattern has been written across
-multiple website implementations.
+The `batch` argument (`PostBatchData`) carries batch metadata and is required when
+`fileBatchSize` is greater than 1 — files are posted in batches of that size.
+Check `cancellationToken.throwIfAborted()` inside loops, and return results via
+`PostResponse.fromWebsite(this)` (e.g. `.withSourceUrl(url)`, `.withException(error)`).
 
 #### onValidateFileSubmission
 

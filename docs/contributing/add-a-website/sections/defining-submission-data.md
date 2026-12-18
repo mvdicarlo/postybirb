@@ -13,7 +13,9 @@ This is likely to be a growing list with more rich features as more websites wit
 more dynamic requirements are implemented.
 
 - **@BooleanField** - Checkbox
+- **@DateTimeField** - Date / time input
 - **@DescriptionField** - Standard description field to be used for description retrieval.
+- **@NumberField** - Number input
 - **@RadioField** - Radio Input (best used when only a few choices are available)
 - **@RatingField** - Radio input used for the specific selection of a submission rating.
 - **@SelectField** - Dropdown selection (best used when more than 5 choices are available)
@@ -21,14 +23,32 @@ more dynamic requirements are implemented.
 - **@TextField** - Text / Text Area
 - **@TitleField** - Text
 
+All field decorators share a common set of options defined by the `FieldType`
+interface in `libs/form-builder/src/lib/types/field.ts` (e.g. `required`,
+`defaultValue`, `defaultFrom`, `hidden`, `derive`, `showWhen`, `enableWhen`).
+
 ## Defining Layout
 
-Defining the general layout of the form generated is done with row / col fields to
-support a simple grid system. It may need to be played around with to get a look you
-are happy with.
+The generated form uses a 12-column grid layout configured per field decorator:
+
+- `section` - groups the field into a section. Well-known sections are `'common'`
+  (fields shared by most websites) and `'website'` (website-specific options);
+  other values are grouped below them.
+- `span` - column span in the 12-column grid (1-12, defaults to `12` = full width).
+- `order` - priority within the section (lower numbers appear first).
+- `offset`, `responsive: { xs, sm, md, lg }`, and `breakRow` - finer positioning control.
+
+Website-specific fields conventionally live in the `website` section, typically
+two-per-row with `span: 6` or full width with `span: 12`:
+
+```ts
+@TextField({ label: 'replyToUrl', section: 'website', span: 6 })
+replyToUrl?: string;
+```
 
 As standard practice, please keep the common fields that most websites share in a similar
-layout and at the top (description, rating, tag, title).
+layout and at the top (description, rating, tag, title). These usually need no explicit
+`section`/`span` since they get a default placement.
 
 ## Adding Translation for Custom Labels
 
@@ -38,52 +58,50 @@ layout and at the top (description, rating, tag, title).
 ```
 
 When you need to add a custom named field, you will also need to provide a simple english
-translation for it as well. `label` in this case is more of a translation identifier.
+translation for it as well. `label` in this case is more of a translation identifier and is
+typed against the known label ids.
 
-This is the most convenient solution until a better one can be found.
+To add the `feature` label you need to update the following file.
 
-To add the `feature` label you need to update the following files.
-
-**[field-translations](../../../libs/types/src/models/submission/field-translation.type.ts)**
-
-```ts
-export interface FieldTranslations {
-  // ...
-  feature: true; // Add this to the properties
-  // ...
-}
-```
-
-**[field-translations (ui)](../../../apps/postybirb-ui/src/components/translations/field-translations.ts)**
+**[field-translations](../../../../libs/translations/src/lib/field-translations.ts)**
 
 ```ts
-export const FieldLabelTranslations: {
-  [K in keyof FieldTranslations]: MessageDescriptor;
-} = {
+export const FieldLabelTranslations = {
   // ...
   feature: msg`Feature`, // Add this to the properties
   // ...
 };
 ```
 
+Then run `yarn lingui:extract` so the new string is picked up by the translation catalogs.
+
+If a label genuinely cannot be translated (e.g. it is NSFW and should not appear in public
+translations, or the website itself provides no translation), you can bypass the catalog
+with the `untranslated` escape hatch:
+
+```ts
+@TextField({ label: { untranslated: 'Webhook URL' } })
+webhookUrl?: string;
+```
+
 ## Sample Submission Class
 
 ```ts
 class FooFileSubmission extends BaseWebsiteOptions {
-  @TitleField({ required: true, row: 0, col: 1 })
+  @TitleField({ required: true })
   declare title: string;
 
-  @TagField({ row: 2, col: 1 })
+  @TagField()
   declare tags: TagValue;
 
-  @DescriptionField({ row: 3, col: 1 })
+  @DescriptionField({ descriptionType: DescriptionType.HTML })
   declare description: DescriptionValue;
 
-  @RatingField({ required: true, row: 0, col: 0 })
+  @RatingField({ required: true })
   declare rating: SubmissionRating;
 
-  // This is a custom field that requires translation of the label 'feature'
-  @BooleanField({ label: 'feature', defaultValue: true })
+  // Website-specific option; requires a 'feature' entry in FieldLabelTranslations
+  @BooleanField({ label: 'feature', section: 'website', span: 6, defaultValue: true })
   feature: boolean;
 }
 
