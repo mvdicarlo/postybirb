@@ -612,7 +612,8 @@ export const TranslationMessages = {
       </Trans>
     );
   },
-} satisfies Record<string, (props: any) => JSX.Element>;
+  // The clause only enforces that every entry is a function returning JSX.
+} satisfies Record<string, (props: never) => JSX.Element>;
 
 type ExternalLinkComponent = (props: {
   href: string;
