@@ -2,6 +2,7 @@
  * App Settings Section - Startup and system settings.
  */
 
+import type { GraphicsInfo } from '@postybirb/types';
 import { Trans } from '@lingui/react/macro';
 import {
   Alert,
@@ -30,6 +31,17 @@ export function AppSettingsSection() {
     // eslint-disable-next-line lingui/no-unlocalized-strings
     'startup-settings',
     () => settingsApi.getStartupOptions().then((res) => res.body),
+    { cacheTime: 0 },
+  );
+
+  const isLinux = window.electron?.platform === 'linux';
+
+  // GPU state is only available in the desktop app; resolves to undefined in
+  // browser mode, hiding the readout.
+  const { data: graphicsInfo } = useQuery<GraphicsInfo | undefined>(
+    // eslint-disable-next-line lingui/no-unlocalized-strings
+    'graphics-info',
+    () => window.electron?.getGraphicsInfo?.() ?? Promise.resolve(undefined),
     { cacheTime: 0 },
   );
 
@@ -75,6 +87,66 @@ export function AppSettingsSection() {
                 .finally(refetch);
             }}
           />
+
+          <Stack gap="xs">
+            <Switch
+              label={<Trans>Hardware Acceleration</Trans>}
+              checked={startupSettings?.hardwareAcceleration ?? true}
+              onChange={(event) => {
+                settingsApi
+                  .updateSystemStartupSettings({
+                    hardwareAcceleration: event.currentTarget.checked,
+                  })
+                  .finally(refetch);
+              }}
+            />
+            <Text size="xs" c="dimmed">
+              <Trans>
+                Use your GPU to render the app for better performance. Disable
+                this if you experience rendering issues such as flickering,
+                blurry fonts or other visual glitches.
+              </Trans>
+            </Text>
+
+            {graphicsInfo && (
+              <Stack gap={2}>
+                <Text size="xs" c="dimmed">
+                  <Trans>GPU:</Trans>{' '}
+                  {graphicsInfo.gpuPresent ? (
+                    graphicsInfo.gpuRenderer || <Trans>Unknown GPU</Trans>
+                  ) : (
+                    <Trans>No GPU detected</Trans>
+                  )}
+                </Text>
+                <Text size="xs" c="dimmed">
+                  <Trans>Acceleration:</Trans>{' '}
+                  {!graphicsInfo.enabledByUser ? (
+                    <Trans>Disabled in settings</Trans>
+                  ) : graphicsInfo.accelerationActive ? (
+                    <Trans>Active</Trans>
+                  ) : (
+                    <Trans>Not active</Trans>
+                  )}
+                </Text>
+                {graphicsInfo.isLinux && graphicsInfo.displayServer && (
+                  <Text size="xs" c="dimmed">
+                    <Trans>Display server:</Trans> {graphicsInfo.displayServer}
+                  </Text>
+                )}
+              </Stack>
+            )}
+
+            {isLinux && (
+              <Alert color="blue">
+                <Trans>
+                  On Linux, hardware acceleration depends on your graphics
+                  drivers and display server. If the app flickers or shows a
+                  black screen, disable this setting to render in software
+                  instead, which is slower but more reliable.
+                </Trans>
+              </Alert>
+            )}
+          </Stack>
 
           <Box>
             <Text size="sm" fw={500} mb="xs">
@@ -160,9 +232,10 @@ export function AppSettingsSection() {
             />
             <Text size="xs" c="dimmed">
               <Trans>
-                When a request is challenged, PostyBirb will open an account-specific
-                browser window for you to complete the challenge manually. The post
-                waits for up to five minutes and uses the resulting session cookies.
+                When a request is challenged, PostyBirb will open an
+                account-specific browser window for you to complete the
+                challenge manually. The post waits for up to five minutes and
+                uses the resulting session cookies.
               </Trans>
             </Text>
           </Stack>
