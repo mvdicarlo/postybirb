@@ -1,12 +1,12 @@
 import { SelectOption } from '@postybirb/form-builder';
 
 import {
-    ImageResizeProps,
-    ISubmissionFile,
-    LoginResult,
-    PostData,
-    PostResponse,
-    SimpleValidationResult,
+  ImageResizeProps,
+  ISubmissionFile,
+  LoginResult,
+  PostData,
+  PostResponse,
+  SimpleValidationResult,
 } from '@postybirb/types';
 import parse, { HTMLElement } from 'node-html-parser';
 import { parse as parseFileName } from 'path';
@@ -132,7 +132,9 @@ export default abstract class BaseSubscribeStar
           if (typeof html !== 'string') {
             continue;
           }
-          profilePath = parse(html).querySelector(selector)?.getAttribute('href');
+          profilePath = parse(html)
+            .querySelector(selector)
+            ?.getAttribute('href');
           if (profilePath) {
             break;
           }
@@ -151,7 +153,8 @@ export default abstract class BaseSubscribeStar
       const profileUrl = new URL(profilePath, baseUrl);
       if (
         profileUrl.protocol !== baseUrl.protocol ||
-        profileUrl.host.replace(/^www\./, '') !== baseUrl.host.replace(/^www\./, '') ||
+        profileUrl.host.replace(/^www\./, '') !==
+          baseUrl.host.replace(/^www\./, '') ||
         profileUrl.username ||
         profileUrl.password ||
         profileUrl.pathname === '/'
@@ -285,7 +288,7 @@ export default abstract class BaseSubscribeStar
           return out;
         }
 
-      
+
       return getInfo();
     `,
         1_000,
@@ -306,7 +309,7 @@ export default abstract class BaseSubscribeStar
   private async uploadFile(
     file: PostingFile,
     uploadData: SubscribeStarUploadData,
-  ): Promise<string | undefined> {
+  ): Promise<string> {
     const { profileUrl } = this.sessionData;
     if (!profileUrl) {
       throw new Error('Missing profile page URL. Please log in again.');
@@ -327,6 +330,7 @@ export default abstract class BaseSubscribeStar
     const presign = await this.platform.http.get<{
       url: string;
       fields: Record<string, string>;
+      upload_id: number;
     }>(presignUrl, {
       partition: this.accountId,
     });
@@ -336,6 +340,13 @@ export default abstract class BaseSubscribeStar
       presign,
       'Failed to get presigned URL for file upload',
     );
+
+    const uploadId = presign.body.upload_id;
+    if (!Number.isSafeInteger(uploadId) || uploadId <= 0) {
+      throw new Error(
+        'Failed to get upload ID from SubscribeStar presign response',
+      );
+    }
 
     // Upload file to S3
     const postFile = await this.platform.http.post<string>(presign.body.url, {
@@ -357,44 +368,32 @@ export default abstract class BaseSubscribeStar
       throw new Error(`Failed to upload file: ${postFile.statusCode}`);
     }
 
-    // Build the record for processing
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const record: Record<string, any> = {
-      path: key,
-      url: `${presign.body.url}/${presign.body.fields.key}`,
-      original_filename: presign.body.fields['x-amz-meta-original-filename'],
-      content_type: presign.body.fields['Content-Type'],
-      bucket,
+    const record: Record<string, string | number> = {
+      upload_id: uploadId,
       authenticity_token: uploadData.csrfToken,
     };
 
-    // Add dimensions for images using pre-acquired width/height from PostingFile
-    if (
-      record.content_type.toString().includes('image') &&
-      file.width &&
-      file.height
-    ) {
+    if (file.mimeType.startsWith('image/') && file.width && file.height) {
       record.width = file.width;
       record.height = file.height;
     }
 
     // Process the S3 attachment
-    const processFile =
-      await this.platform.http.post<SubscribeStarProcessFileResponse>(
-        `${this.BASE_URL}/post_uploads/process_s3_attachments.json`,
-        {
-          partition: this.accountId,
-          type: 'multipart',
-          data: record,
-          headers: {
-            'X-CSRF-Token': uploadData.csrfToken,
-            Accept: 'application/json',
-            Referer: profileUrl,
-          },
+    const processFile = await this.platform.http.post<unknown>(
+      `${this.BASE_URL}/post_uploads/process_s3_attachments.json`,
+      {
+        partition: this.accountId,
+        type: 'multipart',
+        data: record,
+        headers: {
+          'X-CSRF-Token': uploadData.csrfToken,
+          Accept: 'application/json',
+          Referer: profileUrl,
         },
-      );
+      },
+    );
 
-    let processFileResponse: SubscribeStarProcessFileResponse | undefined;
+    let processFileResponse: unknown;
 
     if (processFile.statusCode === 404) {
       const processFileUploadHack = await this.runProcessFile(
@@ -403,26 +402,60 @@ export default abstract class BaseSubscribeStar
       );
       processFileResponse = processFileUploadHack;
     } else {
+      if (processFile.statusCode < 200 || processFile.statusCode >= 300) {
+        throw new Error(`Failed to process file: ${processFile.statusCode}`);
+      }
       processFileResponse = processFile.body;
     }
 
-    if (!processFileResponse) {
-      throw new Error(`Failed to process file: ${processFile.statusCode}`);
-    }
-
-    // Extract the ID by matching the original filename
+    this.validateProcessFileResponse(processFileResponse);
     const allUploads = [
       ...processFileResponse.imgs_and_videos,
       ...processFileResponse.audios,
       ...processFileResponse.docs,
     ];
 
-    // Find the uploaded item by matching the original filename
-    const uploadedItem = allUploads.find(
-      (item) => item.original_filename === file.fileName,
-    );
+    const uploadedItem = allUploads.find((item) => item.id === uploadId);
 
-    return uploadedItem ? String(uploadedItem.id) : undefined;
+    if (!uploadedItem) {
+      throw new Error(
+        `SubscribeStar processing response is missing upload ${uploadId}`,
+      );
+    }
+
+    return String(uploadedItem.id);
+  }
+
+  private validateProcessFileResponse(
+    response: unknown,
+  ): asserts response is SubscribeStarProcessFileResponse {
+    if (
+      typeof response !== 'object' ||
+      response === null ||
+      !('imgs_and_videos' in response) ||
+      !Array.isArray(response.imgs_and_videos) ||
+      !('audios' in response) ||
+      !Array.isArray(response.audios) ||
+      !('docs' in response) ||
+      !Array.isArray(response.docs) ||
+      ![
+        ...response.imgs_and_videos,
+        ...response.audios,
+        ...response.docs,
+      ].every(
+        (item: unknown) =>
+          typeof item === 'object' &&
+          item !== null &&
+          'id' in item &&
+          typeof item.id === 'number' &&
+          Number.isSafeInteger(item.id) &&
+          item.id > 0,
+      )
+    ) {
+      throw new Error(
+        'Invalid SubscribeStar attachment-processing response: expected attachment arrays, received an error page or unexpected response',
+      );
+    }
   }
 
   private async deleteUploadedFile(fileId: string): Promise<void> {
@@ -467,9 +500,9 @@ export default abstract class BaseSubscribeStar
   private async runProcessFile(
     url: string,
     data: Record<string, unknown>,
-  ): Promise<SubscribeStarProcessFileResponse> {
+  ): Promise<unknown> {
     const cmd = `
-    const data = JSON.parse('${JSON.stringify(data)}');
+    const data = ${JSON.stringify(data)};
     var fd = new FormData();
     Object.entries(data).forEach(([key, value]) => {
       if (Array.isArray(value)) {
@@ -483,7 +516,7 @@ export default abstract class BaseSubscribeStar
     xhr.open('POST', '${url}', false);
     xhr.setRequestHeader("X-CSRF-Token", document.body.parentElement.innerHTML.match(/<meta name="csrf-token" content="(.*?)"/)[1]);
     xhr.send(fd);
-    return xhr.responseText
+    return JSON.stringify({ status: xhr.status, body: xhr.responseText });
     `;
 
     const result = await this.platform.browser.runScriptOnPage<string>(
@@ -493,8 +526,18 @@ export default abstract class BaseSubscribeStar
       1_000,
     );
 
-    const processFile = JSON.parse(result);
-    if (processFile.redirect_url) {
+    const parsed = JSON.parse(result) as { status: number; body: string };
+    if (parsed.status < 200 || parsed.status >= 300) {
+      throw new Error(`Failed to process file in browser: ${parsed.status}`);
+    }
+
+    const processFile: unknown = JSON.parse(parsed.body);
+    if (
+      typeof processFile === 'object' &&
+      processFile !== null &&
+      'redirect_url' in processFile &&
+      processFile.redirect_url
+    ) {
       throw new Error(`Failed to process file: ${processFile.redirect_url}`);
     }
 

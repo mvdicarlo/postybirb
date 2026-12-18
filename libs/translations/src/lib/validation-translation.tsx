@@ -28,10 +28,16 @@ export const TranslationMessages = {
     const maxLength = props?.maxLength ?? 0;
     const currentLength = props?.currentLength ?? 0;
     return (
-      <Trans>
-        Description length is greater then maximum ({currentLength} /{' '}
-        {maxLength})
-      </Trans>
+      <>
+        <Trans>
+          Description length is greater then maximum ({currentLength} /{' '}
+          {maxLength})
+        </Trans>{' '}
+        <Trans>
+          The inserted title, tags and shortcuts are counted too, open the
+          description preview to see the full text.
+        </Trans>
+      </>
     );
   },
 
@@ -342,6 +348,43 @@ export const TranslationMessages = {
     );
   },
 
+  'validation.replyurl.invalid-reply-url': ({ error }: { error: string }) => {
+    // eslint-disable-next-line no-param-reassign, lingui/no-unlocalized-strings
+    error = error.replace('Invalid post URL to reply to', '');
+    return (
+      <>
+        <Trans>Invalid post URL to reply to.</Trans>
+        {error ? ` ${error}` : ''}
+      </>
+    );
+  },
+
+  'validation.quoteurl.invalid-quote-url': ({ error }: { error: string }) => {
+    // eslint-disable-next-line no-param-reassign, lingui/no-unlocalized-strings
+    error = error.replace('Invalid post URL to quote', '');
+    return (
+      <>
+        <Trans>Invalid post URL to quote.</Trans>
+        {error ? ` ${error}` : ''}
+      </>
+    );
+  },
+
+  'validation.file.twitter-unofficial.rating-matches-default': () => (
+    <Trans>
+      Make sure that the default rating matches Twitter / X blur content field.
+    </Trans>
+  ),
+
+  'validation.description.twitter-unofficial.invalid-mentions': ({
+    mentions,
+  }: {
+    mentions: string[];
+  }) => {
+    const mentionsList = mentions.join(', ');
+    return <Trans>These mentioned users don't exist: {mentionsList}</Trans>;
+  },
+
   'validation.file.bluesky.unsupported-combination-of-files': () => (
     <Trans>
       Supports either a set of images, a single video, or a single GIF.
@@ -352,25 +395,14 @@ export const TranslationMessages = {
     <Trans>Bluesky automatically converts GIFs to videos.</Trans>
   ),
 
-  'validation.file.bluesky.invalid-reply-url': () => (
-    <Trans>Invalid post URL to reply to.</Trans>
-  ),
-
-  'validation.file.bluesky.invalid-quote-url': ({
-    error,
-  }: {
-    error: string;
-  }) => (
-    // eslint-disable-next-line lingui/no-unlocalized-strings
-    <Trans>
-      Invalid quote post URL: {error.replace('Invalid quote post url', '')}
-    </Trans>
-  ),
-
   'validation.file.bluesky.rating-matches-default': () => (
     <Trans>
       Make sure that the default rating matches Bluesky Label Rating.
     </Trans>
+  ),
+
+  'validation.bluesky.content-labels.none-exclusive': () => (
+    <Trans>Select None on its own, or select one or more content labels.</Trans>
   ),
 
   'validation.description.bluesky.invalid-mentions': ({
@@ -564,6 +596,38 @@ export const TranslationMessages = {
       </Trans>
     );
   },
+
+  'validation.file.tailspace.comic-unavailable': () => (
+    <Trans>
+      You can no longer add pages to this comic. Log in to Tailspace again to
+      refresh the list.
+    </Trans>
+  ),
+
+  'validation.file.tailspace.comic-ignores-post-fields': () => (
+    <Trans>
+      The files are added as pages at the end of the comic. Title, description
+      and tags are not used.
+    </Trans>
+  ),
+
+  'validation.file.yiff-party.min-dimensions': (props: {
+    fileName: string;
+    minWidth: number;
+    minHeight: number;
+  }) => {
+    const { fileName, minWidth, minHeight } = props;
+    return (
+      <Trans>
+        {fileName} is too small for Yiff Party (minimum {minWidth} by{' '}
+        {minHeight} pixels)
+      </Trans>
+    );
+  },
+
+  'validation.file.megalodon.invalid-reply-url': () => (
+    <Trans>Invalid post URL to reply to.</Trans>
+  ),
 } satisfies Record<string, (props: any) => JSX.Element>;
 
 type ExternalLinkComponent = (props: {

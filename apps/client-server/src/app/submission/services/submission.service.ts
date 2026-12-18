@@ -25,6 +25,8 @@ import {
   OnModuleInit,
 } from '@nestjs/common';
 import {
+  DirectoryWatcherFile,
+  DirectoryWatcherRepository,
   FileBufferSchema,
   Insert,
   Submission,
@@ -38,7 +40,7 @@ import {
 
 import { toError } from '@postybirb/utils/common';
 import { Mutex } from 'async-mutex';
-import { eq } from 'drizzle-orm';
+import { and, eq, notInArray, or } from 'drizzle-orm';
 import * as path from 'path';
 import { PostyBirbService } from '../../common/service/postybirb-service';
 import { MulterFileInfo } from '../../file/models/multer-file-info';
@@ -50,6 +52,12 @@ import { FileSubmissionService } from './file-submission.service';
 import { MessageSubmissionService } from './message-submission.service';
 
 type SubmissionEntity = Submission<SubmissionMetadataType>;
+
+interface DirectoryWatcherImport {
+  history: DirectoryWatcherFile;
+  templateId: SubmissionId | null;
+  importDuplicateFiles: boolean;
+}
 
 /**
  * Service that handles the vast majority of submission management logic.
@@ -106,17 +114,22 @@ export class SubmissionService
    * re-authenticated.
    */
   private async recreateMissingDefaultOptions() {
-    const submissions = await this.repository.findAll();
+    const defaultSubmissionIds = this.repository.db
+      .select({ submissionId: WebsiteOptionsSchema.submissionId })
+      .from(WebsiteOptionsSchema)
+      .where(
+        or(
+          eq(WebsiteOptionsSchema.isDefault, true),
+          eq(WebsiteOptionsSchema.accountId, NULL_ACCOUNT_ID),
+        ),
+      );
+    const submissions = await this.repository.find({
+      where: notInArray(SubmissionSchema.id, defaultSubmissionIds),
+      with: { options: true, files: true },
+    });
     let recreated = 0;
 
     for (const submission of submissions) {
-      const hasDefault = (submission.options ?? []).some(
-        (option) => option.isDefault || option.accountId === NULL_ACCOUNT_ID,
-      );
-      if (hasDefault) {
-        continue;
-      }
-
       try {
         // eslint-disable-next-line no-await-in-loop
         await this.websiteOptionsService.createDefaultSubmissionOptions(
@@ -170,18 +183,42 @@ export class SubmissionService
    */
   private async normalizeOrders() {
     this.logger.info('Normalizing submission orders');
+    const rows = await this.repository.db
+      .select({
+        id: SubmissionSchema.id,
+        type: SubmissionSchema.type,
+        order: SubmissionSchema.order,
+      })
+      .from(SubmissionSchema)
+      .where(
+        and(
+          eq(SubmissionSchema.isTemplate, false),
+          eq(SubmissionSchema.isMultiSubmission, false),
+        ),
+      );
+    const updates: { id: SubmissionId; order: number }[] = [];
 
     for (const type of [SubmissionType.FILE, SubmissionType.MESSAGE]) {
-      const submissions = (await this.repository.findAll())
-        .filter((s) => s.type === type && !s.isTemplate && !s.isMultiSubmission)
+      const submissions = rows
+        .filter((submission) => submission.type === type)
         .sort((a, b) => a.order - b.order);
 
       for (let i = 0; i < submissions.length; i++) {
         if (submissions[i].order !== i) {
-          // eslint-disable-next-line no-await-in-loop
-          await this.repository.update(submissions[i].id, { order: i });
+          updates.push({ id: submissions[i].id, order: i });
         }
       }
+    }
+
+    if (updates.length > 0) {
+      this.repository.db.transaction((tx) => {
+        for (const { id, order } of updates) {
+          tx.update(SubmissionSchema)
+            .set({ order })
+            .where(eq(SubmissionSchema.id, id))
+            .run();
+        }
+      });
     }
 
     this.logger.info('Order normalization complete');
@@ -192,11 +229,10 @@ export class SubmissionService
    * (e.g., from a crash during creation).
    */
   private async cleanupUninitializedSubmissions() {
-    const all = await this.repository.find({
-      // eslint-disable-next-line @typescript-eslint/no-shadow
-      where: (submission, { eq }) => eq(submission.isInitialized, false),
-    });
-    const uninitialized = all.filter((s) => !s.isInitialized);
+    const uninitialized = await this.repository.db
+      .select({ id: SubmissionSchema.id })
+      .from(SubmissionSchema)
+      .where(eq(SubmissionSchema.isInitialized, false));
     if (uninitialized.length > 0) {
       const ids = uninitialized.map((s) => s.id);
       this.logger
@@ -286,13 +322,16 @@ export class SubmissionService
   }
 
   private async populateMultiSubmission(type: SubmissionType) {
-    const existing = await this.repository.findOne({
-      where: (submission, { eq: equals, and }) =>
+    const [existing] = await this.repository.db
+      .select({ id: SubmissionSchema.id })
+      .from(SubmissionSchema)
+      .where(
         and(
-          eq(submission.type, type),
-          equals(submission.isMultiSubmission, true),
+          eq(SubmissionSchema.type, type),
+          eq(SubmissionSchema.isMultiSubmission, true),
         ),
-    });
+      )
+      .limit(1);
     if (existing) {
       return;
     }
@@ -310,7 +349,17 @@ export class SubmissionService
   async create(
     createSubmissionDto: CreateSubmissionDto,
     file?: MulterFileInfo,
-  ): Promise<SubmissionEntity> {
+  ): Promise<SubmissionEntity>;
+  async create(
+    createSubmissionDto: CreateSubmissionDto,
+    file: MulterFileInfo,
+    watcherImport: DirectoryWatcherImport,
+  ): Promise<SubmissionEntity | null>;
+  async create(
+    createSubmissionDto: CreateSubmissionDto,
+    file?: MulterFileInfo,
+    watcherImport?: DirectoryWatcherImport,
+  ): Promise<SubmissionEntity | null> {
     this.logger.withMetadata(createSubmissionDto).info('Creating Submission');
 
     // Templates and multi-submissions are immediately initialized since they don't need file population
@@ -372,6 +421,7 @@ export class SubmissionService
         }
       : undefined;
 
+    let watcherImportCommitted = false;
     try {
       await this.websiteOptionsService.createDefaultSubmissionOptions(
         submission,
@@ -425,18 +475,58 @@ export class SubmissionService
         }
       }
 
-      // Re-save to capture any mutations during population and mark as initialized
-      await this.repository.update(submission.id, {
+      const updates = {
         ...submission.toObject(),
         isInitialized: true,
-      });
+      };
+      if (watcherImport) {
+        if (watcherImport.templateId) {
+          await this.applyOverridingTemplate(
+            submission.id,
+            watcherImport.templateId,
+          );
+        }
+        watcherImportCommitted = this.repository.db.transaction((tx) => {
+          if (
+            !DirectoryWatcherRepository.recordImport(
+              tx,
+              { ...watcherImport.history, submissionId: submission.id },
+              watcherImport.importDuplicateFiles,
+            )
+          ) {
+            tx.delete(SubmissionSchema)
+              .where(eq(SubmissionSchema.id, submission.id))
+              .run();
+            return false;
+          }
+          const result = tx
+            .update(SubmissionSchema)
+            .set(updates)
+            .where(eq(SubmissionSchema.id, submission.id))
+            .run();
+          if (result.changes !== 1) {
+            throw new Error(
+              `Missing submission '${submission.id}' during directory watcher import`,
+            );
+          }
+          return true;
+        });
+        if (!watcherImportCommitted) {
+          this.markRemoved(submission.id);
+          return null;
+        }
+      } else {
+        // Re-save mutations from population and mark the submission initialized.
+        await this.repository.update(submission.id, updates);
+      }
       this.markChanged(submission.id);
       return await this.findByIdOrThrow(submission.id);
     } catch (err) {
-      // Clean up on error, tx is too much work
       this.logger.error(err, 'Error creating submission');
-      await this.repository.deleteById([submission.id]);
-      this.markRemoved(submission.id);
+      if (!watcherImportCommitted) {
+        await this.repository.deleteById([submission.id]);
+        this.markRemoved(submission.id);
+      }
       throw err;
     }
   }
@@ -449,7 +539,11 @@ export class SubmissionService
    * @param {SubmissionId} id
    * @param {SubmissionId} templateId
    */
-  async applyOverridingTemplate(id: SubmissionId, templateId: SubmissionId) {
+  async applyOverridingTemplate(
+    id: SubmissionId,
+    templateId: SubmissionId,
+    applyTitle = false,
+  ) {
     this.logger
       .withMetadata({ id, templateId })
       .info('Applying template to submission');
@@ -459,6 +553,12 @@ export class SubmissionService
 
     if (!template.metadata.template) {
       throw new BadRequestException('Template Id provided is not a template.');
+    }
+
+    if (template.type !== submission.type) {
+      throw new BadRequestException(
+        'Cannot apply a template to a different submission type.',
+      );
     }
 
     const defaultOption = submission.options.find(
@@ -474,7 +574,10 @@ export class SubmissionService
             submission,
             option.accountId,
             option.data,
-            (option.isDefault ? defaultTitle : option?.data?.title) ?? '',
+            (option.isDefault && !applyTitle
+              ? defaultTitle
+              : option.data?.title) ?? '',
+            option.migrationVersion,
           ),
         ),
       );
@@ -689,6 +792,11 @@ export class SubmissionService
     const submissions = await this.repository.find({
       where: (submission, { inArray }) => inArray(submission.id, submissionIds),
     });
+    if (submissions.some((submission) => submission.type !== origin.type)) {
+      throw new BadRequestException(
+        'Cannot apply options to a different submission type.',
+      );
+    }
     await this.postingActivity.assertSubmissionsMutable(
       submissions.map((submission) => submission.id),
     );
@@ -702,15 +810,18 @@ export class SubmissionService
           if (existingOption) {
             // Don't overwrite set title
             const opts = { ...option.data, title: existingOption.data.title };
-            await this.websiteOptionsService.update(existingOption.id, {
-              data: opts,
-            });
+            await this.websiteOptionsService.update(
+              existingOption.id,
+              { data: opts },
+              option.migrationVersion,
+            );
           } else {
             await this.websiteOptionsService.createOption(
               submission,
               option.accountId,
               option.data,
               option.isDefault ? undefined : option.data.title,
+              option.migrationVersion,
             );
           }
         }
@@ -735,6 +846,7 @@ export class SubmissionService
             option.accountId,
             opts,
             option.isDefault ? defaultTitle : option.data.title,
+            option.migrationVersion,
           );
         }
       }
@@ -782,8 +894,22 @@ export class SubmissionService
             (o) => o.accountId === templateOption.accountId,
           );
 
-          // Prepare the data to apply
-          const dataToApply = { ...templateOption.data };
+          const sourceOption = templateOption.sourceOptionId
+            ? await this.websiteOptionsService.findByIdOrThrow(
+                templateOption.sourceOptionId,
+              )
+            : undefined;
+          if (
+            sourceOption &&
+            (sourceOption.accountId !== templateOption.accountId ||
+              sourceOption.submission.type !== submission.type)
+          ) {
+            throw new BadRequestException(
+              'Source options must match the account and submission type.',
+            );
+          }
+          const sourceVersion = sourceOption?.migrationVersion ?? 0;
+          const dataToApply = { ...(sourceOption?.data ?? templateOption.data) };
 
           // Handle title override: only replace if overrideTitle is true AND template has non-empty title
           if (!overrideTitle || !dataToApply.title?.trim()) {
@@ -804,9 +930,11 @@ export class SubmissionService
               ...existingOption.data,
               ...dataToApply,
             };
-            await this.websiteOptionsService.update(existingOption.id, {
-              data: mergedData,
-            });
+            await this.websiteOptionsService.update(
+              existingOption.id,
+              { data: mergedData },
+              Math.min(existingOption.migrationVersion, sourceVersion),
+            );
           } else {
             // Create new option - only pass title if it exists in dataToApply
             await this.websiteOptionsService.createOption(
@@ -814,6 +942,7 @@ export class SubmissionService
               templateOption.accountId,
               dataToApply,
               'title' in dataToApply ? dataToApply.title : undefined,
+              sourceVersion,
             );
           }
         }
@@ -885,6 +1014,7 @@ export class SubmissionService
         ...option,
         id: undefined,
         submissionId: newSubmission.id,
+        migrationVersion: option.migrationVersion,
       }));
       await ctx.getDb().insert(WebsiteOptionsSchema).values(optionValues);
 

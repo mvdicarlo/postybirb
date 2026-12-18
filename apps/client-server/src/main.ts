@@ -85,7 +85,6 @@ async function bootstrap(options: BootstrapOptions = {}) {
     .addTag('form-generator')
     .addTag('notifications')
     .addTag('post')
-    .addTag('post-queue')
     .addTag('submissions')
     .addTag('tag-converters')
     .addTag('tag-groups')

@@ -5,7 +5,6 @@ import { PostParsersModule } from '../post-parsers/post-parsers.module';
 import { SettingsModule } from '../settings/settings.module';
 import { ValidationModule } from '../validation/validation.module';
 import { WebsitesModule } from '../websites/websites.module';
-import { LegacyPostHistoryMigrationService } from './legacy-post-history-migration.service';
 import { PostFileResizerService } from './post-file-resizer/post-file-resizer.service';
 import { PostingActivityModule } from './posting-activity.module';
 import { PostingManager } from './posting-manager';
@@ -25,7 +24,6 @@ import { PostingService } from './posting.service';
   ],
   controllers: [PostingController],
   providers: [
-    LegacyPostHistoryMigrationService,
     PostingManager,
     PostingRateLimiterService,
     PostingService,

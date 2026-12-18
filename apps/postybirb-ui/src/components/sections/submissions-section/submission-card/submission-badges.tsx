@@ -33,9 +33,14 @@ import {
 } from '@tabler/icons-react';
 import { useMemo, type ReactNode } from 'react';
 import { useLocale } from '../../../../hooks';
-import { useAccountsMap, useSubmissionsMap } from '../../../../stores';
+import {
+  useAccountsMap,
+  useQueuePaused,
+  useSubmissionsMap,
+} from '../../../../stores';
 import type { SubmissionRecord } from '../../../../stores/records';
 import { ExternalLink } from '../../../shared/external-link/external-link';
+import { QueuePausedBadge } from '../../../shared/queue-paused-badge';
 import { getUnitErrorMessages } from '../submission-history/history-utils';
 import { getNextPostAt } from './utils';
 
@@ -112,14 +117,15 @@ function UnitStateBadge({ state }: { state: UnitOfWorkState }) {
 }
 
 /**
- * Displays one stable status badge. Additional state is available without
- * changing the card's dimensions.
+ * Displays submission status and, when applicable, a queue pause indicator.
+ * Additional state is available on hover.
  */
 export function SubmissionBadges({ submission }: SubmissionBadgesProps) {
   const { t } = useLingui();
   const { formatDateTime, formatRelativeTime } = useLocale();
   const submissionsMap = useSubmissionsMap();
   const accountsMap = useAccountsMap();
+  const queuePaused = useQueuePaused();
 
   const pendingDependencies = useMemo(() => {
     if (submission.dependsOn.length === 0) return [];
@@ -310,11 +316,11 @@ export function SubmissionBadges({ submission }: SubmissionBadgesProps) {
         This submission can post, but some websites may change the result.
       </Trans>
     ),
-    scheduled: <Trans>This submission posts automatically when scheduled.</Trans>,
-    websites: <Trans>Add at least one website before posting.</Trans>,
-    ready: (
-      <Trans>Ready to post to {websiteCount} website(s).</Trans>
+    scheduled: (
+      <Trans>This submission posts automatically when scheduled.</Trans>
     ),
+    websites: <Trans>Add at least one website before posting.</Trans>,
+    ready: <Trans>Ready to post to {websiteCount} website(s).</Trans>,
   };
   const statusHint = statusHints[primaryStatus.key];
   const errorCount = submission.validations.reduce(
@@ -330,7 +336,7 @@ export function SubmissionBadges({ submission }: SubmissionBadgesProps) {
       validation.errors.length > 0 || validation.warnings.length > 0,
   );
 
-  return (
+  const statusBadge = (
     <HoverCard
       width={320}
       position="right-start"
@@ -612,5 +618,17 @@ export function SubmissionBadges({ submission }: SubmissionBadgesProps) {
         </Stack>
       </HoverCard.Dropdown>
     </HoverCard>
+  );
+
+  return (
+    <>
+      {queuePaused &&
+        !submission.isArchived &&
+        !submission.isPostCancelled &&
+        (submission.isQueued ||
+          submission.isPosting ||
+          submission.isScheduled) && <QueuePausedBadge />}
+      {statusBadge}
+    </>
   );
 }

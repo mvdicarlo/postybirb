@@ -35,7 +35,7 @@ PostyBirb supports a wide range of websites, see the full list [here](./apps/cli
 - 📄 File & notification posts – Supports both media uploads and text‑only posts.
 - 📅 Scheduling – Post at exact dates or repeating intervals. Login credentials stay on your device, and PostyBirb must be running for scheduled posts to go out - your credentials remain private and under your control.
 - 🐳 Docker self‑host / remote – Advanced users can run PostyBirb on their own server with Docker. Scheduled posts work even when your main device is off, and you can access the same instance from multiple devices (e.g., start a draft on desktop, finish and schedule it from a laptop). [Detailed documentation on remote, Docker, and headless setup](./docs/DOCKER.md)
-- 👁️ Directory watcher – Automatically creates a submission when a new file appears in a watched directory.
+- 👁️ Directory watcher – Automatically creates submissions from matching files without moving them. Open a watcher's **Import history** to forget one or all imported files without deleting them or their submissions. Matching files may be imported again. Files in the old `completed` folder aren't added to import history during an upgrade.
 
 ## V4 Initiative
 
@@ -84,7 +84,8 @@ If you're on linux or other OS please create an issue with log from the unsucess
 </summary>
 
 7. `yarn run setup` Installs hooks/husky
-8. `yarn start` Starts app
+8. `yarn start` Starts app (`yarn start --outputStyle=Stream` for live verbose output)
+9. If no GUI appears and the output includes an error like `Module did not self-register: '/home/flam/projects/posty-dogpixels/node_modules/better-sqlite3/build/Release/better_sqlite3.node'.`, try `yarn run electron-builder install-app-deps`.
 
 ## Common commands
 
@@ -117,7 +118,7 @@ This is expected behaviour — the packaging step intentionally overwrites the b
 
 ### Add website
 
-To add a new website [see this guide](./contributing/add-a-website)
+To add a new website [see this guide](./docs/contributing/add-a-website)
 
 ## Primary Modules (/apps)
 

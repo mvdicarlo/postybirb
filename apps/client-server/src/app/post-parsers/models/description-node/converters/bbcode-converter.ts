@@ -89,13 +89,26 @@ export class BBCodeConverter extends BaseConverter {
   }
 
   convertInlineNode(node: TipTapNode, context: ConversionContext): string {
+    const html = this.renderInlineNode(node, context);
+    if (!html) return '';
+
+    return this.renderTextWithMarks(
+      html,
+      // username already renders its own [url], so don't add a second link wrapper
+      (node.type === 'username'
+        ? node.marks?.filter((e) => e.type !== 'link')
+        : node.marks) ?? [],
+    );
+  }
+
+  renderInlineNode(node: TipTapNode, context: ConversionContext): string {
     const attrs = node.attrs ?? {};
 
     if (node.type === 'username') {
       if (!this.shouldRenderShortcut(node, context)) return '';
       const sc = this.getUsernameShortcutLink(node, context);
       if (sc?.url.startsWith('http')) {
-        return `[url=${sc.url}]${sc.username}[/url]`;
+        return this.renderLink(sc.username, sc.url);
       }
       return sc ? `${sc.url ?? sc.username}` : '';
     }
@@ -136,20 +149,11 @@ export class BBCodeConverter extends BaseConverter {
       return '\n';
     }
 
-    const marks = node.marks ?? [];
+    return this.renderTextWithMarks(node.text, node.marks ?? []);
+  }
 
-    // Check for link mark
-    const linkMark = marks.find((m) => m.type === 'link');
-    if (linkMark) {
-      const href = linkMark.attrs?.href ?? '';
-      const link = `[url=${href}]${node.text}[/url]`;
-      return this.renderTextWithMarks(
-        link,
-        marks.filter((m) => m.type !== 'link'),
-      );
-    }
-
-    return this.renderTextWithMarks(node.text, marks);
+  protected renderLink(text: string, href: string): string {
+    return `[url=${href}]${text}[/url]`;
   }
 
   /**
@@ -177,10 +181,6 @@ export class BBCodeConverter extends BaseConverter {
       }
     }
 
-    if (!segments.length) {
-      return text;
-    }
-
     let segmentedText = `${segments.map((e) => `[${e}]`).join('')}${text}${segments
       .reverse()
       .map((e) => `[/${e}]`)
@@ -190,6 +190,13 @@ export class BBCodeConverter extends BaseConverter {
     const textStyleMark = marks.find((m) => m.type === 'textStyle');
     if (textStyleMark?.attrs?.color) {
       segmentedText = `[color=${textStyleMark.attrs.color}]${segmentedText}[/color]`;
+    }
+
+    // Check for link mark
+    const linkMark = marks.find((m) => m.type === 'link');
+    if (linkMark) {
+      const href = linkMark.attrs?.href ?? '';
+      segmentedText = this.renderLink(segmentedText, href);
     }
 
     return segmentedText;

@@ -4,35 +4,16 @@
 
 import { Trans } from '@lingui/react/macro';
 import { Box, Group, Text, rem } from '@mantine/core';
-import {
-  Dropzone,
-  FileWithPath,
-  IMAGE_MIME_TYPE,
-  MS_WORD_MIME_TYPE,
-  PDF_MIME_TYPE,
-} from '@mantine/dropzone';
+import { Dropzone, FileWithPath } from '@mantine/dropzone';
 import { IconPhoto, IconUpload, IconX } from '@tabler/icons-react';
 import { useState } from 'react';
 import fileSubmissionApi from '../../../../../api/file-submission.api';
+import { SUBMISSION_FILE_ACCEPT } from '../../../../../config/submission-file-types';
 import {
   showUploadErrorNotification,
   showWarningNotification,
 } from '../../../../../utils/notifications';
 import { useSubmissionEditCardContext } from '../context';
-
-// Supported MIME types
-const TEXT_MIME_TYPES = [
-  'text/plain',
-  'text/html',
-  'application/json',
-  'application/xml',
-  'application/rtf',
-  ...MS_WORD_MIME_TYPE,
-  ...PDF_MIME_TYPE,
-];
-
-const VIDEO_MIME_TYPES = ['video/mp4', 'video/x-m4v', 'video/*'];
-const AUDIO_MIME_TYPES = ['audio/*'];
 
 const MAX_SIZE = 100 * 1024 * 1024; // 100MB
 
@@ -48,7 +29,7 @@ export function FileUploader() {
       await fileSubmissionApi.appendFiles(submission.id, 'file', files);
     } catch (error) {
       showUploadErrorNotification(
-        error instanceof Error ? error.message : undefined
+        error instanceof Error ? error.message : undefined,
       );
     } finally {
       setUploading(false);
@@ -57,7 +38,9 @@ export function FileUploader() {
 
   const handleReject = () => {
     showWarningNotification(
-      <Trans>Some files were rejected. Check file type and size (max 100MB).</Trans>
+      <Trans>
+        Some files were rejected. Check file type and size (max 100MB).
+      </Trans>,
     );
   };
 
@@ -66,12 +49,7 @@ export function FileUploader() {
       onDrop={handleDrop}
       onReject={handleReject}
       maxSize={MAX_SIZE}
-      accept={[
-        ...IMAGE_MIME_TYPE,
-        ...VIDEO_MIME_TYPES,
-        ...AUDIO_MIME_TYPES,
-        ...TEXT_MIME_TYPES,
-      ]}
+      accept={SUBMISSION_FILE_ACCEPT}
       useFsAccessApi={false}
       loading={uploading}
       disabled={submission.isArchived}

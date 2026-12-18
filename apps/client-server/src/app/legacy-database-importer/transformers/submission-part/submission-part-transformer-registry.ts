@@ -17,7 +17,6 @@ import { PatreonSubmissionPartTransformer } from './implementations/patreon-subm
 import { PhilomenaSubmissionPartTransformer } from './implementations/philomena-submission-part-transformer';
 import { PicartoSubmissionPartTransformer } from './implementations/picarto-submission-part-transformer';
 import { PiczelSubmissionPartTransformer } from './implementations/piczel-submission-part-transformer';
-import { PillowfortSubmissionPartTransformer } from './implementations/pillowfort-submission-part-transformer';
 import { PixivSubmissionPartTransformer } from './implementations/pixiv-submission-part-transformer';
 import { SofurrySubmissionPartTransformer } from './implementations/sofurry-submission-part-transformer';
 import { SubscribeStarSubmissionPartTransformer } from './implementations/subscribe-star-submission-part-transformer';
@@ -57,7 +56,6 @@ export class SubmissionPartTransformerRegistry {
     Patreon: new PatreonSubmissionPartTransformer(),
     Picarto: new PicartoSubmissionPartTransformer(),
     Piczel: new PiczelSubmissionPartTransformer(),
-    Pillowfort: new PillowfortSubmissionPartTransformer(),
     Pixelfed: new MegalodonSubmissionPartTransformer(),
     Pixiv: new PixivSubmissionPartTransformer(),
     Pleroma: new MegalodonSubmissionPartTransformer(),

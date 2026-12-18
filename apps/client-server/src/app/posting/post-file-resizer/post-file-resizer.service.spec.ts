@@ -87,7 +87,7 @@ describe('PostFileResizerService', () => {
     expect(metadata.width).toBe(100);
     expect(metadata.height).toBeLessThan(202);
     expect(resized.fileName).toBe('test.jpeg');
-    expect(resized.thumbnail).toBeDefined();
+    expect(resized.thumbnail).not.toBeDefined(); // Auto generated thumbnail is not exposed
   });
 
   it('should not resize image', async () => {
@@ -105,9 +105,8 @@ describe('PostFileResizerService', () => {
       resize: { maxBytes: testFile.length - 1000 },
     });
     expect(resized.buffer.length).toBeLessThan(testFile.length);
-    expect(resized.thumbnail?.buffer.length).toBeLessThan(testFile.length);
+    expect(resized.thumbnail).not.toBeDefined(); // Auto generated thumbnail is not exposed
     expect(resized.fileName).toBe('test.jpeg');
-    expect(resized.thumbnail?.fileName).toBe('thumbnail_test.jpg');
     expect(resized.mimeType).toBe('image/jpeg');
   });
 
@@ -132,8 +131,47 @@ describe('PostFileResizerService', () => {
 
     expect(resized.buffer.length).toBeLessThan(noAlphaFile.length);
     expect(resized.fileName).toBe('test.png');
-    expect(resized.thumbnail?.buffer.length).toBeLessThan(noAlphaFile.length);
-    expect(resized.thumbnail?.fileName).toBe('thumbnail_test.png');
+    expect(resized.thumbnail).not.toBeDefined(); // Auto generated thumbnail is not exposed
+  });
+
+  it('keeps a fitting PNG when later size refinement overshoots', async () => {
+    const pngFile = readFileSync(
+      join(__dirname, '../../../test-files/png_no_alpha.png'),
+    );
+    const tf = createFile('test.png', 'image/png', 600, 600, pngFile);
+    const maxBytes = 253;
+
+    const resized = await service.resize({
+      file: tf,
+      resize: { maxBytes },
+    });
+
+    expect(resized.buffer.length).toBeLessThanOrEqual(maxBytes);
+    expect(resized.mimeType).toBe('image/png');
+  });
+
+  it('respects PNG dimension and byte limits simultaneously', async () => {
+    const pngFile = readFileSync(
+      join(__dirname, '../../../test-files/png_no_alpha.png'),
+    );
+    const tf = createFile('test.png', 'image/png', 600, 600, pngFile);
+    const maxDimension = 300;
+    const maxBytes = 500;
+
+    const resized = await service.resize({
+      file: tf,
+      resize: {
+        width: maxDimension,
+        height: maxDimension,
+        maxBytes,
+      },
+    });
+    const metadata = await sharpManager.getMetadata(resized.buffer);
+
+    expect(metadata.width).toBeLessThanOrEqual(maxDimension);
+    expect(metadata.height).toBeLessThanOrEqual(maxDimension);
+    expect(resized.buffer.length).toBeLessThanOrEqual(maxBytes);
+    expect(resized.mimeType).toBe('image/png');
   });
 
   it('uses generated metadata for a custom thumbnail whose format changes', async () => {
@@ -175,23 +213,13 @@ describe('PostFileResizerService', () => {
     // resize from Step 2. With JPEG, MozJPEG re-encoding is so effective that
     // scaleDownImage could fit the file under 2MB WITHOUT reducing dimensions
     // below 1500px — e.g. returning 1824x1596 at 1.9MB.
-    //
-    // This does NOT reproduce with PNG because PNG is lossless: the only way
-    // to reduce file size is to reduce dimensions, so both constraints end up
-    // satisfied through the secant loop regardless.
     const MAX_DIMENSION = 1500;
     const MAX_BYTES = 2 * 1024 * 1024; // 2 MB
 
     const largeFile = readFileSync(
       join(__dirname, '../../../test-files/test_image_large.jpg'),
     );
-    const tf = createFile(
-      'test.jpg',
-      'image/jpeg',
-      1680,
-      1920,
-      largeFile,
-    );
+    const tf = createFile('test.jpg', 'image/jpeg', 1680, 1920, largeFile);
 
     const resized = await service.resize({
       file: tf,

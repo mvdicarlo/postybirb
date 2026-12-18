@@ -1,9 +1,7 @@
 # Posts and Units of Work
 
-This document explains the current posting model for contributors. It focuses on
-the code in `apps/client-server/src/app/posting`; similarly named `PostRecord`,
-`PostQueueRecord`, and post event classes belong to the legacy posting model and
-its migration support.
+This document explains the posting model for contributors. It focuses on the
+code in `apps/client-server/src/app/posting`, which uses Posts and UnitsOfWork.
 
 ## Mental model
 
@@ -239,6 +237,29 @@ The UI uses this result for post confirmation and retry previews.
 - Single schedules are disabled after their Post is created.
 - Recurring schedules calculate the next run before posting, then update
   `scheduledFor` or disable the schedule when no next run exists.
+
+## Database migration and startup maintenance
+
+Posting payload cleanup runs daily at midnight and is started without awaiting
+it in `PostingService.onModuleInit()`. Units last updated more than 14 days ago
+have their stored request `data` cleared and their `response` reduced to
+`sourceUrl` / `sourceUrls` (or cleared if neither is present). Lifecycle state,
+the separate `url` field, and timestamps remain unchanged. Recent retries keep
+their payloads for a full two weeks, regardless of when the unit was created.
+Cleanup failures are logged without preventing startup.
+
+The legacy `post-record`, `post-event`, and `post-queue` tables and their startup
+history converter have been removed. The table-drop migration discards any
+remaining legacy-only history; existing `post` and `unit-of-work` rows are
+preserved. Submission relations and DTOs expose only `post`, not legacy `posts`
+or `postQueueRecord`.
+
+Startup maintenance avoids the default full Submission graph: missing
+default options are filtered before loading recovery inputs, order normalization
+uses scalar columns and writes only changed orders, and cleanup/existence checks
+read IDs only. Description conversion selects only legacy array-format JSON.
+These checks run on every launch and require no additional indexes or schema
+changes.
 
 ## Code map
 

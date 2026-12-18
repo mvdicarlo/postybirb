@@ -12,11 +12,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "({fileName}) Alt text length is greater then maximum ({currentLength} / {maxLength}) and will be trimmed."
 msgstr "({fileName}) O texto alternativo excede o limite de caracteres ({currentLength} / {maxLength}) e será encurtado."
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "({fileSizeString}) is too large (max {maxFileSizeString}) and an attempt will be made to reduce size when posting"
 msgstr "O arquivo ({fileSizeString}) excede o tamanho máximo ({maxFileSizeString}). O PostyBirb tentará reduzir o tamanho ao publicar."
 
@@ -141,6 +141,10 @@ msgstr "{expectedUnitCount, plural, one {# unidade será preparada} other {# uni
 msgid "{expectedUnitCount} units"
 msgstr "{expectedUnitCount, plural, one {# unidade} other {# unidades}}"
 
+#: libs/translations/src/lib/validation-translation.tsx
+msgid "{fileName} is too small for Yiff Party (minimum {minWidth} by {minHeight} pixels)"
+msgstr ""
+
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-card/submission-schedule-badge.tsx
 msgid "{formattedNextPostAt} (scheduling is off)"
 msgstr "{formattedNextPostAt} (agendamento desativado)"
@@ -249,6 +253,8 @@ msgstr "contas"
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/import-settings-section.tsx
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/layout-tour.tsx
 #: apps/postybirb-ui/src/components/sections/accounts-section/account-section-header.tsx
+#: apps/postybirb-ui/src/components/sections/accounts-section/accounts-content.tsx
+#: apps/postybirb-ui/src/components/sections/accounts-section/accounts-content.tsx
 #: apps/postybirb-ui/src/config/nav-items.tsx
 msgid "Accounts"
 msgstr "Contas"
@@ -275,6 +281,15 @@ msgstr "Aliases de nomes de usuário ativos"
 msgid "Activity will appear here as you use the app"
 msgstr "A atividade aparecerá aqui conforme você usar o aplicativo"
 
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
+msgid "Add a file watcher"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Add a watcher to choose your first folder."
+msgstr ""
+
 #: apps/postybirb-ui/src/components/sections/accounts-section/website-account-card.tsx
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/file-management/file-metadata.tsx
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/file-management/file-metadata.tsx
@@ -284,6 +299,10 @@ msgstr "Adicionar conta"
 #: apps/postybirb-ui/src/components/sections/home-section/account-health-panel.tsx
 msgid "Add an account to start posting"
 msgstr "Adicione uma conta para começar a publicar"
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Add at least one file extension."
+msgstr ""
 
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-card/submission-badges.tsx
 msgid "Add at least one website before posting."
@@ -324,7 +343,7 @@ msgid "Adjust dimensions while maintaining aspect ratio"
 msgstr "Ajustar dimensões mantendo a proporção"
 
 #: apps/postybirb-ui/src/components/shared/rating-input/rating-input.tsx
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Adult"
 msgstr "Adulto"
 
@@ -358,7 +377,7 @@ msgstr "Cartão de alias"
 msgid "All"
 msgstr "Todos"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "All files are marked ignored."
 msgstr "Todos os arquivos estão marcados para serem ignorados."
 
@@ -408,6 +427,10 @@ msgid "Allow PostyBirb to self-advertise at the end of descriptions"
 msgstr "Permitir que o PostyBirb se divulgue no final das descrições"
 
 #: libs/translations/src/lib/field-translations.ts
+msgid "Allow quote posts"
+msgstr ""
+
+#: libs/translations/src/lib/field-translations.ts
 msgid "Allow reblogging"
 msgstr "Permitir reblogs"
 
@@ -434,6 +457,8 @@ msgstr "e mais {remainingCount}"
 
 #: apps/postybirb-ui/src/components/website-login-views/philomena/philomena-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/prometheus/prometheus-login-view.tsx
+#: apps/postybirb-ui/src/components/website-login-views/tailspace/tailspace-login-view.tsx
+#: apps/postybirb-ui/src/components/website-login-views/yiff-party/yiff-party-login-view.tsx
 msgid "API Key"
 msgstr ""
 
@@ -461,17 +486,9 @@ msgstr "Hash de API do aplicativo"
 msgid "App API ID"
 msgstr "ID de API do aplicativo"
 
-#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
-msgid "App credentials saved"
-msgstr "Credenciais do aplicativo salvas"
-
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
 msgid "App Folder"
 msgstr "Pasta do aplicativo"
-
-#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
-msgid "App ID"
-msgstr "ID do aplicativo"
 
 #: apps/postybirb-ui/src/components/website-login-views/bluesky/bluesky-login-view.tsx
 msgid "App Password"
@@ -480,10 +497,6 @@ msgstr "Senha de aplicativo"
 #: apps/postybirb-ui/src/components/website-login-views/megalodon/megalodon-login-view.tsx
 msgid "App registered successfully"
 msgstr "Aplicativo registrado com sucesso"
-
-#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
-msgid "App Secret"
-msgstr "Segredo do aplicativo"
 
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
 msgid "App Server Port"
@@ -522,10 +535,18 @@ msgstr "Aplicado a {successCount, plural, one {# envio} other {# envios}}, com f
 msgid "Apply"
 msgstr "Aplicar"
 
+#: apps/postybirb-ui/src/components/website-login-views/yiff-party/yiff-party-login-view.tsx
+msgid "Apply for a Yiff Party artist API key"
+msgstr ""
+
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/actions/apply-template-action.tsx
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-section-header.tsx
 msgid "Apply template"
 msgstr "Aplicar modelo"
+
+#: apps/postybirb-ui/src/components/sections/submissions-section/file-submission-modal/submission-options.tsx
+msgid "Apply template title"
+msgstr ""
 
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/file-management/bulk-file-editor.tsx
 msgid "Apply to files"
@@ -554,10 +575,6 @@ msgstr "Tem certeza de que deseja excluir {0, plural, one {# envio} other {# env
 msgid "Are you sure you want to reset all remote connection settings to their defaults? This will clear the saved host URL and password."
 msgstr "Tem certeza de que deseja restaurar todas as configurações de conexão remota para os valores padrão? Isso apagará a URL e a senha salvas do servidor."
 
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Are you sure you want to watch this folder?"
-msgstr "Tem certeza de que deseja monitorar esta pasta?"
-
 #: libs/translations/src/lib/field-translations.ts
 msgid "Artist name"
 msgstr "Nome do artista"
@@ -583,7 +600,7 @@ msgstr "Tentativa {0}"
 msgid "Audience"
 msgstr "Público"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Audio"
 msgstr "Áudio"
 
@@ -600,7 +617,6 @@ msgstr "Código de autorização"
 msgid "Authorization URL generated"
 msgstr "URL de autorização gerada"
 
-#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/megalodon/megalodon-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/misskey/misskey-login-view.tsx
 msgid "Authorize"
@@ -622,10 +638,6 @@ msgstr "Automático"
 msgid "Automatically import files from watched folders on your computer. New files are picked up and turned into submissions."
 msgstr "Importe arquivos automaticamente de pastas monitoradas no seu computador. Novos arquivos são detectados e transformados em envios."
 
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Automatically import new files from specified folders"
-msgstr "Importar novos arquivos automaticamente das pastas especificadas"
-
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/layout-tour.tsx
 msgid "Automatically replace tags on a per-website basis. Useful when different sites use different names for the same tag."
 msgstr "Substitua tags automaticamente para cada site. Útil quando sites diferentes usam nomes diferentes para a mesma tag."
@@ -635,13 +647,20 @@ msgid "Automatically replace usernames on a per-website basis. Useful when the s
 msgstr "Substitua nomes de usuário automaticamente para cada site. Útil quando a mesma pessoa tem nomes de usuário diferentes em cada site."
 
 #: apps/postybirb-ui/src/components/onboarding-tour/mantine-tooltip.tsx
-#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/twitter/twitter-login-view.tsx
 msgid "Back"
 msgstr "Voltar"
 
 #: apps/postybirb-ui/src/components/layout/layout.tsx
 msgid "Back to list"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
+msgid "Bearer Token"
+msgstr ""
+
+#: libs/translations/src/lib/field-translations.ts
+msgid "Block Grok edit"
 msgstr ""
 
 #: libs/translations/src/lib/field-translations.ts
@@ -652,7 +671,7 @@ msgstr "Bloquear visitantes"
 msgid "Blog"
 msgstr "Blog"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Bluesky automatically converts GIFs to videos."
 msgstr "O Bluesky converte GIFs em vídeos automaticamente."
 
@@ -682,6 +701,7 @@ msgstr "Visualização de calendário"
 
 #: apps/postybirb-ui/src/components/confirm-action-modal/confirm-action-modal.tsx
 #: apps/postybirb-ui/src/components/drawers/custom-shortcuts-drawer/custom-shortcuts-drawer.tsx
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
 #: apps/postybirb-ui/src/components/drawers/schedule-drawer/schedule-editor-modal.tsx
 #: apps/postybirb-ui/src/components/sections/accounts-section/website-account-card.tsx
 #: apps/postybirb-ui/src/components/sections/accounts-section/website-account-card.tsx
@@ -769,6 +789,10 @@ msgstr "Verificando as unidades previstas"
 msgid "Checking..."
 msgstr "Verificando..."
 
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Choose a folder to watch. PostyBirb makes submissions from new files and leaves them where they are."
+msgstr ""
+
 #: apps/postybirb-ui/src/components/sections/accounts-section/accounts-content.tsx
 msgid "Choose an account from the list on the left"
 msgstr "Escolha uma conta na lista à esquerda"
@@ -778,6 +802,10 @@ msgctxt "template.picker-modal-header"
 msgid "Choose Templates"
 msgstr "Escolher modelos"
 
+#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
+msgid "Choose what to import"
+msgstr ""
+
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/post-preview-tour.tsx
 msgid "Choose What To Post"
 msgstr "Escolha o que publicar"
@@ -785,6 +813,10 @@ msgstr "Escolha o que publicar"
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/submission-edit-tour.tsx
 msgid "Choose which accounts to post to. Click to open the dropdown, then select individual accounts or entire website groups."
 msgstr "Escolha em quais contas publicar. Clique para abrir a lista e selecione contas individuais ou grupos inteiros de sites."
+
+#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
+msgid "Choose which file extensions to import. You can also read subfolders, ignore duplicates, or use a template for new submissions."
+msgstr ""
 
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/body/submission-edit-card-body.tsx
 msgid "Choose which submissions should be posted before this one."
@@ -812,10 +844,6 @@ msgstr "Limpar busca"
 msgid "Click \"Add account\" to create a new account for a website. You can have multiple accounts per website for posting to different profiles."
 msgstr "Clique em \"Adicionar conta\" para adicionar uma conta de um site. Você pode ter várias contas por site para publicar em perfis diferentes."
 
-#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
-msgid "Click below to start authorization. An Instagram login window will appear — log in and grant permissions. The code will be captured automatically."
-msgstr "Clique abaixo para iniciar a autorização. Uma janela de login do Instagram será aberta. Entre e conceda as permissões. O código será capturado automaticamente."
-
 #: apps/postybirb-ui/src/components/website-login-views/megalodon/megalodon-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/misskey/misskey-login-view.tsx
 msgid "Click here to authorize PostyBirb"
@@ -842,8 +870,8 @@ msgid "Click the link above, authorize the app, and copy the PIN code below"
 msgstr "Clique no link acima, autorize o aplicativo e cole o código PIN abaixo"
 
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
-msgid "Click to create a new file watcher. You'll then configure which folder to watch and what to do with new files."
-msgstr "Clique para criar um monitor de arquivos. Depois, escolha qual pasta monitorar e o que fazer com os novos arquivos."
+msgid "Click the plus button, then choose the folder you want PostyBirb to watch."
+msgstr ""
 
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/remote-settings-section.tsx
 msgid "Client"
@@ -920,10 +948,6 @@ msgstr "Concluído"
 msgid "Completed with errors"
 msgstr "Concluído com erros"
 
-#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
-msgid "Completing authorization..."
-msgstr "Concluindo autorização..."
-
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/remote-settings-section.tsx
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/remote-settings-section.tsx
 msgid "Configuration Error"
@@ -937,12 +961,7 @@ msgstr "Configurar chaves de API"
 msgid "Configure application preferences, manage your data, and customize your PostyBirb experience."
 msgstr "Configure as preferências do aplicativo, gerencie seus dados e personalize sua experiência com o PostyBirb."
 
-#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
-msgid "Configure Meta App"
-msgstr "Configurar aplicativo da Meta"
-
 #: apps/postybirb-ui/src/components/confirm-action-modal/confirm-action-modal.tsx
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
 msgid "Confirm"
 msgstr "Confirmar"
 
@@ -980,6 +999,10 @@ msgstr "Desfoque do conteúdo"
 msgid "Content warning"
 msgstr "Aviso de conteúdo"
 
+#: apps/postybirb-ui/src/components/sections/home-section/queue-control-card.tsx
+msgid "Controls queued and scheduled posts. Pausing does not interrupt posts already in progress."
+msgstr ""
+
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/tag-converters-tour.tsx
 msgid "Converter Card"
 msgstr "Cartão de conversor"
@@ -997,6 +1020,18 @@ msgstr "Copiado para a área de transferência"
 msgid "Copy"
 msgstr "Copiar"
 
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "Couldn't forget the file."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "Couldn't forget the files."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "Couldn't load import history."
+msgstr ""
+
 #: apps/postybirb-ui/src/components/drawers/converter-drawer/converter-drawer.tsx
 #: apps/postybirb-ui/src/components/drawers/custom-shortcuts-drawer/custom-shortcuts-drawer.tsx
 #: apps/postybirb-ui/src/components/drawers/tag-group-drawer/tag-group-drawer.tsx
@@ -1008,8 +1043,8 @@ msgid "Create"
 msgstr "Criar"
 
 #: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Create a file watcher to automatically import new files from a folder"
-msgstr "Crie um monitor de arquivos para importar novos arquivos de uma pasta automaticamente"
+msgid "Create a submission"
+msgstr ""
 
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/user-converters-tour.tsx
 msgid "Create Alias"
@@ -1034,14 +1069,6 @@ msgstr "Criar envios de arquivos"
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-section-header.tsx
 msgid "Create Message"
 msgstr "Criar mensagem"
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Create new file watcher"
-msgstr "Criar monitor de arquivos"
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Create new submission"
-msgstr "Criar envio"
 
 #: apps/postybirb-ui/src/components/sections/templates-section/templates-section.tsx
 #: apps/postybirb-ui/src/components/sections/templates-section/templates-section.tsx
@@ -1075,10 +1102,6 @@ msgstr "Crie um aplicativo do Telegram para obter api_id e api_hash"
 msgid "Create Template"
 msgstr "Criar modelo"
 
-#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
-msgid "Create Watcher"
-msgstr "Criar monitor"
-
 #: apps/postybirb-ui/src/utils/notifications.tsx
 msgid "Created successfully"
 msgstr "Criado com sucesso"
@@ -1090,6 +1113,10 @@ msgstr "Creative Commons"
 #: libs/translations/src/lib/field-translations.ts
 msgid "Creative Commons license"
 msgstr "Licença Creative Commons"
+
+#: apps/postybirb-ui/src/components/website-login-views/tailspace/tailspace-login-view.tsx
+msgid "Creator settings / PostyBirb integration"
+msgstr ""
 
 #: apps/postybirb-ui/src/components/shared/schedule-popover/cron-picker.tsx
 msgid "CRON Expression"
@@ -1174,15 +1201,15 @@ msgstr "Tour do painel"
 msgid "Data"
 msgstr "Dados"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Date {currentDate} is after maximum allowed date {maxDate}"
 msgstr "A data {currentDate} é posterior à data máxima permitida, {maxDate}"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Date {currentDate} is before minimum allowed date {minDate}"
 msgstr "A data {currentDate} é anterior à data mínima permitida, {minDate}"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Date {currentDate} is outside allowed range ({minDate} - {maxDate})"
 msgstr "A data {currentDate} está fora do intervalo permitido ({minDate} - {maxDate})"
 
@@ -1325,11 +1352,11 @@ msgstr "Descrição"
 msgid "Description Editor"
 msgstr "Editor de descrição"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Description length is greater then maximum ({currentLength} / {maxLength})"
 msgstr "A descrição excede o limite de caracteres ({currentLength} / {maxLength})"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Description length is lower then minimum ({currentLength} / {minLength})"
 msgstr "A descrição tem menos caracteres que o mínimo exigido ({currentLength} / {minLength})"
 
@@ -1337,7 +1364,7 @@ msgstr "A descrição tem menos caracteres que o mínimo exigido ({currentLength
 msgid "Description Settings"
 msgstr "Configurações de descrição"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Description shouldn't be empty"
 msgstr "A descrição não pode ficar vazia"
 
@@ -1415,6 +1442,10 @@ msgstr "Arraste ou use as teclas de seta para reordenar"
 msgid "Drag to reorder"
 msgstr "Arraste para reordenar"
 
+#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
+msgid "Drop a file into a watched folder and PostyBirb can turn it into a submission. The original file stays where it is."
+msgstr ""
+
 #: apps/postybirb-ui/src/components/sections/submissions-section/file-submission-modal/file-dropzone.tsx
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/file-management/file-uploader.tsx
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-section-header.tsx
@@ -1486,10 +1517,6 @@ msgstr "Cada modelo aparece como um cartão. Clique para selecioná-lo e abrir o
 msgid "Each unit is one file or message for one account. The same file going to three accounts counts as three units."
 msgstr "Cada unidade é um arquivo ou uma mensagem para uma conta. O mesmo arquivo enviado para três contas conta como três unidades."
 
-#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
-msgid "Each watcher card lets you pick a folder path, choose an import action, and optionally apply a template to imported files. Save your changes or delete the watcher using the buttons at the bottom."
-msgstr "Cada cartão de monitor permite escolher o caminho de uma pasta, definir uma ação de importação e, opcionalmente, aplicar um modelo aos arquivos importados. Salve as alterações ou exclua o monitor pelos botões na parte inferior."
-
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/accounts-tour.tsx
 msgid "Each website has its own card. Click the header to expand or collapse it. The badge shows how many accounts are logged in out of the total."
 msgstr "Cada site tem seu próprio cartão. Clique no cabeçalho para expandi-lo ou recolhê-lo. O indicador mostra quantas contas estão conectadas em relação ao total."
@@ -1522,10 +1549,6 @@ msgstr "Editar imagem"
 msgid "Edit tags"
 msgstr "Editar tags"
 
-#: apps/postybirb-ui/src/components/sections/submissions-section/file-submission-modal/file-preview.tsx
-msgid "Edit title"
-msgstr "Editar título"
-
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/actions/submission-edit-card-actions.tsx
 msgid "Editor Tour"
 msgstr "Tour do editor"
@@ -1550,10 +1573,22 @@ msgstr "Inglês"
 msgid "Ensure the IP is correct"
 msgstr "Verifique se o IP está correto"
 
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Enter a subfolder like exports/art. Don't use a full path or \"..\"."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
+msgid "Enter an Instagram bearer token for a Business or Creator account. This token will be stored and used for all Instagram features."
+msgstr ""
+
 #: apps/postybirb-ui/src/components/website-login-views/megalodon/megalodon-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/misskey/misskey-login-view.tsx
 msgid "Enter Instance URL"
 msgstr "Informe a URL da instância"
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Enter one file extension at a time, like png."
+msgstr ""
 
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/remote-settings-section.tsx
 msgid "Enter the host URL and password to connect to a remote PostyBirb instance."
@@ -1574,10 +1609,6 @@ msgstr "Informe a URL da sua instância do Misskey (por exemplo, \"misskey.io\" 
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-section-header.tsx
 msgid "Enter title..."
 msgstr "Digite o título..."
-
-#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
-msgid "Enter your app credentials"
-msgstr "Informe as credenciais do seu aplicativo"
 
 #: apps/postybirb-ui/src/components/website-login-views/twitter/twitter-login-view.tsx
 msgid "Enter your Twitter app credentials"
@@ -1621,7 +1652,7 @@ msgid "Explicit text"
 msgstr "Texto explícito"
 
 #: apps/postybirb-ui/src/components/shared/rating-input/rating-input.tsx
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Extreme"
 msgstr "Extremo"
 
@@ -1643,7 +1674,6 @@ msgstr "Falha ao aplicar opções do modelo"
 msgid "Failed to clear account data"
 msgstr "Falha ao apagar os dados da conta"
 
-#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/twitter/twitter-login-view.tsx
 msgid "Failed to complete authorization"
 msgstr "Falha ao concluir a autorização"
@@ -1686,11 +1716,14 @@ msgid "Failed to edit image"
 msgstr "Falha ao editar a imagem"
 
 #: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
+msgid "Failed to forget token"
+msgstr ""
+
 #: apps/postybirb-ui/src/components/website-login-views/twitter/twitter-login-view.tsx
 msgid "Failed to generate authorization URL"
 msgstr "Falha ao gerar a URL de autorização"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Failed to get user warnings. You can check your account manually"
 msgstr "Falha ao obter os avisos do usuário. Você pode verificar sua conta manualmente"
 
@@ -1702,6 +1735,10 @@ msgstr "Falha ao carregar o arquivo para edição."
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/file-management/file-actions.tsx
 msgid "Failed to load primary file for cropping."
 msgstr "Falha ao carregar o arquivo principal para recorte."
+
+#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
+msgid "Failed to log in to Instagram"
+msgstr ""
 
 #: apps/postybirb-ui/src/utils/notifications.tsx
 msgid "Failed to post submission"
@@ -1751,10 +1788,6 @@ msgstr "Falha ao enviar o código para iniciar a autenticação"
 msgid "Failed to store API keys"
 msgstr "Falha ao armazenar as chaves de API"
 
-#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
-msgid "Failed to store app credentials"
-msgstr "Falha ao armazenar as credenciais do aplicativo"
-
 #: apps/postybirb-ui/src/utils/notifications.tsx
 msgid "Failed to update"
 msgstr "Falha ao atualizar"
@@ -1767,11 +1800,11 @@ msgstr "Falha ao atualizar o nome do modelo"
 msgid "Failed to upload files"
 msgstr "Falha ao enviar os arquivos"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Failed to validate submission: {message}"
 msgstr "Falha ao validar o envio: {message}"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Failed to validate tags. Please check them manually"
 msgstr "Falha ao validar as tags. Verifique-as manualmente"
 
@@ -1800,13 +1833,17 @@ msgstr "Feminino"
 msgid "File"
 msgstr "Arquivo"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "File \"{fileName}\" has an unsupported aspect ratio for Instagram. Ratio must be between 3:4 and 1.91:1."
 msgstr "O arquivo \"{fileName}\" tem uma proporção não aceita pelo Instagram. A proporção deve estar entre 3:4 e 1,91:1."
 
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/submissions-tour.tsx
 msgid "File Dropzone"
 msgstr "Área para soltar arquivos"
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "File extensions to import"
+msgstr ""
 
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/submission-edit-tour.tsx
 msgid "File Management"
@@ -1840,19 +1877,7 @@ msgstr "Sucesso no monitor de arquivos"
 msgid "File Watchers"
 msgstr "Monitores de arquivos"
 
-#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
-msgid "File watchers monitor folders on your computer and automatically create submissions when new files appear. Great for streamlining your upload workflow."
-msgstr "Os monitores de arquivos acompanham pastas no seu computador e criam envios automaticamente quando surgem novos arquivos. Isso agiliza seu fluxo de publicação."
-
-#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
-msgid "File Watchers Overview"
-msgstr "Visão geral dos monitores de arquivos"
-
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "File Watchers Tour"
-msgstr "Tour dos monitores de arquivos"
-
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "File will be modified to support website requirements"
 msgstr "O arquivo será modificado para atender aos requisitos do site"
 
@@ -1925,12 +1950,33 @@ msgid "Folder"
 msgstr "Pasta"
 
 #: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Folder Contains Files"
-msgstr "A pasta contém arquivos"
+msgid "Folder to watch"
+msgstr ""
 
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Folder Path"
-msgstr "Caminho da pasta"
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "Forget"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "Forget {fileName}"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "Forget all"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "Forget all imported files?"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
+msgid "Forget Token"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "Forgetting files won't delete them or their submissions. This watcher may import them again."
+msgstr ""
 
 #: apps/postybirb-ui/src/components/error-boundary/specialized-error-boundaries.tsx
 msgid "Form Error"
@@ -1975,7 +2021,7 @@ msgid "Gender"
 msgstr "Gênero"
 
 #: apps/postybirb-ui/src/components/shared/rating-input/rating-input.tsx
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "General"
 msgstr "Livre"
 
@@ -2113,6 +2159,11 @@ msgstr "Formato de hora"
 msgid "Hours"
 msgstr "Horas"
 
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
+msgid "How file watchers work"
+msgstr ""
+
 #: apps/postybirb-ui/src/components/website-login-views/discord/discord-login-view.tsx
 msgctxt "discord.webhook-help"
 msgid "How to create a webhook"
@@ -2139,7 +2190,11 @@ msgctxt "override-default"
 msgid "Ignore default tags"
 msgstr "Ignorar tags padrão"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Ignore duplicate files"
+msgstr ""
+
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Image"
 msgstr "Imagem"
 
@@ -2156,10 +2211,6 @@ msgstr "Imagens, vídeos, áudios e arquivos de texto de até 100 MB"
 msgid "Import"
 msgstr "Importar"
 
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Import Action"
-msgstr "Ação de importação"
-
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/import-settings-section.tsx
 msgid "Import completed successfully!"
 msgstr "Importação concluída com sucesso!"
@@ -2171,6 +2222,11 @@ msgstr "Ocorreram erros na importação:"
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/import-settings-section.tsx
 msgid "Import from PostyBirb Plus"
 msgstr "Importar do PostyBirb Plus"
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "Import history"
+msgstr ""
 
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/import-settings-section.tsx
 msgid "Import your data from PostyBirb Plus. Select which types of data you want to import."
@@ -2222,6 +2278,10 @@ msgstr ""
 msgid "Instagram Authentication"
 msgstr "Autenticação no Instagram"
 
+#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
+msgid "Instagram token forgotten"
+msgstr ""
+
 #: apps/postybirb-ui/src/components/website-login-views/megalodon/megalodon-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/misskey/misskey-login-view.tsx
 msgid "Instance URL"
@@ -2235,18 +2295,18 @@ msgstr "Conteúdo publicitário"
 msgid "Invalid CRON expression"
 msgstr "Expressão CRON inválida"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Invalid date format: {value}. Expected ISO date string."
 msgstr "Formato de data inválido: {value}. Era esperada uma data no formato ISO."
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
+msgid "Invalid post URL to quote."
+msgstr ""
+
+#: libs/translations/src/lib/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Invalid post URL to reply to."
 msgstr "A URL da publicação à qual deseja responder é inválida."
-
-#. placeholder {0}: error.replace("Invalid quote post url", "")
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
-msgid "Invalid quote post URL: {0}"
-msgstr ""
 
 #. Bluesky login form
 #: apps/postybirb-ui/src/components/website-login-views/bluesky/bluesky-login-view.tsx
@@ -2258,7 +2318,7 @@ msgstr "URL inválida. O formato deve ser <0>https://bsky.app/</0>"
 msgid "Invalid url. Format should be <0>https://bsky.social/</0>"
 msgstr "URL inválida. O formato deve ser <0>https://bsky.social/</0>"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "It is recommended to add at least 10 general tags <0>( {generalTags} / 10 )</0>. See <1>tagging checklist</1>"
 msgstr "Recomenda-se adicionar pelo menos 10 tags gerais <0>( {generalTags} / 10 )</0>. Consulte a <1>lista de verificação de tags</1>"
 
@@ -2266,12 +2326,12 @@ msgstr "Recomenda-se adicionar pelo menos 10 tags gerais <0>( {generalTags} / 10
 msgid "It only applies to new submissions — existing ones are not changed."
 msgstr "Aplica-se apenas a novos envios. Os envios existentes não são alterados."
 
-#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/twitter/twitter-login-view.tsx
 msgid "Keep this secret and never share it publicly"
 msgstr "Mantenha este dado em segredo e nunca o compartilhe publicamente"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Keywords field limit reached ({currentLength} / {maxLength})"
 msgstr "Limite do campo de palavras-chave atingido ({currentLength} / {maxLength})"
 
@@ -2335,14 +2395,18 @@ msgstr "Lista seus próximos envios agendados com os horários previstos. Clique
 msgid "Lithuanian"
 msgstr "Lituano"
 
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "Loading import history"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
+msgid "Log In"
+msgstr ""
+
 #: apps/postybirb-ui/src/components/website-login-views/megalodon/megalodon-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/misskey/misskey-login-view.tsx
 msgid "Log in to different instance"
 msgstr "Entrar em outra instância"
-
-#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
-msgid "Log in to Instagram to grant access"
-msgstr "Entre no Instagram para conceder acesso"
 
 #: apps/postybirb-ui/src/components/sections/home-section/account-health-panel.tsx
 msgid "logged in"
@@ -2378,6 +2442,8 @@ msgid "Login Status Filter"
 msgstr "Filtro de status do login"
 
 #: apps/postybirb-ui/src/components/website-login-views/subscribe-star-adult/subscribe-star-adult-login-view.tsx
+#: apps/postybirb-ui/src/components/website-login-views/tailspace/tailspace-login-view.tsx
+#: apps/postybirb-ui/src/components/website-login-views/yiff-party/yiff-party-login-view.tsx
 msgid "Login verified"
 msgstr "Login verificado"
 
@@ -2394,9 +2460,13 @@ msgstr "Logs"
 msgid "Main navigation"
 msgstr ""
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Make sure that the default rating matches Bluesky Label Rating."
 msgstr "Verifique se a classificação padrão corresponde ao rótulo de classificação do Bluesky."
+
+#: libs/translations/src/lib/validation-translation.tsx
+msgid "Make sure that the default rating matches Twitter / X blur content field."
+msgstr ""
 
 #: libs/translations/src/lib/field-translations.ts
 msgid "Male"
@@ -2427,8 +2497,12 @@ msgstr "Marcada como lida"
 msgid "Mass Edit"
 msgstr "Edição em lote"
 
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Matching files in \"{folderName}\": {fileCount}"
+msgstr ""
+
 #: apps/postybirb-ui/src/components/shared/rating-input/rating-input.tsx
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Mature"
 msgstr "Maduro"
 
@@ -2569,6 +2643,10 @@ msgstr "Nenhuma opção padrão disponível"
 #: apps/postybirb-ui/src/components/sections/submissions-section/file-submission-modal/file-list.tsx
 msgid "No files added yet"
 msgstr "Nenhum arquivo adicionado ainda"
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "No files in import history."
+msgstr ""
 
 #: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
 msgid "No folder selected"
@@ -2773,10 +2851,6 @@ msgstr "Abrir o PostyBirb ao iniciar o computador"
 msgid "Open Twitter Authorization Page"
 msgstr "Abrir página de autorização do Twitter"
 
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "Optional template to apply to imported files"
-msgstr "Modelo opcional para aplicar aos arquivos importados"
-
 #: apps/postybirb-ui/src/components/shared/template-picker/template-picker-modal.tsx
 msgid "Options"
 msgstr "Opções"
@@ -2828,13 +2902,22 @@ msgstr "Colar da área de transferência"
 msgid "Paste image from clipboard (Ctrl+V)"
 msgstr "Colar imagem da área de transferência (Ctrl+V)"
 
+#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
+msgid "Paste the token with or without the Bearer prefix."
+msgstr ""
+
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/home-tour.tsx
 msgid "Pause or resume your post queue. When paused, no submissions will be sent until you resume."
 msgstr "Pause ou retome sua fila de publicações. Enquanto estiver pausada, nenhum envio será publicado até que você a retome."
 
 #: apps/postybirb-ui/src/components/sections/home-section/queue-control-card.tsx
+#: apps/postybirb-ui/src/components/sections/home-section/queue-control-card.tsx
 msgid "Pause Posting"
 msgstr "Pausar publicações"
+
+#: apps/postybirb-ui/src/components/sections/home-section/queue-control-card.tsx
+msgid "Pause Posting?"
+msgstr ""
 
 #: apps/postybirb-ui/src/components/drawers/schedule-drawer/schedule-calendar.tsx
 #: apps/postybirb-ui/src/components/drawers/schedule-drawer/schedule-calendar.tsx
@@ -2985,6 +3068,10 @@ msgstr "Ordem de publicação"
 msgid "Posting outcomes"
 msgstr "Resultados das publicações"
 
+#: apps/postybirb-ui/src/components/sections/home-section/queue-control-card.tsx
+msgid "Posting Queue"
+msgstr ""
+
 #: apps/postybirb-ui/src/components/sections/submissions-section/post-confirm-modal/bulk-post-preview-modal.tsx
 #: apps/postybirb-ui/src/components/sections/submissions-section/post-preview-modal/post-preview-modal.tsx
 msgid "Posting scope"
@@ -3005,10 +3092,18 @@ msgstr "Destinos de publicação"
 msgid "Posts {0}"
 msgstr "Será publicado {0}"
 
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "PostyBirb couldn't check these subfolders. You can still save your settings."
+msgstr ""
+
 #: apps/postybirb-ui/src/components/sections/submissions-section/post-confirm-modal/bulk-post-preview-modal.tsx
 #: apps/postybirb-ui/src/components/sections/submissions-section/post-preview-modal/post-preview-modal.tsx
 msgid "PostyBirb pauses posting for two minutes after startup so you can review queued posts. Submitting a post ends this grace period early."
 msgstr "O PostyBirb pausa as publicações por dois minutos após iniciar para que você possa revisar as publicações na fila. Enviar uma publicação encerra essa pausa antecipadamente."
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "PostyBirb skips these folders and everything inside them, even if they're included above."
+msgstr ""
 
 #: apps/postybirb-ui/src/components/website-login-views/discord/discord-login-view.tsx
 msgid "PostyBirb uses Discord webhooks to post content to your server. Make sure you have the necessary permissions to create webhooks in your target channel."
@@ -3051,7 +3146,6 @@ msgstr "Privacidade"
 msgid "Private"
 msgstr "Privado"
 
-#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/twitter/twitter-login-view.tsx
 msgid "Proceed to Authorization"
 msgstr "Prosseguir para a autorização"
@@ -3072,11 +3166,19 @@ msgstr "Fila"
 msgid "Queue Control"
 msgstr "Controle da fila"
 
+#: apps/postybirb-ui/src/components/shared/queue-paused-badge.tsx
+msgid "Queue paused"
+msgstr ""
+
 #: apps/postybirb-ui/src/components/sections/home-section/home-content.tsx
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-card/submission-badges.tsx
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-section-header.tsx
 msgid "Queued"
 msgstr "Na fila"
+
+#: apps/postybirb-ui/src/components/sections/home-section/queue-control-card.tsx
+msgid "Queued and scheduled posts will wait until you resume posting. Posts already in progress will continue."
+msgstr ""
 
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/home-tour.tsx
 msgid "Quick counts of your file and message submissions, plus how many are queued or scheduled. Click any card to navigate to that section."
@@ -3116,6 +3218,10 @@ msgstr "Lidas"
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/notifications-tour.tsx
 msgid "Read Status Filter"
 msgstr "Filtro de status de leitura"
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Read subfolders"
+msgstr ""
 
 #: apps/postybirb-ui/src/components/sections/submissions-section/post-preview-modal/post-preview-modal.tsx
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-card/submission-badges.tsx
@@ -3262,7 +3368,7 @@ msgstr "Republicar na próxima tentativa"
 msgid "Request critique"
 msgstr "Solicitar crítica"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Required"
 msgstr "Obrigatório"
 
@@ -3274,11 +3380,11 @@ msgstr "Obrigatório se a autenticação de dois fatores (2FA) estiver ativada."
 msgid "Required tag"
 msgstr "Tag obrigatória"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Requires at least {minLength} {minLength, plural, one {tag} other {tags}}"
 msgstr "É necessário adicionar pelo menos {minLength} {minLength, plural, one {tag} other {tags}}"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Requires at least {minSelected} {minSelected, plural, one {option selected} other {options selected}} ({currentSelected} / {minSelected})"
 msgstr "É necessário selecionar pelo menos {minSelected} {minSelected, plural, one {opção} other {opções}} ({currentSelected} / {minSelected})"
 
@@ -3323,6 +3429,7 @@ msgid "Restored successfully"
 msgstr "Restaurado com sucesso"
 
 #: apps/postybirb-ui/src/components/sections/home-section/queue-control-card.tsx
+#: apps/postybirb-ui/src/components/shared/queue-paused-badge.tsx
 msgid "Resume Posting"
 msgstr "Retomar publicações"
 
@@ -3344,6 +3451,10 @@ msgstr "Tentar novamente"
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/actions/submission-edit-card-actions.tsx
 msgid "Review and post"
 msgstr "Revisar e publicar"
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Review matching files"
+msgstr ""
 
 #: apps/postybirb-ui/src/components/sections/submissions-section/post-preview-modal/post-preview-modal.tsx
 msgid "Review post"
@@ -3390,6 +3501,8 @@ msgstr "Russo"
 #: apps/postybirb-ui/src/components/website-login-views/philomena/philomena-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/prometheus/prometheus-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/sofurry/sofurry-login-view.tsx
+#: apps/postybirb-ui/src/components/website-login-views/tailspace/tailspace-login-view.tsx
+#: apps/postybirb-ui/src/components/website-login-views/yiff-party/yiff-party-login-view.tsx
 msgid "Save"
 msgstr "Salvar"
 
@@ -3398,12 +3511,13 @@ msgid "Save API Keys"
 msgstr "Salvar chaves de API"
 
 #: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
 msgid "Save changes"
 msgstr "Salvar alterações"
 
-#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
-msgid "Save Credentials"
-msgstr "Salvar credenciais"
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Save settings"
+msgstr ""
 
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/layout-tour.tsx
 msgid "Save submission settings as reusable templates. Great for repeated posts with the same tags, description, or account selection."
@@ -3578,6 +3692,10 @@ msgstr "Selecione os itens a excluir"
 msgid "Select language"
 msgstr "Selecionar idioma"
 
+#: libs/translations/src/lib/validation-translation.tsx
+msgid "Select None on its own, or select one or more content labels."
+msgstr ""
+
 #: apps/postybirb-ui/src/components/shared/submission-picker/submission-picker.tsx
 msgid "Select submissions"
 msgstr "Selecionar envios"
@@ -3606,7 +3724,7 @@ msgstr "Selecione qual modelo usar para cada conta"
 msgid "Select..."
 msgstr "Selecione..."
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Selected option is invalid or missing"
 msgstr "A opção selecionada é inválida ou está ausente"
 
@@ -3688,7 +3806,7 @@ msgstr "Temas sexuais"
 msgid "Share on feed"
 msgstr "Compartilhar no feed"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Share on Feed is required to support posting multiple files."
 msgstr "É necessário ativar \"Compartilhar no feed\" para publicar vários arquivos."
 
@@ -3752,6 +3870,10 @@ msgstr "Pular"
 msgid "Skip Accounts"
 msgstr "Ignorar contas"
 
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Skip files that are identical to ones this watcher already imported."
+msgstr ""
+
 #: libs/translations/src/lib/field-translations.ts
 msgid "Software"
 msgstr "Software"
@@ -3771,6 +3893,10 @@ msgstr "Alguns arquivos foram rejeitados. Verifique o tipo e o tamanho dos arqui
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/account-selection/selected-accounts-forms.tsx
 msgid "Some posts failed"
 msgstr "Algumas publicações falharam"
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Some subfolders were skipped"
+msgstr ""
 
 #: apps/postybirb-ui/src/components/sections/submissions-section/post-confirm-modal/bulk-post-preview-modal.tsx
 msgid "Some submissions were skipped"
@@ -3848,9 +3974,9 @@ msgstr "Spoilers"
 msgid "Start Date"
 msgstr "Data de início"
 
-#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
-msgid "Start Instagram Authorization"
-msgstr "Iniciar autorização do Instagram"
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Start from the folder you chose, for example exports/art. Leave this blank to look in every subfolder except the ones you skip below."
+msgstr ""
 
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/appearance-settings-section.tsx
 msgid "Start of week"
@@ -3860,8 +3986,6 @@ msgstr "Início da semana"
 msgid "Start or schedule those submissions separately. This post waits until all their files and messages succeed; failed or cancelled work keeps it waiting. Avoid circular dependencies, where posts wait for each other."
 msgstr "Inicie ou agende esses envios separadamente. Esta publicação aguarda até que todos os arquivos e mensagens deles sejam publicados com sucesso; falhas ou cancelamentos mantêm a espera. Evite dependências circulares, em que publicações aguardam umas pelas outras."
 
-#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
-#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/twitter/twitter-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/twitter/twitter-login-view.tsx
 msgid "Start Over"
@@ -3879,6 +4003,10 @@ msgstr "Iniciar tour"
 msgid "Startup grace period"
 msgstr "Pausa inicial"
 
+#: apps/postybirb-ui/src/components/sections/home-section/queue-control-card.tsx
+msgid "Startup pause: posting resumes automatically in {startupCountdown}."
+msgstr ""
+
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
 msgid "Startup Settings"
 msgstr "Configurações de inicialização"
@@ -3886,6 +4014,14 @@ msgstr "Configurações de inicialização"
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/submissions-tour.tsx
 msgid "Status Filter"
 msgstr "Filtro de status"
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Subfolders to look in"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Subfolders to skip"
+msgstr ""
 
 #: apps/postybirb-ui/src/components/drawers/schedule-drawer/schedule-editor-modal.tsx
 msgid "Submission"
@@ -3933,7 +4069,7 @@ msgstr "Tipo de envio"
 msgid "Submission will be posted automatically"
 msgstr "O envio será publicado automaticamente"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Submission will be split into {expectedBatchesToCreate} different submissions with {maxBatchSize} {maxBatchSize, plural, one {file each} other {files each}}."
 msgstr "O envio será dividido em {expectedBatchesToCreate, plural, one {# envio} other {# envios}}, com {maxBatchSize, plural, one {# arquivo} other {# arquivos}} em cada um."
 
@@ -3976,12 +4112,15 @@ msgstr "Sucesso"
 msgid "Successfully connected to the remote host"
 msgstr "Conectado ao servidor remoto com sucesso"
 
-#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/megalodon/megalodon-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/misskey/misskey-login-view.tsx
 #: apps/postybirb-ui/src/components/website-login-views/twitter/twitter-login-view.tsx
 msgid "Successfully logged in as {loggedInAs}"
 msgstr "Login realizado com sucesso como {loggedInAs}"
+
+#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
+msgid "Successfully logged in as @{loggedInAs}"
+msgstr ""
 
 #. placeholder {0}: orderedSubmissions.length
 #: apps/postybirb-ui/src/components/shared/multi-scheduler-modal/multi-scheduler-modal.tsx
@@ -3992,7 +4131,7 @@ msgstr "{0, plural, one {# envio agendado com sucesso} other {# envios agendados
 msgid "Superseded"
 msgstr "Substituído"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Supports either a set of images, a single video, or a single GIF."
 msgstr "Aceita um conjunto de imagens, um único vídeo ou um único GIF."
 
@@ -4012,19 +4151,19 @@ msgstr "Região do sistema ({defaultLocaleHours}h)"
 msgid "System region ({defaultStartOfWeek})"
 msgstr "Região do sistema ({defaultStartOfWeek})"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Tag {tag} has {postCount} post(s). Tag may be invalid or low use"
 msgstr "A tag {tag} tem {postCount, plural, one {# publicação} other {# publicações}}. A tag pode ser inválida ou pouco usada"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Tag <0>{tag}</0> does not exist yet or is invalid."
 msgstr "A tag <0>{tag}</0> ainda não existe ou é inválida."
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Tag <0>{tag}</0> does not exist yet or is invalid. If you want to create a new tag, make a post with it, then go <1>here</1>, press edit and select tag category"
 msgstr "A tag <0>{tag}</0> ainda não existe ou é inválida. Para criar uma tag, faça uma publicação com ela. Depois, acesse <1>esta página</1>, clique em editar e selecione a categoria da tag"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Tag <0>{tag}</0> is invalid."
 msgstr "A tag <0>{tag}</0> é inválida."
 
@@ -4074,7 +4213,7 @@ msgstr "Tabela de grupos de tags"
 msgid "Tag Groups Tour"
 msgstr "Tour dos grupos de tags"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Tag limit reached ({currentLength} / {maxLength})"
 msgstr "Limite de tags atingido ({currentLength} / {maxLength})"
 
@@ -4095,7 +4234,7 @@ msgstr "tags"
 msgid "Tags"
 msgstr "Tags"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Tags longer than {maxLength} characters will be skipped"
 msgstr "Tags com mais de {maxLength, plural, one {# caractere} other {# caracteres}} serão ignoradas"
 
@@ -4103,11 +4242,11 @@ msgstr "Tags com mais de {maxLength, plural, one {# caractere} other {# caracter
 msgid "Tags Settings"
 msgstr "Configurações de tags"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Tags should not start with #"
 msgstr "As tags não devem começar com #"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Tags won't be inserted. Add tags shortcut or enable 'Insert tags at end'"
 msgstr "As tags não serão inseridas. Adicione o atalho de tags ou ative 'Inserir tags no final'"
 
@@ -4186,7 +4325,7 @@ msgstr "Tour dos modelos"
 msgid "Test Connection"
 msgstr "Testar conexão"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Text"
 msgstr "Texto"
 
@@ -4194,9 +4333,9 @@ msgstr "Texto"
 msgid "The calendar shows all your scheduled submissions. Switch between month, week, and day views. Click an event to reschedule or unschedule it. Drag events to move them to a different time."
 msgstr "O calendário mostra todos os seus envios agendados. Alterne entre as visualizações de mês, semana e dia. Clique em um evento para reagendá-lo ou remover o agendamento. Arraste eventos para mudar o horário."
 
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "The folder \"{folderName}\" contains {fileCount} files."
-msgstr "A pasta \"{folderName}\" contém {fileCount, plural, one {# arquivo} other {# arquivos}}."
+#: libs/translations/src/lib/validation-translation.tsx
+msgid "The files are added as pages at the end of the comic. Title, description and tags are not used."
+msgstr ""
 
 #: apps/postybirb-ui/src/components/error-boundary/specialized-error-boundaries.tsx
 msgid "The form encountered an error and couldn't be displayed properly."
@@ -4206,6 +4345,10 @@ msgstr "Ocorreu um erro no formulário e ele não pôde ser exibido corretamente
 msgid "The header shows the submission title and action buttons. Use the template button to apply saved settings, the send button to post, and the trash button to delete."
 msgstr "O cabeçalho mostra o título do envio e os botões de ação. Use o botão de modelo para aplicar configurações salvas, o botão de envio para publicar e o botão da lixeira para excluir."
 
+#: libs/translations/src/lib/validation-translation.tsx
+msgid "The inserted title, tags and shortcuts are counted too, open the description preview to see the full text."
+msgstr ""
+
 #: apps/postybirb-ui/src/components/website-login-views/adore34/adore34-login-view.tsx
 msgid "The key starts with adore_ak_ and is only shown once by Adore34."
 msgstr ""
@@ -4213,6 +4356,10 @@ msgstr ""
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-card/submission-badges.tsx
 msgid "The last post attempt was cancelled before it finished."
 msgstr "A última tentativa de publicação foi cancelada antes de ser concluída."
+
+#: apps/postybirb-ui/src/components/shared/queue-paused-badge.tsx
+msgid "The post queue is paused. Resuming allows all queued submissions to continue, not just this one. Uploads already running may still finish."
+msgstr ""
 
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/schedule-tour.tsx
 msgid "The schedule view lets you plan when your submissions will be posted. Drag submissions onto the calendar to schedule them, or click existing events to manage them."
@@ -4227,9 +4374,17 @@ msgstr "A atualização foi baixada e está pronta para instalar. Clique em \"Re
 msgid "Theme"
 msgstr "Tema"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
+msgid "These mentioned users don't exist: {mentionsList}"
+msgstr ""
+
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "These mentioned users don't exist: {mentionsList}. Ensure that their tag is correct (e.g. name.bsky.social instead of name.bluesky.social)"
 msgstr "Estes usuários mencionados não existem: {mentionsList}. Verifique se os nomes de usuário estão corretos (por exemplo, nome.bsky.social em vez de nome.bluesky.social)"
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
+msgid "This clears this watcher's entire import history. The files and submissions will stay where they are."
+msgstr ""
 
 #: apps/postybirb-ui/src/components/error-boundary/error-boundary.tsx
 msgid "This component encountered an error and couldn't render properly."
@@ -4265,6 +4420,10 @@ msgstr "Este é o seu painel inicial. Ele oferece uma visão rápida dos seus en
 
 #: apps/postybirb-ui/src/components/website-login-views/philomena/philomena-login-view.tsx
 msgid "This Philomena website requires an API key for posting. Generate one from your account settings and enter it below."
+msgstr ""
+
+#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
+msgid "This removes the token from PostyBirb. It does not revoke it at Meta."
 msgstr ""
 
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/schedule-tour.tsx
@@ -4321,17 +4480,25 @@ msgstr "Tempo gasto"
 msgid "Title"
 msgstr "Título"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: apps/postybirb-ui/src/components/sections/submissions-section/file-submission-modal/file-preview.tsx
+msgid "Title for {filename}"
+msgstr ""
+
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Title is too long and will be truncated"
 msgstr "O título é longo demais e será encurtado"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Title is too short"
 msgstr "O título é curto demais"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Title won't be inserted. Add title shortcut or enable 'Insert title at start'"
 msgstr "O título não será inserido. Adicione o atalho de título ou ative 'Inserir título no início'"
+
+#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
+msgid "To renew this Unified Login token, repeat Step 4: Generate and copy your token in the setup guide below. Paste the new access token into the Bearer Token field and click Log In."
+msgstr ""
 
 #: apps/postybirb-ui/src/components/drawers/schedule-drawer/schedule-calendar.tsx
 msgid "Today"
@@ -4341,7 +4508,7 @@ msgstr "Hoje"
 msgid "Toggle website visibility"
 msgstr "Alternar visibilidade dos sites"
 
-#. placeholder {0}: formatExpiry(tokenExpiry)
+#. placeholder {0}: new Date(tokenExpiry).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric', })
 #: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
 msgid "Token expires: {0}"
 msgstr "O token expira em: {0}"
@@ -4354,10 +4521,11 @@ msgstr "Token renovado com sucesso"
 msgid "Total"
 msgstr "Total"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Translation {id} not found"
 msgstr "Tradução {id} não encontrada"
 
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-history-dialog.tsx
 #: apps/postybirb-ui/src/components/error-boundary/error-boundary.tsx
 #: apps/postybirb-ui/src/components/error-boundary/error-boundary.tsx
 #: apps/postybirb-ui/src/components/error-boundary/specialized-error-boundaries.tsx
@@ -4403,16 +4571,17 @@ msgid "Unable to preview this post"
 msgstr "Não foi possível gerar a prévia desta publicação"
 
 #: apps/postybirb-ui/src/components/sections/home-section/queue-control-card.tsx
+#: apps/postybirb-ui/src/components/shared/queue-paused-badge.tsx
 msgid "Unable to update posting status."
 msgstr "Não foi possível atualizar o status das publicações."
 
 #: apps/postybirb-ui/src/components/shared/description-editor/custom-blocks/website-only-selector.tsx
 #: apps/postybirb-ui/src/components/shared/description-editor/extensions/username-shortcut.tsx
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Unknown"
 msgstr "Desconhecido"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Unknown choice"
 msgstr "Escolha desconhecida"
 
@@ -4448,19 +4617,19 @@ msgstr "Remover agendamento"
 msgid "Unscheduled Submissions"
 msgstr "Envios não agendados"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Unsupported file type {fileExtension}. Please provide fallback text."
 msgstr "Tipo de arquivo não suportado: {fileExtension}. Forneça um texto substituto."
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Unsupported file type {mimeType}"
 msgstr "Tipo de arquivo não suportado: {mimeType}"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Unsupported rating: {ratingLabel}"
 msgstr "Classificação não suportada: {ratingLabel}"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Unsupported submission type: {fileTypeString}"
 msgstr "Tipo de envio não suportado: {fileTypeString}"
 
@@ -4507,10 +4676,6 @@ msgstr "Atualizar chaves de API"
 msgid "Update available"
 msgstr "Atualização disponível"
 
-#: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
-msgid "Update Credentials"
-msgstr "Atualizar credenciais"
-
 #: apps/postybirb-ui/src/components/update-button/update-modal.tsx
 msgid "Update Error"
 msgstr "Erro na atualização"
@@ -4546,6 +4711,10 @@ msgstr "Enviar miniatura"
 msgid "URL"
 msgstr "URL"
 
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "Use a template for each new submission (optional)."
+msgstr ""
+
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/account-selection/form/fields/description-field.tsx
 msgid "Use custom description"
 msgstr "Usar descrição personalizada"
@@ -4553,6 +4722,10 @@ msgstr "Usar descrição personalizada"
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/account-selection/account-default-template-modal.tsx
 msgid "Use the template you are currently editing as the default"
 msgstr "Usar como padrão o modelo que você está editando"
+
+#: apps/postybirb-ui/src/components/sections/submissions-section/file-submission-modal/submission-options.tsx
+msgid "Use the template's default title instead of each file's title."
+msgstr ""
 
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/account-selection/form/account-default-template-inline.tsx
 msgid "Use this"
@@ -4623,6 +4796,10 @@ msgstr "Tour dos aliases de nomes de usuário"
 msgid "Username or Email"
 msgstr "Nome de usuário ou e-mail"
 
+#: apps/postybirb-ui/src/components/website-components/twitter-unofficial/twitter-unofficial-website-warning.tsx
+msgid "Using this twitter implementation may lead to your account suspension or ban because twitter does not allow external tools to access its unofficial api. Developers of PostyBirb are not responsible for any harm done to or by your account. Use at your own risk."
+msgstr ""
+
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-card/submission-badges.tsx
 msgid "Validating"
 msgstr "Validando"
@@ -4640,7 +4817,7 @@ msgstr "Problemas de validação"
 msgid "Validation warnings"
 msgstr "Avisos de validação"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Video"
 msgstr "Vídeo"
 
@@ -4730,10 +4907,6 @@ msgstr "avisos"
 msgid "Warnings"
 msgstr "Avisos"
 
-#: apps/postybirb-ui/src/components/onboarding-tour/tours/file-watchers-tour.tsx
-msgid "Watcher Settings"
-msgstr "Configurações do monitor"
-
 #: libs/translations/src/lib/field-translations.ts
 msgid "Watermark"
 msgstr "Marca d'água"
@@ -4746,11 +4919,11 @@ msgstr "Ocorreu um erro inesperado. Tente atualizar a página."
 msgid "Website Cards"
 msgstr "Cartões de sites"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Website has a dedicated tags field. Remove tags shortcut or disable 'Insert tags at end'"
 msgstr "O site tem um campo específico para tags. Remova o atalho de tags ou desative 'Inserir tags no final'"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Website has a dedicated title field. Remove title shortcut or disable 'Insert title at start'"
 msgstr "O site tem um campo específico para título. Remova o atalho de título ou desative 'Inserir título no início'"
 
@@ -4791,10 +4964,6 @@ msgstr "Semanalmente"
 msgid "Welcome to PostyBirb!"
 msgstr "Boas-vindas ao PostyBirb!"
 
-#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
-msgid "What to do when new files are detected"
-msgstr "O que fazer quando novos arquivos forem detectados"
-
 #: apps/postybirb-ui/src/components/update-button/update-modal.tsx
 msgid "What's New"
 msgstr "Novidades"
@@ -4814,6 +4983,10 @@ msgstr "Ao selecionar um modelo, suas configurações aparecem aqui. Configure t
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/submission-edit-tour.tsx
 msgid "When Dependencies Are Ready"
 msgstr "Quando as dependências estão prontas"
+
+#: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
+msgid "When PostyBirb imports a file"
+msgstr ""
 
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/account-selection/account-default-template-modal.tsx
 msgid "When you create a new file submission, the option for this account will be pre-filled using the values from the template you choose here."
@@ -4854,6 +5027,10 @@ msgstr "Escreva a descrição da sua publicação com texto formatado. Digite @ 
 msgid "You agree to comply with all applicable laws, terms of service, and policies of any third party platforms you connect to or interact with through this application. Do not use this software to infringe intellectual property rights, violate privacy, or circumvent platform rules."
 msgstr "Você concorda em cumprir todas as leis aplicáveis, os termos de serviço e as políticas das plataformas de terceiros às quais se conectar ou com as quais interagir por meio deste aplicativo. Não use este software para infringir direitos de propriedade intelectual, violar a privacidade ou contornar regras das plataformas."
 
+#: libs/translations/src/lib/validation-translation.tsx
+msgid "You can no longer add pages to this comic. Log in to Tailspace again to refresh the list."
+msgstr ""
+
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/layout-tour.tsx
 msgid "You can restart this tour anytime from here. Also look for the ? buttons on each page — they provide a guided tour of that specific section."
 msgstr "Você pode reiniciar este tour a qualquer momento por aqui. Procure também os botões ? em cada página, que oferecem um tour guiado da seção correspondente."
@@ -4862,7 +5039,7 @@ msgstr "Você pode reiniciar este tour a qualquer momento por aqui. Procure tamb
 msgid "You have existing API keys. You can modify them above or proceed to the next step."
 msgstr "Você já tem chaves de API salvas. Altere-as acima ou prossiga para a próxima etapa."
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "You have recent {negativeOrNeutral} feedback: {feedback}, you can view it<0>here</0>"
 msgstr "Você recebeu uma avaliação {negativeOrNeutral, select, negative {negativa} neutral {neutra} other {{negativeOrNeutral}}} recentemente: {feedback}. Veja <0>aqui</0>"
 

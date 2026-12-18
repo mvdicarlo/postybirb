@@ -17,7 +17,6 @@ export * from './patreon-submission-part-transformer';
 export * from './philomena-submission-part-transformer';
 export * from './picarto-submission-part-transformer';
 export * from './piczel-submission-part-transformer';
-export * from './pillowfort-submission-part-transformer';
 export * from './pixiv-submission-part-transformer';
 export * from './sofurry-submission-part-transformer';
 export * from './subscribe-star-submission-part-transformer';

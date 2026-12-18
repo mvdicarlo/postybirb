@@ -2,12 +2,34 @@ import { DirectoryWatcherImportAction } from '../../enums/directory-watcher-impo
 import { IEntity } from '../database/entity.interface';
 import { ISubmission, SubmissionId } from '../submission/submission.interface';
 
+export const DEFAULT_DIRECTORY_WATCHER_EXTENSIONS = [
+  'png',
+  'jpeg',
+  'jpg',
+  'gif',
+] as const;
+
+export const DEFAULT_DIRECTORY_WATCHER_EXCLUDED_FOLDERS = [
+  'processing',
+  'completed',
+  'failed',
+] as const;
+
+export interface DirectoryWatcherFilters {
+  allowList: string[];
+  includeSubfolders: boolean;
+  folderAllowList: string[];
+  folderExcludeList: string[];
+}
+
 /**
  * Defines an entity that reads in files to the app from a folder.
  * @interface IDirectoryWatcher
  * @extends {IEntity}
  */
-export interface IDirectoryWatcher extends IEntity {
+export interface IDirectoryWatcher extends IEntity, DirectoryWatcherFilters {
+  importDuplicateFiles: boolean;
+
   /**
    * The path that is read for file ingestion.
    * @type {string|undefined}

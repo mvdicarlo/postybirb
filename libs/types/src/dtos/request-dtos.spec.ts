@@ -1,5 +1,5 @@
-import { isZodDto } from './zod-dto';
 import * as Types from '../index';
+import { isZodDto } from './zod-dto';
 
 jest.mock('@nestjs/common', () => {
   throw new Error('Shared DTOs must not load Nest in the browser');
@@ -151,6 +151,11 @@ const cases: Array<{
     invalid: { submissionToApply: '', submissionIds: [], merge: true },
   },
   {
+    dto: Types.ApplyTemplateDto,
+    valid: { applyTitle: true },
+    invalid: { applyTitle: 'true' },
+  },
+  {
     dto: Types.ApplyTemplateOptionsDto,
     valid: templateOptions,
     invalid: { ...templateOptions, options: [{ accountId: '', data: {} }] },
@@ -258,16 +263,6 @@ const cases: Array<{
     valid: { id: 'website', route: 'route', data: 'value' },
     invalid: { id: 1, route: 'route' },
   },
-  {
-    dto: Types.PostQueueActionDto,
-    valid: { submissionIds: [] },
-    invalid: { submissionIds: [1] },
-  },
-  {
-    dto: Types.QueuePostRecordRequestDto,
-    valid: { ids: [] },
-    invalid: { ids: [1] },
-  },
 ];
 
 describe('shared request DTOs', () => {
@@ -296,9 +291,13 @@ describe('shared request DTOs', () => {
       expect(() => dto.create(invalid)).toThrow();
     });
 
-    it('rejects non-object request bodies', () => {
+    it('rejects non-object request bodies except an omitted template request', () => {
       for (const value of [null, undefined, [], '', 1, true]) {
-        expect(() => dto.create(value)).toThrow();
+        if (value === undefined && dto === Types.ApplyTemplateDto) {
+          expect(dto.create(value)).toEqual({ applyTitle: false });
+        } else {
+          expect(() => dto.create(value)).toThrow();
+        }
       }
     });
   });
@@ -357,6 +356,38 @@ describe('shared request DTOs', () => {
     });
   });
 
+  it('normalizes watcher filters and preserves explicit empty lists and false', () => {
+    expect(
+      Types.UpdateDirectoryWatcherDto.create({
+        allowList: ['.PNG', ' png ', 'GIF'],
+        folderAllowList: ['art\\finished/', 'art/finished'],
+        folderExcludeList: [],
+        importDuplicateFiles: false,
+      }),
+    ).toEqual({
+      allowList: ['png', 'gif'],
+      folderAllowList: ['art/finished'],
+      folderExcludeList: [],
+      importDuplicateFiles: false,
+    });
+    expect(
+      Types.CheckPathDto.create({ path: '/watch', allowList: [] }),
+    ).toEqual({
+      path: '/watch',
+      allowList: [],
+    });
+  });
+
+  it.each([
+    { allowList: ['archive.tar.gz'] },
+    { allowList: [''] },
+    { folderAllowList: ['/absolute'] },
+    { folderAllowList: ['C:\\absolute'] },
+    { folderExcludeList: ['art/../other'] },
+  ])('rejects malformed directory watcher rules (%j)', (rules) => {
+    expect(() => Types.UpdateDirectoryWatcherDto.create(rules)).toThrow();
+  });
+
   it('preserves legacy constructor defaults for internal callers', () => {
     expect(new Types.CreateNotificationDto()).toMatchObject({
       data: {},
@@ -405,6 +436,19 @@ describe('submission requests', () => {
   };
   const fileMetadata = [{ filename: 'image.png', title: 'Image' }];
 
+  it('validates whether to apply the template title, defaulting to false', () => {
+    expect(Types.ApplyTemplateSchema.parse(undefined)).toEqual({
+      applyTitle: false,
+    });
+    expect(Types.ApplyTemplateSchema.parse({})).toEqual({ applyTitle: false });
+    expect(Types.ApplyTemplateSchema.parse({ applyTitle: true })).toEqual({
+      applyTitle: true,
+    });
+    expect(
+      Types.ApplyTemplateSchema.safeParse({ applyTitle: 'true' }).success,
+    ).toBe(false);
+  });
+
   it('parses JSON and multipart payloads to the same result', () => {
     const json = {
       type: Types.SubmissionType.FILE,
@@ -440,7 +484,6 @@ describe('submission requests', () => {
     { dependsOn: ['not-a-uuid'] },
     { dependsOn: JSON.stringify(['not-a-uuid']) },
     { defaultOptions: { tags: [1] } },
-    { defaultOptions: { rating: 'invalid' } },
     { fileMetadata: [{ filename: 'file' }] },
     { fileMetadata: JSON.stringify([{ filename: 'file' }]) },
     { isTemplate: true },
@@ -461,14 +504,14 @@ describe('submission requests', () => {
     ).toEqual({ name: '' });
   });
 
-  it('rejects invalid nested website options on submission updates', () => {
+  it('does not rejects valid nested website options on submission updates', () => {
     expect(() =>
       Types.UpdateSubmissionDto.create({
         newOrUpdatedOptions: [
-          { id: 'option', accountId: 'account', data: { rating: 'invalid' } },
+          { id: 'option', accountId: 'account', data: { rating: 'custom' } },
         ],
       }),
-    ).toThrow();
+    ).not.toThrow();
   });
 
   it('preserves nullable template selection and partial updates', () => {

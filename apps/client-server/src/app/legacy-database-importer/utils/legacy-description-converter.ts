@@ -71,7 +71,6 @@ const USERNAME_SHORTCUT_MAP: Record<string, string> = {
   mb: 'manebooru',
   ng: 'newgrounds',
   pa: 'patreon',
-  pf: 'pillowfort',
   ptv: 'picarto',
   pz: 'piczel',
   sf: 'sofurry',

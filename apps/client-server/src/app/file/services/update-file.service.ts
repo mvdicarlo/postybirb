@@ -22,6 +22,7 @@ import { htmlToText } from 'html-to-text';
 import * as mammoth from 'mammoth';
 import { parse } from 'path';
 import { promisify } from 'util';
+import WordExtractor from 'word-extractor';
 import { SharpInstanceManager } from '../../image-processing/sharp-instance-manager';
 import { MulterFileInfo } from '../models/multer-file-info';
 import { MediaUtils } from '../utils/media.util';
@@ -208,10 +209,7 @@ export class UpdateFileService {
               size: altFileText.length,
             })
             .where(
-              eq(
-                this.fileBufferRepository.table.id,
-                submissionFile.altFile?.id ?? '',
-              ),
+              eq(this.fileBufferRepository.table.id, submissionFile.altFileId),
             );
           await ctx
             .getDb()
@@ -233,10 +231,16 @@ export class UpdateFileService {
     if (
       file.mimetype ===
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
-      file.originalname.endsWith('.docx')
+      file.originalname.toLowerCase().endsWith('.docx')
     ) {
       this.logger.info('[Mutation] Updating Alt File for Text Document: DOCX');
       altText = (await mammoth.extractRawText({ buffer: buf })).value;
+    } else if (
+      file.mimetype === 'application/msword' ||
+      file.originalname.toLowerCase().endsWith('.doc')
+    ) {
+      this.logger.info('[Mutation] Updating Alt File for Text Document: DOC');
+      altText = (await new WordExtractor().extract(buf)).getBody();
     }
 
     if (
