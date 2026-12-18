@@ -1,5 +1,5 @@
 import { DescriptionField{{#if supportsTags}}{{else}}, TagField {{/if}} } from '@postybirb/form-builder';
-import { DescriptionType, DescriptionValue{{#if supportsTags}}{{else}}, TagValue{{/if}} } from '@postybirb/types';
+import { DescriptionType, DefaultTagValue, DescriptionValue{{#if supportsTags}}{{else}}, TagValue{{/if}} } from '@postybirb/types';
 import { BaseWebsiteOptions } from '../../../models/base-website-options';
 
 export class {{pascalWebsiteName}}MessageSubmission extends BaseWebsiteOptions {
@@ -11,6 +11,6 @@ export class {{pascalWebsiteName}}MessageSubmission extends BaseWebsiteOptions {
   {{else}}
 
   @TagField({ hidden: true })
-  declare tags: TagValue;
+  declare tags: TagValue = DefaultTagValue();
   {{/if}}
 }

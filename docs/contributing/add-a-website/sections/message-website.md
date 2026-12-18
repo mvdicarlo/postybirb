@@ -6,14 +6,14 @@ implement the `MessageWebsite<T>` interface.
 ## Sample
 
 ```ts
-class FooMessageSubmission implements IWebsiteFormFields {
-  @TextField({ label: 'title', required: true, row: 0, col: 1 })
+class FooMessageSubmission extends BaseWebsiteOptions {
+  @TitleField({ required: true })
   declare title: string;
 
-  @DescriptionField({ row: 3, col: 1 })
+  @DescriptionField({ descriptionType: DescriptionType.HTML })
   declare description: DescriptionValue;
 
-  @RatingField({ required: true, row: 0, col: 0 })
+  @RatingField({ required: true })
   declare rating: SubmissionRating;
 }
 
@@ -25,20 +25,24 @@ class FooMessageSubmission implements IWebsiteFormFields {
 export default class Foo extends Website<FooAccountData> implements MessageWebsite<FooMessageSubmission> {
   protected BASE_URL = 'https://foo.net';
 
-  createFileModel(): FooMessageSubmission {
+  createMessageModel(): FooMessageSubmission {
     return new FooMessageSubmission();
   }
 
-  calculateImageResize(file: ISubmissionFile): ImageResizeProps | undefined {
-    return undefined;
+  async onPostMessageSubmission(
+    postData: PostData<FooMessageSubmission>,
+    cancellationToken: CancellationToken,
+  ): Promise<PostResponse> {
+    cancellationToken.throwIfAborted();
+    // Build and send the message post here
   }
 
-  onPostFileSubmission(postData: PostData<FileSubmission, FooMessageSubmission>, files: PostingFile[], batchIndex: number, cancellationToken: CancellableToken): Promise<PostResponse> {
-    throw new Error('Method not implemented.');
-  }
+  async onValidateMessageSubmission(
+    postData: PostData<FooMessageSubmission>,
+  ): Promise<SimpleValidationResult> {
+    const validator = this.createValidator<FooMessageSubmission>();
 
-  async onValidateFileSubmission(postData: PostData<MessageSubmission, FooMessageSubmission>): Promise<SimpleValidationResult> {
-    // Stub
+    return validator.result;
   }
 }
 ```
@@ -64,8 +68,8 @@ the injection of account specific data if needed or convenient on form data crea
 #### onPostMessageSubmission
 
 This is where the actual logic to submit a submission to any particular website is.
-This section will be better filled once a standard pattern has been written across
-multiple website implementations.
+Check `cancellationToken.throwIfAborted()` inside loops, and return results via
+`PostResponse.fromWebsite(this)` (e.g. `.withSourceUrl(url)`, `.withException(error)`).
 
 #### onValidateMessageSubmission
 
