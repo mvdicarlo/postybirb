@@ -260,4 +260,6 @@ export interface ValidationMessages {
     minWidth: number;
     minHeight: number;
   };
+
+  'validation.file.megalodon.invalid-reply-url': object;
 }
