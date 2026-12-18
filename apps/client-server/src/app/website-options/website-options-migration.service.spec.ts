@@ -1,30 +1,30 @@
 import {
-    Account,
-    AccountRepository,
-    clearDatabase,
-    getDatabase,
-    Submission,
-    SubmissionRepository,
-    WebsiteOptionsRepository,
-    WebsiteOptionsSchema,
+  Account,
+  AccountRepository,
+  clearDatabase,
+  getDatabase,
+  Submission,
+  SubmissionRepository,
+  WebsiteOptionsRepository,
+  WebsiteOptionsSchema,
 } from '@postybirb/database';
 import {
-    IWebsiteFormFields,
-    NULL_ACCOUNT_ID,
-    SubmissionType,
+  IWebsiteFormFields,
+  NULL_ACCOUNT_ID,
+  SubmissionType,
 } from '@postybirb/types';
 import { eq, sql } from 'drizzle-orm';
 import { SubmissionEventPublisher } from '../submission/submission-event.publisher';
 import {
-    getWebsiteOptionsMigrations,
-    MigrateWebsiteOptions,
+  getWebsiteOptionsMigrations,
+  MigrateWebsiteOptions,
 } from '../websites/decorators/migrate-website-options.decorator';
 import { BlueskyFileSubmission } from '../websites/implementations/bluesky/models/bluesky-file-submission';
 import { BlueskyMessageSubmission } from '../websites/implementations/bluesky/models/bluesky-message-submission';
 import { TestFileSubmission } from '../websites/implementations/test/models/test-file-submission';
 import {
-    WebsiteOptionsModelDefinition,
-    WebsiteRegistryService,
+  WebsiteOptionsModelDefinition,
+  WebsiteRegistryService,
 } from '../websites/website-registry.service';
 import { WebsiteOptionsMigrationService } from './website-options-migration.service';
 
@@ -249,12 +249,12 @@ describe('Website option migrations', () => {
     for (const { type } of definitions) {
       for (const labelRating of ['', 'sexual', 'nudity', 'porn']) {
         expect(fixture.read(`${type}-${labelRating}`)).toMatchObject({
-          migrationVersion: 2,
+          migrationVersion: 3,
           data: { labelRating: [labelRating], title: 'Keep me' },
         });
       }
       expect(fixture.read(`${type}-array`)).toMatchObject({
-        migrationVersion: 2,
+        migrationVersion: 3,
         data: { labelRating: ['porn', 'graphic-media'] },
       });
       expect(fixture.read(`${type}-missing`).data).toEqual({});

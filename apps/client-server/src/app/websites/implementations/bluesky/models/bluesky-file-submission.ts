@@ -1,6 +1,7 @@
 import {
   BooleanField,
   DescriptionField,
+  RatingField,
   SelectField,
   TagField,
   TextField,
@@ -9,6 +10,7 @@ import {
   DefaultTagValue,
   DescriptionType,
   DescriptionValue,
+  SubmissionRating,
   TagValue,
 } from '@postybirb/types';
 import { sql } from 'drizzle-orm';
@@ -63,8 +65,22 @@ export enum BlueskyWhoCanReply {
       return { ...raw, labelRating: [raw.labelRating] };
     },
   },
+  {
+    version: 3,
+    name: 'Reset rating to use default part value',
+    where: ({ data }) => sql`json_type(${data}, '$.rating') = 'text'`,
+    migrate({ rating: _, ...raw }) {
+      return { ...raw };
+    },
+  },
 ])
 export class BlueskyFileSubmission extends BaseWebsiteOptions {
+  @RatingField({
+    required: false,
+    hidden: true,
+  })
+  declare rating: SubmissionRating;
+
   @DescriptionField({
     descriptionType: DescriptionType.CUSTOM,
     maxDescriptionLength: Infinity, // Custom length calculation is handled by validation logic

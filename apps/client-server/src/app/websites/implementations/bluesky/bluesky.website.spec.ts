@@ -78,7 +78,6 @@ describe('Bluesky content labels', () => {
   );
 
   it.each<{ labels: BlueskyFileSubmission['labelRating'] }>([
-    { labels: [''] },
     { labels: ['sexual', 'nudity', 'porn', 'graphic-media'] },
   ])(
     'accepts explicit labels $labels without rating warnings',
@@ -89,6 +88,18 @@ describe('Bluesky content labels', () => {
       });
     },
   );
+
+  it('warns when only None is selected for a non-general rating', async () => {
+    // The default fixture uses SubmissionRating.ADULT, so selecting only
+    // None risks posting unlabeled adult content and must warn.
+    const result = await validate(postData(['']));
+    expect(result.errors).toEqual([]);
+    expect(result.warnings).toContainEqual({
+      id: 'validation.file.bluesky.rating-matches-default',
+      values: {},
+      field: 'labelRating',
+    });
+  });
 
   it('rejects None combined with content labels', async () => {
     const result = await validate(postData(['', 'sexual']));
