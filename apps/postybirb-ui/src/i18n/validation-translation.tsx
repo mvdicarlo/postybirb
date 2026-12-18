@@ -517,10 +517,6 @@ export const TranslationMessages: TranslationsMap = {
       </Trans>
     );
   },
-
-  'validation.file.megalodon.invalid-reply-url': () => (
-    <Trans>Invalid post URL to reply to.</Trans>
-  ),
 };
 
 export function ValidationTranslation({

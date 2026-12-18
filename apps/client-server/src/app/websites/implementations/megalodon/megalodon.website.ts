@@ -489,8 +489,8 @@ export abstract class MegalodonWebsite
     const url = postData.options.replyToUrl;
     if (url?.trim() && !this.getReplyStatusId(url)) {
       validator.error(
-        'validation.file.megalodon.invalid-reply-url',
-        {},
+        'validation.replyurl.invalid-reply-url',
+        { error: '' },
         'replyToUrl',
       );
     }
