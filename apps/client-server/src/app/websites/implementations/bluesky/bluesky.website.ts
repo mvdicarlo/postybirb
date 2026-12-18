@@ -30,7 +30,6 @@ import {
   PostData,
   PostResponse,
   SimpleValidationResult,
-  SubmissionRating,
 } from '@postybirb/types';
 import {
   calculateImageResize,
@@ -231,9 +230,12 @@ export default class Bluesky
     reply: ReplyRef | null,
   ) {
     let labels: $Typed<ComAtprotoLabelDefs.SelfLabels> | undefined;
-    if (postData.options.labelRating) {
+    const contentLabels = postData.options.labelRating.filter(
+      (label) => label !== '',
+    );
+    if (contentLabels.length) {
       labels = {
-        values: [{ val: postData.options.labelRating }],
+        values: contentLabels.map((val) => ({ val })),
         $type: 'com.atproto.label.defs#selfLabels',
       };
     }
@@ -307,7 +309,7 @@ export default class Bluesky
       }
 
       if (!postData.options.allowQuotePosts) {
-       await this.createPostgate(agent, postResult.uri);
+        await this.createPostgate(agent, postResult.uri);
       }
 
       const response =
@@ -330,7 +332,7 @@ export default class Bluesky
   ): Promise<SimpleValidationResult> {
     const validator = this.createValidator<BlueskyFileSubmission>();
 
-    this.validateRating(postData, validator);
+    this.validateContentLabels(postData, validator);
     await this.validateDescription(postData, validator);
     this.validateReplyToUrl(postData, validator);
     await this.validateQuotePostUrl(postData, validator);
@@ -367,34 +369,36 @@ export default class Bluesky
 
     await this.validateDescription(postData, validator);
     this.validateReplyToUrl(postData, validator);
-    this.validateRating(postData, validator);
+    this.validateContentLabels(postData, validator);
     await this.validateQuotePostUrl(postData, validator);
 
     return validator.result;
   }
 
-  private validateRating(
+  private validateContentLabels(
     postData: PostData<BlueskyMessageSubmission | BlueskyFileSubmission>,
     validator: SubmissionValidator<
       BlueskyMessageSubmission | BlueskyFileSubmission
     >,
   ) {
-    // Since bluesky rating is not mapped as other sited do
-    // we should add warning, so users will not post unlabeled images
-    const { rating } = postData.options;
-    if (rating) {
-      // Dont really want to make warning for undefined rating
-      // This is handled by default part validator
-      if (
-        !postData.options.labelRating &&
-        rating !== SubmissionRating.GENERAL
-      ) {
-        validator.warning(
-          'validation.file.bluesky.rating-matches-default',
-          {},
+    const { labelRating } = postData.options;
+    if (!Array.isArray(labelRating)) {
+      if (labelRating != null) {
+        validator.error(
+          'validation.select-field.invalid-option',
+          { invalidOptions: [String(labelRating)] },
           'labelRating',
         );
       }
+      return;
+    }
+
+    if (labelRating.includes('') && labelRating.length > 1) {
+      validator.error(
+        'validation.bluesky.content-labels.none-exclusive',
+        {},
+        'labelRating',
+      );
     }
   }
 
@@ -635,11 +639,11 @@ export default class Bluesky
         const altText = file.metadata.altText || '';
         await this.checkVideoUploadLimits(agent);
         const ref = await this.uploadVideo(agent, file);
-        return { 
+        return {
           video: ref,
           alt: altText,
           $type: 'app.bsky.embed.video',
-          aspectRatio: { width: file.width, height: file.height }
+          aspectRatio: { width: file.width, height: file.height },
         };
       }
     }

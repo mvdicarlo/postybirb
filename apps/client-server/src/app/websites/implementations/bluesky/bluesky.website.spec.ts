@@ -1,9 +1,141 @@
-import { Account } from '@postybirb/database';
+import { AtpAgent } from '@atproto/api';
+import { Account, Submission } from '@postybirb/database';
 import { PlatformService } from '@postybirb/platform';
+import { PostData, SubmissionRating, SubmissionType } from '@postybirb/types';
 import { setTimeout as delay } from 'timers/promises';
+import {
+  validateSelectFieldMinSelected,
+  validateSelectFieldValidOptions,
+} from '../../../validation/validators/select-field-validators';
+import {
+  FieldValidator,
+  ValidatorParams,
+} from '../../../validation/validators/validator.type';
 import Bluesky from './bluesky.website';
+import { BlueskyFileSubmission } from './models/bluesky-file-submission';
 
 jest.mock('timers/promises', () => ({ setTimeout: jest.fn() }));
+
+describe('Bluesky content labels', () => {
+  let website: Bluesky;
+
+  beforeEach(() => {
+    website = new Bluesky(
+      new Account({ id: 'bluesky-account', website: 'bluesky' }),
+      {} as PlatformService,
+    );
+  });
+
+  function postData(
+    labelRating: BlueskyFileSubmission['labelRating'] | undefined,
+    type = SubmissionType.MESSAGE,
+  ): PostData<BlueskyFileSubmission> {
+    return {
+      submission: Object.assign(new Submission({ type }), { files: [] }),
+      options: Object.assign(new BlueskyFileSubmission(), {
+        rating: SubmissionRating.ADULT,
+        labelRating,
+        description: JSON.stringify({ text: 'Test post', links: [] }),
+        tags: [],
+      }),
+    };
+  }
+
+  async function validate(data: PostData<BlueskyFileSubmission>) {
+    const validator = new FieldValidator([], []);
+    const params: Pick<
+      ValidatorParams,
+      'data' | 'validator' | 'mergedWebsiteOptions'
+    > = {
+      data,
+      validator,
+      mergedWebsiteOptions: new BlueskyFileSubmission(),
+    };
+    await validateSelectFieldMinSelected(params as ValidatorParams);
+    await validateSelectFieldValidOptions(params as ValidatorParams);
+    const result =
+      data.submission.type === SubmissionType.FILE
+        ? await website.onValidateFileSubmission(data)
+        : await website.onValidateMessageSubmission(data);
+    return {
+      errors: [...validator.result.errors, ...result.errors],
+      warnings: [...validator.result.warnings, ...result.warnings],
+    };
+  }
+
+  it.each([SubmissionType.FILE, SubmissionType.MESSAGE])(
+    'requires an explicit selection for %s submissions regardless of the default rating',
+    async (type) => {
+      for (const labels of [undefined, []]) {
+        const result = await validate(postData(labels, type));
+        expect(result.errors).toContainEqual({
+          id: 'validation.select-field.min-selected',
+          values: { minSelected: 1, currentSelected: 0 },
+          field: 'labelRating',
+        });
+      }
+    },
+  );
+
+  it.each<{ labels: BlueskyFileSubmission['labelRating'] }>([
+    { labels: [''] },
+    { labels: ['sexual', 'nudity', 'porn', 'graphic-media'] },
+  ])(
+    'accepts explicit labels $labels without rating warnings',
+    async ({ labels }) => {
+      expect(await validate(postData(labels))).toEqual({
+        errors: [],
+        warnings: [],
+      });
+    },
+  );
+
+  it('rejects None combined with content labels', async () => {
+    const result = await validate(postData(['', 'sexual']));
+    expect(result.errors).toContainEqual({
+      id: 'validation.bluesky.content-labels.none-exclusive',
+      values: {},
+      field: 'labelRating',
+    });
+  });
+
+  it.each([
+    {
+      selected: ['sexual', 'nudity', 'porn', 'graphic-media'],
+      sent: ['sexual', 'nudity', 'porn', 'graphic-media'],
+    },
+    { selected: [''], sent: undefined },
+  ] as const)(
+    'posts the selected self-labels ($selected)',
+    async ({ selected, sent }) => {
+      const agent = new AtpAgent({ service: 'https://example.invalid' });
+      jest.spyOn(agent, 'hasSession', 'get').mockReturnValue(true);
+      const post = jest.spyOn(agent, 'post').mockResolvedValue({
+        uri: 'at://did:plc:test/app.bsky.feed.post/test',
+        cid: 'test',
+      });
+      website['agent'] = agent;
+
+      await website['createPost'](
+        postData([...selected]),
+        website['getLoggedInAgent'](),
+        undefined,
+        null,
+      );
+
+      expect(post).toHaveBeenCalledWith(
+        expect.objectContaining({
+          labels: sent
+            ? {
+                $type: 'com.atproto.label.defs#selfLabels',
+                values: sent.map((val) => ({ val })),
+              }
+            : undefined,
+        }),
+      );
+    },
+  );
+});
 
 describe('Bluesky video processing', () => {
   let website: Bluesky;
@@ -12,29 +144,39 @@ describe('Bluesky video processing', () => {
 
   beforeEach(() => {
     jest.useFakeTimers();
-    jest.mocked(delay).mockImplementation((milliseconds, value, options) =>
-      new Promise((resolve, reject) => {
-        const signal = options?.signal;
-        if (!signal) {
-          throw new Error('Expected polling delay to receive an abort signal');
-        }
-        const onAbort = () => {
-          clearTimeout(timer);
-          reject(signal.reason);
-        };
-        const timer = setTimeout(() => {
-          signal.removeEventListener('abort', onAbort);
-          resolve(value);
-        }, milliseconds);
-        signal.addEventListener('abort', onAbort, { once: true });
-      }));
-    website = new Bluesky(new Account({ id: 'bluesky-account', website: 'bluesky' }), {} as PlatformService);
+    jest.mocked(delay).mockImplementation(
+      (milliseconds, value, options) =>
+        new Promise((resolve, reject) => {
+          const signal = options?.signal;
+          if (!signal) {
+            throw new Error(
+              'Expected polling delay to receive an abort signal',
+            );
+          }
+          const onAbort = () => {
+            clearTimeout(timer);
+            reject(signal.reason);
+          };
+          const timer = setTimeout(() => {
+            signal.removeEventListener('abort', onAbort);
+            resolve(value);
+          }, milliseconds);
+          signal.addEventListener('abort', onAbort, { once: true });
+        }),
+    );
+    website = new Bluesky(
+      new Account({ id: 'bluesky-account', website: 'bluesky' }),
+      {} as PlatformService,
+    );
     jest.spyOn(website['logger'], 'debug').mockImplementation(() => undefined);
     jest.spyOn(website['logger'], 'error').mockImplementation(() => undefined);
     fetchMock = jest.spyOn(globalThis, 'fetch');
-    poll = () => (website as unknown as {
-      waitForVideoProcessing(jobId: string): Promise<unknown>;
-    }).waitForVideoProcessing('video-job');
+    poll = () =>
+      (
+        website as unknown as {
+          waitForVideoProcessing(jobId: string): Promise<unknown>;
+        }
+      ).waitForVideoProcessing('video-job');
   });
 
   afterEach(() => {
@@ -43,7 +185,10 @@ describe('Bluesky video processing', () => {
   });
 
   function respond(jobStatus: Record<string, unknown>) {
-    fetchMock.mockResolvedValue({ status: 200, json: async () => ({ jobStatus }) });
+    fetchMock.mockResolvedValue({
+      status: 200,
+      json: async () => ({ jobStatus }),
+    });
   }
 
   it('returns the processed blob and clears the timeout', async () => {
@@ -56,19 +201,27 @@ describe('Bluesky video processing', () => {
   });
 
   it.each([
-    [{ state: 'JOB_STATE_FAILED', message: 'Processing rejected' }, 'Video processing failed: Processing rejected'],
+    [
+      { state: 'JOB_STATE_FAILED', message: 'Processing rejected' },
+      'Video processing failed: Processing rejected',
+    ],
     [{ state: 'JOB_STATE_COMPLETED' }, 'No blob ref after video processing'],
-  ])('preserves terminal errors and clears the timeout (%j)', async (jobStatus, message) => {
-    respond(jobStatus as Record<string, unknown>);
-    const result = expect(poll()).rejects.toThrow(message as string);
-    await jest.advanceTimersByTimeAsync(4000);
-    await result;
-    expect(jest.getTimerCount()).toBe(0);
-  });
+  ])(
+    'preserves terminal errors and clears the timeout (%j)',
+    async (jobStatus, message) => {
+      respond(jobStatus as Record<string, unknown>);
+      const result = expect(poll()).rejects.toThrow(message as string);
+      await jest.advanceTimersByTimeAsync(4000);
+      await result;
+      expect(jest.getTimerCount()).toBe(0);
+    },
+  );
 
   it('stops a perpetually processing job after fifteen minutes', async () => {
     respond({ state: 'JOB_STATE_PROCESSING' });
-    const result = expect(poll()).rejects.toThrow('Bluesky video processing timed out after 15 minutes');
+    const result = expect(poll()).rejects.toThrow(
+      'Bluesky video processing timed out after 15 minutes',
+    );
     await jest.advanceTimersByTimeAsync(15 * 60 * 1000);
     await result;
     const calls = fetchMock.mock.calls.length;
@@ -78,24 +231,35 @@ describe('Bluesky video processing', () => {
     expect(fetchMock).toHaveBeenCalledTimes(calls);
   });
 
-  it.each(['headers', 'body'])('aborts a status request stalled on %s', async (stage) => {
-    let signal: AbortSignal | undefined;
-    fetchMock.mockImplementation((_url, options?: RequestInit) => {
-      const requestSignal = options?.signal;
-      if (!requestSignal) {
-        throw new Error('Expected status request to receive an abort signal');
-      }
-      signal = requestSignal;
-      const stalled = new Promise((_resolve, reject) => {
-        requestSignal.addEventListener('abort', () => reject(requestSignal.reason), { once: true });
+  it.each(['headers', 'body'])(
+    'aborts a status request stalled on %s',
+    async (stage) => {
+      let signal: AbortSignal | undefined;
+      fetchMock.mockImplementation((_url, options?: RequestInit) => {
+        const requestSignal = options?.signal;
+        if (!requestSignal) {
+          throw new Error('Expected status request to receive an abort signal');
+        }
+        signal = requestSignal;
+        const stalled = new Promise((_resolve, reject) => {
+          requestSignal.addEventListener(
+            'abort',
+            () => reject(requestSignal.reason),
+            { once: true },
+          );
+        });
+        return stage === 'headers'
+          ? stalled
+          : Promise.resolve({ status: 200, json: () => stalled });
       });
-      return stage === 'headers' ? stalled : Promise.resolve({ status: 200, json: () => stalled });
-    });
-    const result = expect(poll()).rejects.toThrow('Bluesky video processing timed out after 15 minutes');
-    await jest.advanceTimersByTimeAsync(15 * 60 * 1000);
-    await result;
-    expect(signal?.aborted).toBe(true);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(jest.getTimerCount()).toBe(0);
-  });
+      const result = expect(poll()).rejects.toThrow(
+        'Bluesky video processing timed out after 15 minutes',
+      );
+      await jest.advanceTimersByTimeAsync(15 * 60 * 1000);
+      await result;
+      expect(signal?.aborted).toBe(true);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(jest.getTimerCount()).toBe(0);
+    },
+  );
 });

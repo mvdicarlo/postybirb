@@ -29,7 +29,7 @@ export class BlueskySubmissionPartTransformer extends BaseSubmissionPartTransfor
       description: this.convertDescription(legacyData.description),
       rating: this.convertRating(legacyData.rating),
       contentWarning: this.convertContentWarning(legacyData.spoilerText),
-      labelRating: legacyData.label_rating ?? '',
+      labelRating: [legacyData.label_rating ?? ''],
       replyToUrl: legacyData.replyToUrl,
       whoCanReplyConfigurable,
       whoCanReplyGlobal,
