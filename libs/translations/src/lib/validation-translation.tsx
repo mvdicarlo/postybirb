@@ -585,18 +585,6 @@ export const TranslationMessages = {
     );
   },
 
-  'validation.tags.furaffinity2.keywords-max-length': (props: {
-    currentLength: number;
-    maxLength: number;
-  }) => {
-    const { maxLength, currentLength } = props;
-    return (
-      <Trans>
-        Keywords field limit reached ({currentLength} / {maxLength})
-      </Trans>
-    );
-  },
-
   'validation.file.tailspace.comic-unavailable': () => (
     <Trans>
       You can no longer add pages to this comic. Log in to Tailspace again to
