@@ -205,6 +205,8 @@ export interface ValidationMessages {
 
   'validation.bluesky.content-labels.none-exclusive': object;
 
+  'validation.file.bluesky.rating-matches-default': object;
+
   'validation.file.bluesky.invalid-quote-url': { error: string };
 
   'validation.description.bluesky.invalid-mentions': { mentions: string[] };
