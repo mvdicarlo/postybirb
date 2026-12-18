@@ -43,6 +43,14 @@ export class PostingController {
     );
   }
 
+  @Get('status')
+  @ApiOkResponse({
+    description: 'Get posting status and the remaining startup pause.',
+  })
+  getStatus() {
+    return this.service.getPostingStatus();
+  }
+
   @Get('is-paused')
   @ApiOkResponse({ description: 'Get if posting is paused.' })
   async isPaused() {

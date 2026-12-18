@@ -350,6 +350,10 @@ export const TranslationMessages: TranslationsMap = {
     </Trans>
   ),
 
+  'validation.bluesky.content-labels.none-exclusive': () => (
+    <Trans>Select None on its own, or select one or more content labels.</Trans>
+  ),
+
   'validation.description.bluesky.invalid-mentions': ({ mentions }) => {
     const mentionsList = mentions.join(', ');
     return (
@@ -513,6 +517,10 @@ export const TranslationMessages: TranslationsMap = {
       </Trans>
     );
   },
+
+  'validation.file.megalodon.invalid-reply-url': () => (
+    <Trans>Invalid post URL to reply to.</Trans>
+  ),
 };
 
 export function ValidationTranslation({

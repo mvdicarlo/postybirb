@@ -1,6 +1,7 @@
 import {
   GetIncompleteWorkDto,
   IPost,
+  IPostingStatus,
   IUnitOfWork,
   SubmissionId,
   UnitOfWorkId,
@@ -63,6 +64,10 @@ class PostingApi {
       evictions,
       targets,
     });
+  }
+
+  getStatus() {
+    return this.client.get<IPostingStatus>('status');
   }
 
   isPaused() {

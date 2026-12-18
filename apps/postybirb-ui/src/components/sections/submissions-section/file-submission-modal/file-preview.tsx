@@ -2,29 +2,28 @@
  * FilePreview - File preview card with thumbnail and title editing.
  */
 
-import { Trans } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import {
-    ActionIcon,
-    Card,
-    Flex,
-    Group,
-    Image,
-    Text,
-    TextInput,
-    ThemeIcon,
-    Tooltip,
+  ActionIcon,
+  Card,
+  Flex,
+  Group,
+  Image,
+  Text,
+  TextInput,
+  ThemeIcon,
+  Tooltip,
 } from '@mantine/core';
 import { FileWithPath } from '@mantine/dropzone';
 import { FileType } from '@postybirb/types';
 import { getFileType } from '@postybirb/utils/file-type';
 import {
-    IconDeviceAudioTape,
-    IconPencil,
-    IconPhoto,
-    IconPhotoEdit,
-    IconTextCaption,
-    IconTrash,
-    IconVideo,
+  IconDeviceAudioTape,
+  IconPhoto,
+  IconPhotoEdit,
+  IconTextCaption,
+  IconTrash,
+  IconVideo,
 } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import './file-submission-modal.css';
@@ -48,10 +47,15 @@ export function FilePreview({
   onTitleChange,
 }: FilePreviewProps) {
   const { file, title } = item;
+  const { name: filename } = file;
+  const { t } = useLingui();
   const type = getFileType(file.name);
-  const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [editedTitle, setEditedTitle] = useState(title);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    setEditedTitle(title);
+  }, [title]);
 
   // Generate thumbnail on mount
   useEffect(() => {
@@ -124,19 +128,18 @@ export function FilePreview({
 
   const handleTitleSave = useCallback(() => {
     onTitleChange(file, editedTitle);
-    setIsEditingTitle(false);
   }, [file, editedTitle, onTitleChange]);
 
   const handleTitleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
+    (e: React.KeyboardEvent<HTMLInputElement>) => {
       if (e.key === 'Enter') {
-        handleTitleSave();
-      } else if (e.key === 'Escape') {
+        e.currentTarget.blur();
+      } else if (e.key === 'Escape' && editedTitle !== title) {
+        e.stopPropagation();
         setEditedTitle(title);
-        setIsEditingTitle(false);
       }
     },
-    [handleTitleSave, title],
+    [editedTitle, title],
   );
 
   return (
@@ -144,35 +147,20 @@ export function FilePreview({
       <Flex align="center" gap="sm">
         {preview}
         <div className="postybirb__file_preview_content">
-          {isEditingTitle ? (
-            <TextInput
-              size="xs"
-              value={editedTitle}
-              onChange={(e) => setEditedTitle(e.target.value)}
-              onBlur={handleTitleSave}
-              onKeyDown={handleTitleKeyDown}
-              autoFocus
-            />
-          ) : (
-            <Text size="sm" lineClamp={1} fw={500}>
-              {title}
-            </Text>
-          )}
+          <TextInput
+            aria-label={t`Title for ${filename}`}
+            size="xs"
+            value={editedTitle}
+            onChange={(e) => setEditedTitle(e.target.value)}
+            onBlur={handleTitleSave}
+            onKeyDown={handleTitleKeyDown}
+          />
           <Text size="xs" c="dimmed" lineClamp={1}>
             {/* eslint-disable-next-line lingui/no-unlocalized-strings */}
             {(file.size / 1024 / 1024).toFixed(2)} MB • {type}
           </Text>
         </div>
         <Group gap={4} wrap="nowrap">
-          <Tooltip label={<Trans>Edit title</Trans>} withArrow position="top">
-            <ActionIcon
-              size="sm"
-              variant="subtle"
-              onClick={() => setIsEditingTitle(true)}
-            >
-              <IconPencil size={14} />
-            </ActionIcon>
-          </Tooltip>
           {type === FileType.IMAGE && !file.type.includes('gif') && onEdit && (
             <Tooltip label={<Trans>Edit image</Trans>} withArrow position="top">
               <ActionIcon

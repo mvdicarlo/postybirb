@@ -231,9 +231,12 @@ export default class Bluesky
     reply: ReplyRef | null,
   ) {
     let labels: $Typed<ComAtprotoLabelDefs.SelfLabels> | undefined;
-    if (postData.options.labelRating) {
+    const contentLabels = postData.options.labelRating.filter(
+      (label) => label !== '',
+    );
+    if (contentLabels.length) {
       labels = {
-        values: [{ val: postData.options.labelRating }],
+        values: contentLabels.map((val) => ({ val })),
         $type: 'com.atproto.label.defs#selfLabels',
       };
     }
@@ -283,7 +286,7 @@ export default class Bluesky
     return postResult;
   }
 
-  private createPostResponse(
+  private async createPostResponse(
     postResult: { uri: string },
     profile: AppBskyActorGetProfile.Response,
     postData: PostData<BlueskyMessageSubmission | BlueskyFileSubmission>,
@@ -298,7 +301,7 @@ export default class Bluesky
 
       // After the post has been made, check to see if we need to set a ThreadGate; these are the options to control who can reply to your post, and need additional calls
       if (postData.options.whoCanReplyGlobal) {
-        this.createThreadgate(
+        await this.createThreadgate(
           agent,
           postResult.uri,
           postData.options.whoCanReplyGlobal,
@@ -307,7 +310,7 @@ export default class Bluesky
       }
 
       if (!postData.options.allowQuotePosts) {
-        this.createPostgate(agent, postResult.uri);
+        await this.createPostgate(agent, postResult.uri);
       }
 
       const response =
@@ -330,7 +333,7 @@ export default class Bluesky
   ): Promise<SimpleValidationResult> {
     const validator = this.createValidator<BlueskyFileSubmission>();
 
-    this.validateRating(postData, validator);
+    this.validateContentLabels(postData, validator);
     await this.validateDescription(postData, validator);
     this.validateReplyToUrl(postData, validator);
     await this.validateQuotePostUrl(postData, validator);
@@ -367,34 +370,53 @@ export default class Bluesky
 
     await this.validateDescription(postData, validator);
     this.validateReplyToUrl(postData, validator);
-    this.validateRating(postData, validator);
+    this.validateContentLabels(postData, validator);
     await this.validateQuotePostUrl(postData, validator);
 
     return validator.result;
   }
 
-  private validateRating(
+  private validateContentLabels(
     postData: PostData<BlueskyMessageSubmission | BlueskyFileSubmission>,
     validator: SubmissionValidator<
       BlueskyMessageSubmission | BlueskyFileSubmission
     >,
   ) {
-    // Since bluesky rating is not mapped as other sites do
-    // we should add warning, so users will not post unlabeled images
-    const { rating } = postData.options;
-    if (rating) {
-      // Dont really want to make warning for undefined rating
-      // This is handled by default part validator
-      if (
-        !postData.options.labelRating &&
-        rating !== SubmissionRating.GENERAL
-      ) {
-        validator.warning(
-          'validation.file.bluesky.rating-matches-default',
-          {},
+    const { labelRating } = postData.options;
+    if (!Array.isArray(labelRating)) {
+      if (labelRating != null) {
+        validator.error(
+          'validation.select-field.invalid-option',
+          { invalidOptions: [String(labelRating)] },
           'labelRating',
         );
       }
+      return;
+    }
+
+    // Since bluesky rating is not mapped as other sites do
+    // we should add warning, so users will not post unlabeled images
+    // 
+    // Also we don't really want to make warning for undefined rating
+    // because it is handled by default part validator
+    if (
+      postData.options.rating !== SubmissionRating.GENERAL &&
+      labelRating.length === 1 &&
+      labelRating[0] === ''
+    ) {
+      validator.warning(
+        'validation.file.bluesky.rating-matches-default',
+        {},
+        'labelRating',
+      );
+    }
+
+    if (labelRating.includes('') && labelRating.length > 1) {
+      validator.error(
+        'validation.bluesky.content-labels.none-exclusive',
+        {},
+        'labelRating',
+      );
     }
   }
 
@@ -544,7 +566,7 @@ export default class Bluesky
     return counts;
   }
 
-  private createThreadgate(
+  private async createThreadgate(
     agent: LoggedInAgent,
     postUri: string,
     whoCanReplyGlobal: NonNullable<BlueskyFileSubmission['whoCanReplyGlobal']>,
@@ -580,14 +602,14 @@ export default class Bluesky
       }
     }
 
-    agent.app.bsky.feed.threadgate.create(
+    await agent.app.bsky.feed.threadgate.create(
       { repo: agent.session.did, rkey: new AtUri(postUri).rkey },
       { post: postUri, createdAt: new Date().toISOString(), allow },
     );
   }
 
-  private createPostgate(agent: LoggedInAgent, postUri: string) {
-    agent.app.bsky.feed.postgate.create(
+  private async createPostgate(agent: LoggedInAgent, postUri: string) {
+    await agent.app.bsky.feed.postgate.create(
       { repo: agent.session.did, rkey: new AtUri(postUri).rkey },
       {
         post: postUri,
@@ -633,13 +655,13 @@ export default class Bluesky
       ) {
         // Only IMAGE file type left is a GIF
         const altText = file.metadata.altText || '';
-        this.checkVideoUploadLimits(agent);
+        await this.checkVideoUploadLimits(agent);
         const ref = await this.uploadVideo(agent, file);
-        return { 
+        return {
           video: ref,
           alt: altText,
           $type: 'app.bsky.embed.video',
-          aspectRatio: { width: file.width, height: file.height }
+          aspectRatio: { width: file.width, height: file.height },
         };
       }
     }

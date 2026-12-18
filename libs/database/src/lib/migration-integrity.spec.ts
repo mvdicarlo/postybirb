@@ -151,6 +151,68 @@ function newDatabase(): Database.Database {
 }
 
 describe('migration integrity', () => {
+  it('preserves existing watcher settings and starts with empty import history', () => {
+    const sqlite = newDatabase();
+    try {
+      const migrations = loadMigrations();
+      const upgrade = migrations.findIndex((m) =>
+        m.sql.join('\n').includes('CREATE TABLE `directory-watcher-file`'),
+      );
+      expect(upgrade).toBeGreaterThan(0);
+      applyMigrations(sqlite, migrations.slice(0, upgrade));
+      seedRow(sqlite, 'directory-watcher', {
+        id: 'old',
+        path: '/original',
+        templateId: null,
+        importAction: 'NEW_SUBMISSION',
+      });
+      seedRow(sqlite, 'directory-watcher', {
+        id: 'unconfigured',
+        path: null,
+        templateId: null,
+        importAction: 'NEW_SUBMISSION',
+      });
+      applyMigrations(sqlite, migrations.slice(upgrade));
+      sqlite
+        .prepare(
+          'INSERT INTO "directory-watcher" (id, createdAt, updatedAt, path) VALUES (?, ?, ?, ?)',
+        )
+        .run('new', 'now', 'now', '/new');
+
+      const fields =
+        'path, importAction, allowList, importDuplicateFiles, includeSubfolders, folderAllowList, folderExcludeList';
+      const read = sqlite.prepare(
+        `SELECT ${fields} FROM "directory-watcher" WHERE id = ?`,
+      );
+      const oldWatcher = {
+        path: '/original',
+        importAction: 'NEW_SUBMISSION',
+        allowList: '["png","jpeg","jpg","gif"]',
+        importDuplicateFiles: 0,
+        includeSubfolders: 0,
+        folderAllowList: '[]',
+        folderExcludeList: '["processing","completed","failed"]',
+      };
+      expect(read.get('old')).toEqual(oldWatcher);
+      expect(read.get('new')).toEqual({
+        ...oldWatcher,
+        path: '/new',
+      });
+      expect(read.get('unconfigured')).toEqual({
+        ...oldWatcher,
+        path: null,
+      });
+      expect(countRows(sqlite, 'directory-watcher-file')).toBe(0);
+      expect(
+        sqlite
+          .prepare('SELECT * FROM "directory-watcher" WHERE id = ?')
+          .get('old'),
+      ).not.toHaveProperty('legacyBackfillPath');
+    } finally {
+      sqlite.close();
+    }
+  });
+
   it('preserves account-rooted data across the full migration chain', () => {
     const sqlite = newDatabase();
     const migrations = loadMigrations();
@@ -315,7 +377,7 @@ describe('migration integrity', () => {
       rows: sqlite.prepare(`SELECT * FROM "${table}"`).all(),
     }));
 
-    applyMigrations(sqlite, migrations.slice(targetIndex));
+    applyMigrations(sqlite, [migrations[targetIndex]]);
 
     expect(tableNames()).toEqual(retainedTables);
     for (const { table, rows } of before) {

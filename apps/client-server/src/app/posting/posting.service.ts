@@ -17,6 +17,7 @@ import {
 import { Logger, PostyBirbLogger } from '@postybirb/logger';
 import {
     AccountId,
+    IPostingStatus,
     PostId,
     ScheduleType,
     SubmissionFileId,
@@ -106,6 +107,16 @@ export class PostingService implements OnModuleInit {
 
     public async arePostsPaused(): Promise<boolean> {
         return (await this.getPauseReason()) !== null;
+    }
+
+    public async getPostingStatus(): Promise<IPostingStatus> {
+        const pauseReason = await this.getPauseReason();
+        return {
+            paused: pauseReason !== null,
+            startupPauseRemainingMs: pauseReason === 'startup'
+                ? Math.max(0, this.startupLock - Date.now())
+                : null,
+        };
     }
 
     private async getPauseReason(): Promise<PostingDryRun['pauseReason']> {

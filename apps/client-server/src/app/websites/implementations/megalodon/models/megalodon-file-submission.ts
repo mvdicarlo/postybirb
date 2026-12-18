@@ -62,4 +62,7 @@ export class MegalodonFileSubmission extends BaseWebsiteOptions {
     span: 6,
   })
   spoilerText?: string;
+
+  @TextField({ label: 'replyToUrl', section: 'website', span: 6 })
+  replyToUrl?: string;
 }

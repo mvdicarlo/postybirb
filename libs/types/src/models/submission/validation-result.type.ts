@@ -209,6 +209,8 @@ export interface ValidationMessages {
 
   'validation.file.bluesky.gif-conversion': object;
 
+  'validation.bluesky.content-labels.none-exclusive': object;
+
   'validation.file.bluesky.rating-matches-default': object;
 
   'validation.description.bluesky.invalid-mentions': { mentions: string[] };

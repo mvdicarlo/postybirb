@@ -18,6 +18,7 @@ import { Readable } from 'stream';
 import { CancellationToken } from '../../../posting/cancellation-token';
 import { PostingFile } from '../../../posting/models/posting-file';
 import { wait } from '../../../utils/wait.util';
+import { SubmissionValidator } from '../../commons/validator';
 import { DataPropertyAccessibility } from '../../models/data-property-accessibility';
 import { FileWebsite } from '../../models/website-modifiers/file-website';
 import { MessageWebsite } from '../../models/website-modifiers/message-website';
@@ -455,6 +456,47 @@ export abstract class MegalodonWebsite
   }
 
   /**
+   * Extract the status ID from a post URL to use as a reply target.
+   * Supports the common Fediverse post URL formats:
+   * - https://{instance}/@{user}/{id}              (Mastodon and most others)
+   * - https://{instance}/users/{user}/statuses/{id}
+   * - https://{instance}/notes/{id}               (Misskey and others)
+   * - https://{instance}/notice/{id}              (Pleroma and others)
+   */
+  private getReplyStatusId(url: string): string | undefined {
+    const trimmed = url.trim();
+    const patterns = [
+      // Mastodon-style web URL: https://{instance}/@{user}/{id}
+      /\/@[^/]+\/([a-zA-Z0-9]+)\/?(?:[?#].*)?$/,
+      // ActivityPub-style URLs: /statuses/{id}, /notes/{id}, /notice/{id}
+      /\/(?:statuses|notes|notice)\/([a-zA-Z0-9]+)\/?(?:[?#].*)?$/,
+    ];
+
+    for (const pattern of patterns) {
+      const match = pattern.exec(trimmed);
+      if (match) return match[1];
+    }
+
+    return undefined;
+  }
+
+  private validateReplyToUrl(
+    postData: PostData<MegalodonFileSubmission | MegalodonMessageSubmission>,
+    validator: SubmissionValidator<
+      MegalodonFileSubmission | MegalodonMessageSubmission
+    >,
+  ): void {
+    const url = postData.options.replyToUrl;
+    if (url?.trim() && !this.getReplyStatusId(url)) {
+      validator.error(
+        'validation.file.megalodon.invalid-reply-url',
+        {},
+        'replyToUrl',
+      );
+    }
+  }
+
+  /**
    * Content warning sent with the status.
    */
   protected getSpoilerText(
@@ -615,6 +657,9 @@ export abstract class MegalodonWebsite
                   undefined,
                 isSensitiveRating,
               ),
+              in_reply_to_id: this.getReplyStatusId(
+                postData.options.replyToUrl || '',
+              ),
               language: undefined,
             },
           );
@@ -697,6 +742,9 @@ export abstract class MegalodonWebsite
             postData.options.spoilerText || undefined,
             isSensitiveRating,
           ),
+          in_reply_to_id: this.getReplyStatusId(
+            postData.options.replyToUrl || '',
+          ),
           language: undefined,
         },
       );
@@ -738,6 +786,8 @@ export abstract class MegalodonWebsite
     // pipeline via the description field's `maxDescriptionLength`, which is
     // derived from the instance's `maxCharacters`. Subclasses can add more.
 
+    this.validateReplyToUrl(postData, validator);
+
     return validator.result;
   }
 
@@ -749,6 +799,8 @@ export abstract class MegalodonWebsite
     // Description length is validated (warned) and truncated by the shared
     // pipeline via the description field's `maxDescriptionLength`, which is
     // derived from the instance's `maxCharacters`.
+
+    this.validateReplyToUrl(postData, validator);
 
     return validator.result;
   }

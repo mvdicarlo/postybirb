@@ -19,6 +19,7 @@ export * from './settings/update-startup-settings.dto';
 export * from './remote/update-cookies-remote.dto';
 export * from './submission/apply-multi-submission.dto';
 export * from './submission/apply-template-options.dto';
+export * from './submission/apply-template.dto';
 export * from './submission/create-submission.dto';
 export * from './submission/file-buffer.dto';
 export * from './submission/reorder-submission-files.dto';

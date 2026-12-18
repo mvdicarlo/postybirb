@@ -158,19 +158,22 @@ export class FileService implements OnModuleInit {
   }
 
   private async doTask(task: Task): Promise<SubmissionFile> {
-    task.file.originalname = this.sanitizeFilename(task.file.originalname);
-    const buf: Buffer = await this.getFile(task.file.path, task.file.origin);
-    this.logger.withMetadata(task).info('Reading File');
+    const { buffer, ...file } = task.file;
+    file.originalname = this.sanitizeFilename(file.originalname);
+    const buf =
+      (file.origin === 'directory-watcher' ? buffer : undefined) ??
+      (await this.getFile(file.path, file.origin));
+    this.logger.withMetadata({ ...task, file }).info('Reading File');
     switch (task.type) {
       case TaskType.CREATE:
         // eslint-disable-next-line no-case-declarations
         const ct = task as CreateTask;
-        return this.createFileService.create(ct.file, ct.submission, buf);
+        return this.createFileService.create(file, ct.submission, buf);
       case TaskType.UPDATE:
         // eslint-disable-next-line no-case-declarations
         const ut = task as UpdateTask;
         return this.updateFileService.update(
-          ut.file,
+          file,
           ut.submissionFileId,
           buf,
           ut.target,
