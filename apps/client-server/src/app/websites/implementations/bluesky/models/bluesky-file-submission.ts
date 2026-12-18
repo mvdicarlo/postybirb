@@ -1,6 +1,7 @@
 import {
   BooleanField,
   DescriptionField,
+  RatingField,
   SelectField,
   TagField,
   TextField,
@@ -9,6 +10,7 @@ import {
   DefaultTagValue,
   DescriptionType,
   DescriptionValue,
+  SubmissionRating,
   TagValue,
 } from '@postybirb/types';
 import { sql } from 'drizzle-orm';
@@ -65,6 +67,12 @@ export enum BlueskyWhoCanReply {
   },
 ])
 export class BlueskyFileSubmission extends BaseWebsiteOptions {
+  @RatingField({
+    required: false,
+    hidden: true,
+  })
+  declare rating: SubmissionRating;
+
   @DescriptionField({
     descriptionType: DescriptionType.CUSTOM,
     maxDescriptionLength: Infinity, // Custom length calculation is handled by validation logic
