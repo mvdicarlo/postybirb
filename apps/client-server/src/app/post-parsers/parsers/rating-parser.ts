@@ -7,7 +7,13 @@ export class RatingParser {
     defaultOptions: DefaultWebsiteOptions,
     websiteOptions: BaseWebsiteOptions,
   ): SubmissionRating {
-    if (websiteOptions.rating) {
+    // If the rating field is hidden (e.g. Bluesky derives the rating from
+    // content labels), a stored value is stale — the user can no longer
+    // change it. Skip it and fall back to the default rating instead of
+    // leaving users stuck with a value from an old account template.
+    const { hidden } = websiteOptions.getFormFieldFor('rating');
+
+    if (!hidden && websiteOptions.rating) {
       return websiteOptions.rating;
     }
 
