@@ -624,10 +624,6 @@ export const TranslationMessages = {
       </Trans>
     );
   },
-
-  'validation.file.megalodon.invalid-reply-url': () => (
-    <Trans>Invalid post URL to reply to.</Trans>
-  ),
 } satisfies Record<string, (props: any) => JSX.Element>;
 
 type ExternalLinkComponent = (props: {
