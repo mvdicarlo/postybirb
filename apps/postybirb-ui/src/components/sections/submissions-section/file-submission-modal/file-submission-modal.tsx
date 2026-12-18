@@ -62,6 +62,7 @@ export interface FileSubmissionModalProps {
       rating?: SubmissionRating;
     };
     templateId?: SubmissionId;
+    applyTemplateTitle: boolean;
   }) => Promise<void>;
   /** Submission type (FILE or MESSAGE) */
   type?: SubmissionType;
@@ -117,6 +118,7 @@ export function FileSubmissionModal({
     CREATE_SUBMISSION_MODE_KEY,
     'custom',
   );
+  const [applyTemplateTitle, setApplyTemplateTitle] = useState(false);
 
   // Clear files when modal is closed
   useEffect(() => {
@@ -126,6 +128,7 @@ export function FileSubmissionModal({
       setDescription(DefaultDescription());
       setRating(SubmissionRating.GENERAL);
       setProgress(0);
+      setApplyTemplateTitle(false);
     }
   }, [opened]);
 
@@ -236,6 +239,7 @@ export function FileSubmissionModal({
           rating: rating !== SubmissionRating.GENERAL ? rating : undefined,
         },
         templateId: optionsMode === 'template' ? selectedTemplateId : undefined,
+        applyTemplateTitle,
       });
 
       clearInterval(interval);
@@ -265,6 +269,7 @@ export function FileSubmissionModal({
     rating,
     selectedTemplateId,
     optionsMode,
+    applyTemplateTitle,
     onUpload,
     onClose,
   ]);
@@ -347,6 +352,8 @@ export function FileSubmissionModal({
                   onDescriptionChange={setDescription}
                   selectedTemplateId={selectedTemplateId}
                   onTemplateChange={setSelectedTemplateId}
+                  applyTemplateTitle={applyTemplateTitle}
+                  onApplyTemplateTitleChange={setApplyTemplateTitle}
                 />
               </Flex>
 

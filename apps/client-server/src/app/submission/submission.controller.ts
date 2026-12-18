@@ -1,5 +1,6 @@
 import {
   ApplyMultiSubmissionDto,
+  ApplyTemplateDto,
   ApplyTemplateOptionsDto,
   CreateSubmissionDto,
   ISubmissionDto,
@@ -72,7 +73,10 @@ export class SubmissionController extends PostyBirbController<SubmissionReposito
         const createFileSubmission = new CreateSubmissionDto();
         Object.assign(createFileSubmission, createSubmissionDto);
         if (!createSubmissionDto.name) {
-          createFileSubmission.name = parse(file.originalname).name;
+          createFileSubmission.name =
+            createSubmissionDto.fileMetadata?.find(
+              (metadata) => metadata.filename === file.originalname,
+            )?.title || parse(file.originalname).name;
         }
 
         createFileSubmission.type = SubmissionType.FILE;
@@ -168,9 +172,10 @@ export class SubmissionController extends PostyBirbController<SubmissionReposito
   async applyTemplate(
     @Param('id') id: SubmissionId,
     @Param('templateId') templateId: SubmissionId,
+    @Body() options: ApplyTemplateDto,
   ) {
     return this.service
-      .applyOverridingTemplate(id, templateId)
+      .applyOverridingTemplate(id, templateId, options.applyTitle)
       .then((entity) => entity.toDTO());
   }
 }

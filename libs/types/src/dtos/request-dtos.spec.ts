@@ -151,6 +151,11 @@ const cases: Array<{
     invalid: { submissionToApply: '', submissionIds: [], merge: true },
   },
   {
+    dto: Types.ApplyTemplateDto,
+    valid: { applyTitle: true },
+    invalid: { applyTitle: 'true' },
+  },
+  {
     dto: Types.ApplyTemplateOptionsDto,
     valid: templateOptions,
     invalid: { ...templateOptions, options: [{ accountId: '', data: {} }] },
@@ -286,9 +291,13 @@ describe('shared request DTOs', () => {
       expect(() => dto.create(invalid)).toThrow();
     });
 
-    it('rejects non-object request bodies', () => {
+    it('rejects non-object request bodies except an omitted template request', () => {
       for (const value of [null, undefined, [], '', 1, true]) {
-        expect(() => dto.create(value)).toThrow();
+        if (value === undefined && dto === Types.ApplyTemplateDto) {
+          expect(dto.create(value)).toEqual({ applyTitle: false });
+        } else {
+          expect(() => dto.create(value)).toThrow();
+        }
       }
     });
   });
@@ -426,6 +435,19 @@ describe('submission requests', () => {
     description: { overrideDefault: false, description },
   };
   const fileMetadata = [{ filename: 'image.png', title: 'Image' }];
+
+  it('validates whether to apply the template title, defaulting to false', () => {
+    expect(Types.ApplyTemplateSchema.parse(undefined)).toEqual({
+      applyTitle: false,
+    });
+    expect(Types.ApplyTemplateSchema.parse({})).toEqual({ applyTitle: false });
+    expect(Types.ApplyTemplateSchema.parse({ applyTitle: true })).toEqual({
+      applyTitle: true,
+    });
+    expect(
+      Types.ApplyTemplateSchema.safeParse({ applyTitle: 'true' }).success,
+    ).toBe(false);
+  });
 
   it('parses JSON and multipart payloads to the same result', () => {
     const json = {

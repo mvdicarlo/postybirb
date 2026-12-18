@@ -3,7 +3,14 @@
  */
 
 import { Trans, useLingui } from '@lingui/react/macro';
-import { Box, ScrollArea, SegmentedControl, Stack, Text } from '@mantine/core';
+import {
+  Box,
+  Checkbox,
+  ScrollArea,
+  SegmentedControl,
+  Stack,
+  Text,
+} from '@mantine/core';
 import {
   DefaultDescription,
   Description,
@@ -44,6 +51,10 @@ export interface SubmissionOptionsProps {
   selectedTemplateId?: SubmissionId;
   /** Template selection handler */
   onTemplateChange: (id: SubmissionId | undefined) => void;
+  /** Whether to use the template's default title */
+  applyTemplateTitle: boolean;
+  /** Template title selection handler */
+  onApplyTemplateTitleChange: (apply: boolean) => void;
 }
 
 /**
@@ -62,6 +73,8 @@ export function SubmissionOptions({
   onDescriptionChange,
   selectedTemplateId,
   onTemplateChange,
+  applyTemplateTitle,
+  onApplyTemplateTitleChange,
 }: SubmissionOptionsProps) {
   const { t } = useLingui();
 
@@ -153,6 +166,18 @@ export function SubmissionOptions({
                 onChange={(id) => onTemplateChange(id ?? undefined)}
               />
             </Box>
+            <Checkbox
+              label={<Trans>Apply template title</Trans>}
+              description={
+                <Trans>
+                  Use the template's default title instead of each file's title.
+                </Trans>
+              }
+              checked={applyTemplateTitle}
+              onChange={(event) =>
+                onApplyTemplateTitleChange(event.currentTarget.checked)
+              }
+            />
           </Stack>
         )}
       </ScrollArea>

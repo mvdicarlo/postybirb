@@ -539,7 +539,11 @@ export class SubmissionService
    * @param {SubmissionId} id
    * @param {SubmissionId} templateId
    */
-  async applyOverridingTemplate(id: SubmissionId, templateId: SubmissionId) {
+  async applyOverridingTemplate(
+    id: SubmissionId,
+    templateId: SubmissionId,
+    applyTitle = false,
+  ) {
     this.logger
       .withMetadata({ id, templateId })
       .info('Applying template to submission');
@@ -570,7 +574,9 @@ export class SubmissionService
             submission,
             option.accountId,
             option.data,
-            (option.isDefault ? defaultTitle : option?.data?.title) ?? '',
+            (option.isDefault && !applyTitle
+              ? defaultTitle
+              : option.data?.title) ?? '',
             option.migrationVersion,
           ),
         ),
