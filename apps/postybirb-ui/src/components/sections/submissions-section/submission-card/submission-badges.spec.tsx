@@ -20,7 +20,7 @@ jest.mock('../../../../hooks', () => ({
     formatRelativeTime: jest.fn(),
   }),
 }));
-jest.mock('../../../../i18n/validation-translation', () => ({
+jest.mock('@postybirb/translations', () => ({
   ValidationTranslation: () => null,
 }));
 jest.mock('../../../shared/queue-paused-badge', () => ({

@@ -30,6 +30,7 @@ import {
   PostData,
   PostResponse,
   SimpleValidationResult,
+  SubmissionRating,
 } from '@postybirb/types';
 import {
   calculateImageResize,
@@ -393,6 +394,23 @@ export default class Bluesky
       return;
     }
 
+    // Since bluesky rating is not mapped as other sites do
+    // we should add warning, so users will not post unlabeled images
+    // 
+    // Also we don't really want to make warning for undefined rating
+    // because it is handled by default part validator
+    if (
+      postData.options.rating !== SubmissionRating.GENERAL &&
+      labelRating.length === 1 &&
+      labelRating[0] === ''
+    ) {
+      validator.warning(
+        'validation.file.bluesky.rating-matches-default',
+        {},
+        'labelRating',
+      );
+    }
+
     if (labelRating.includes('') && labelRating.length > 1) {
       validator.error(
         'validation.bluesky.content-labels.none-exclusive',
@@ -445,8 +463,8 @@ export default class Bluesky
     const url = postData.options.replyToUrl;
     if (url?.trim() && !this.getPostIdFromUrl(url)) {
       validator.error(
-        'validation.file.bluesky.invalid-reply-url',
-        {},
+        'validation.replyurl.invalid-reply-url',
+        { error: '' },
         'replyToUrl',
       );
     }
@@ -465,7 +483,7 @@ export default class Bluesky
         await this.getPostCidAndUri(this.getLoggedInAgent(), url);
       } catch (e) {
         validator.error(
-          'validation.file.bluesky.invalid-quote-url',
+          'validation.quoteurl.invalid-quote-url',
           {
             error: e && e instanceof Error ? e.message : String(e),
           },
