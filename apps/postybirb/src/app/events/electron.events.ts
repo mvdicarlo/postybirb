@@ -8,14 +8,15 @@
  */
 import { getTelemetryInstallationId, Logger } from '@postybirb/logger';
 import {
-    getPartitionKey,
-    PostyBirbEnvConfig,
-    type RemoteConfig,
-    RemoteConfigManager,
+  getPartitionKey,
+  PostyBirbEnvConfig,
+  type RemoteConfig,
+  RemoteConfigManager,
 } from '@postybirb/utils/common';
 import { app, BrowserWindow, dialog, ipcMain, session } from 'electron';
 import { environment } from '../../environments/environment';
 import { type AppMetadata, IPC_CHANNELS } from '../constants';
+import { getGraphicsInfo } from '../main-process/graphics';
 import { isLoopbackAppUrl, openExternalUrl } from '../main-process/security';
 
 const logger = Logger('ElectronEvents');
@@ -145,6 +146,11 @@ export function bootstrapElectronEvents(): Electron.IpcMain {
     }
 
     return undefined;
+  });
+
+  ipcMain.handle(IPC_CHANNELS.getGraphicsInfo, async (event) => {
+    assertTrustedSender(event, IPC_CHANNELS.getGraphicsInfo);
+    return getGraphicsInfo();
   });
 
   ipcMain.handle(

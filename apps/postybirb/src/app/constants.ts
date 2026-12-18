@@ -32,6 +32,7 @@ export const IPC_CHANNELS = {
 
   // Asynchronous request/response.
   getLanIp: 'get-lan-ip',
+  getGraphicsInfo: 'get-graphics-info',
   pickDirectory: 'pick-directory',
   getCookiesForAccount: 'get-cookies-for-account',
   getLocalStorageForAccount: 'get-local-storage-for-account',

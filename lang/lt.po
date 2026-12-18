@@ -201,6 +201,10 @@ msgstr ""
 msgid "A website asked PostyBirb to slow down. The remaining posts retry automatically."
 msgstr ""
 
+#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
+msgid "Acceleration:"
+msgstr ""
+
 #: apps/postybirb-ui/src/components/disclaimer/disclaimer.tsx
 msgid "Accept and Continue"
 msgstr ""
@@ -267,6 +271,7 @@ msgstr ""
 msgid "Activate schedule"
 msgstr ""
 
+#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
 #: apps/postybirb-ui/src/components/drawers/schedule-drawer/schedule-calendar.tsx
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/schedule-form/schedule-form.tsx
 msgid "Active"
@@ -1393,12 +1398,20 @@ msgstr ""
 msgid "Disable comments"
 msgstr ""
 
+#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
+msgid "Disabled in settings"
+msgstr ""
+
 #: apps/postybirb-ui/src/config/nav-items.tsx
 msgid "Discord"
 msgstr ""
 
 #: libs/translations/src/lib/field-translations.ts
 msgid "Display resolution"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
+msgid "Display server:"
 msgstr ""
 
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/data-settings-section.tsx
@@ -2073,6 +2086,10 @@ msgid "Gore"
 msgstr ""
 
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
+msgid "GPU:"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
 msgid "Hardware Acceleration"
 msgstr ""
 
@@ -2643,6 +2660,10 @@ msgstr ""
 msgid "No folder selected"
 msgstr ""
 
+#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
+msgid "No GPU detected"
+msgstr ""
+
 #: apps/postybirb-ui/src/components/empty-state/empty-state.tsx
 msgid "No notifications"
 msgstr ""
@@ -2737,6 +2758,10 @@ msgstr ""
 msgid "None"
 msgstr ""
 
+#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
+msgid "Not active"
+msgstr ""
+
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/tags-settings-section.tsx
 msgid "Not all tag providers support this feature."
 msgstr ""
@@ -2798,6 +2823,10 @@ msgstr ""
 
 #: apps/postybirb-ui/src/components/sections/accounts-section/website-account-card.tsx
 msgid "Offline"
+msgstr ""
+
+#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
+msgid "On Linux, hardware acceleration depends on your graphics drivers and display server. If the app flickers or shows a black screen, disable this setting to render in software instead, which is slower but more reliable."
 msgstr ""
 
 #: apps/postybirb-ui/src/components/drawers/schedule-drawer/schedule-editor-modal.tsx
@@ -4577,6 +4606,10 @@ msgstr ""
 msgid "Unknown file"
 msgstr ""
 
+#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
+msgid "Unknown GPU"
+msgstr ""
+
 #: apps/postybirb-ui/src/components/sections/accounts-section/accounts-content.tsx
 msgid "Unknown login type"
 msgstr ""
@@ -4747,7 +4780,7 @@ msgid "Use your Bluesky handle or email along with an app password. App password
 msgstr ""
 
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
-msgid "Use your GPU to render the app for better performance. Disable this if you experience rendering issues such as flickering or a blank screen. Requires an app restart to apply."
+msgid "Use your GPU to render the app for better performance. Disable this if you experience rendering issues such as flickering, blurry fonts or other visual glitches."
 msgstr ""
 
 #: apps/postybirb-ui/src/components/website-login-views/bluesky/bluesky-login-view.tsx
