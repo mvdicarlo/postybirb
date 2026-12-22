@@ -22,16 +22,19 @@ section.
 
 ```ts
 // Basic sample with custom validation
-class FooMessageSubmission implements IWebsiteFormFields {
+class FooMessageSubmission extends BaseWebsiteOptions {
   @TextField({
-    label: 'hexColor',
+    section: 'website',
+    span: 6,
     defaultValue: '#fff',
   })
   hexColor: string;
 }
 
-class Foo extends Website implements MessageWebsite<FooMessageSubmission> {
-  async onValidateMessageSubmission(postData: PostData<MessageSubmission, FooMessageSubmission>): Promise<SimpleValidationResult> {
+class Foo extends Website<FooAccountData> implements MessageWebsite<FooMessageSubmission> {
+  async onValidateMessageSubmission(
+    postData: PostData<FooMessageSubmission>,
+  ): Promise<SimpleValidationResult> {
     const result: SimpleValidationResult<FooMessageSubmission> = {
       warnings: [],
       errors: [],
@@ -40,7 +43,7 @@ class Foo extends Website implements MessageWebsite<FooMessageSubmission> {
     if (postData.options.hexColor.length !== 7) {
       result.errors.push({
         field: 'hexColor', // If you provide the field, it will automatically pair the validation in the UI near that field
-        id: 'foo.validation.hex-color.invalid-length',
+        id: 'validation.foo.hex-color.invalid-length', // Custom message ids must start with the 'validation.' prefix
         values: {
           currentLength: postData.options.hexColor.length,
         },
@@ -54,10 +57,18 @@ class Foo extends Website implements MessageWebsite<FooMessageSubmission> {
 
 ```ts
 // Pass-thru sample where no additional validations are needed
-class Foo extends Website implements MessageWebsite<FooMessageSubmission> {
-  async onValidateMessageSubmission(postData: PostData<MessageSubmission, FooMessageSubmission>): Promise<SimpleValidationResult> {
-    return {};
+class Foo extends Website<FooAccountData> implements MessageWebsite<FooMessageSubmission> {
+  async onValidateMessageSubmission(
+    postData: PostData<FooMessageSubmission>,
+  ): Promise<SimpleValidationResult> {
+    const validator = this.createValidator<FooMessageSubmission>();
+
+    // Shared pipeline validators (description length, required fields, etc.)
+    // are registered here; add website-specific checks on top.
+
+    return validator.result;
   }
+}
 ```
 
 ### The Difference Between Warning and Error
@@ -96,31 +107,35 @@ To support a new custom validation for translation you can follow the samples be
 // Within a validation method
 result.errors.push({
   field: 'hexColor',
-  id: 'foo.validation.hex-color.invalid-length',
+  id: 'validation.foo.hex-color.invalid-length',
   values: {
     currentLength: postData.options.hexColor.length,
   },
 });
 ```
 
-Update [Known Validations](../../../libs/types/src/models/submission/validation-result.type.ts).
+Update [Known Validations](../../../libs/types/src/models/submission/validation-result.type.ts)
+with the message id (typed against the `ValidationMessages` interface) and its values shape.
 
 ```ts
 export interface ValidationMessages {
   // ...
-  'foo.validation.hex-color.invalid-length': {
+  'validation.foo.hex-color.invalid-length': {
     currentLength: number;
   };
 }
 ```
 
-Add english translation to [Validation Translations](../../../apps/postybirb-ui/src/components/translations/validation-translation.tsx)
+Add english translation to [Validation Translations](../../../apps/postybirb-ui/src/i18n/validation-translation.tsx)
 
 ```ts
-  'foo.validation.hex-color.invalid-length': (props) => {
+export const TranslationMessages: TranslationsMap = {
+  // ...
+  'validation.foo.hex-color.invalid-length': (props) => {
     const currentLength = props.values?.currentLength ?? 0;
     return (
       <Trans>Hex is greater than {currentLength} characters long</Trans>
     );
   },
+};
 ```
