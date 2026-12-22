@@ -1,0 +1,13 @@
+.editor-color-scheme-section {
+  color: var(--mantine-color-text);
+}
+
+.editor-color-scheme-section[data-mantine-color-scheme='dark']
+  .editor-background {
+  background-color: var(--mantine-color-dark-6);
+}
+
+.editor-color-scheme-section[data-mantine-color-scheme='light']
+  .editor-background {
+  background-color: var(--mantine-color-body);
+}
