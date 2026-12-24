@@ -401,6 +401,12 @@ export const TranslationMessages = {
     </Trans>
   ),
 
+  'validation.file.bluesky.rating-matches-default': () => (
+    <Trans>
+      Make sure that the default rating matches Bluesky Label Rating.
+    </Trans>
+  ),
+
   'validation.bluesky.content-labels.none-exclusive': () => (
     <Trans>Select None on its own, or select one or more content labels.</Trans>
   ),
