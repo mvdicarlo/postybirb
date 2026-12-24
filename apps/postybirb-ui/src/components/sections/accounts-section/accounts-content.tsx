@@ -43,7 +43,7 @@ export const websiteWarningByName = new Map<string, () => React.ReactNode>();
  * Header component showing website and account info.
  */
 interface AccountHeaderProps {
-  websiteName:  React.ReactNode;
+  websiteName: React.ReactNode;
   websiteId: string;
   accountName: string;
   onClose: () => void;

@@ -396,7 +396,7 @@ export default class Bluesky
 
     // Since bluesky rating is not mapped as other sites do
     // we should add warning, so users will not post unlabeled images
-    // 
+    //
     // Also we don't really want to make warning for undefined rating
     // because it is handled by default part validator
     if (
