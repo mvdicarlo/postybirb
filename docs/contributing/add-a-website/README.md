@@ -9,7 +9,7 @@ do my best to keep updated as things change.
 
 ## Starting Out
 
-To start out you should locate the website directory located [here](../apps/client-server/src/app/websites/implementations/)
+To start out you should locate the website directory located [here](../../../apps/client-server/src/app/websites/implementations/)
 for your own use later.
 
 ### Quick Start
@@ -68,7 +68,7 @@ export default class Foo extends Website<FooAccountData> {
 
 #### Base Website Class
 
-All websites within PostyBirb must extend the [Website](../apps/client-server/src/app/websites/website.ts)
+All websites within PostyBirb must extend the [Website](../../../apps/client-server/src/app/websites/website.ts)
 class as it contains important logic used elsewhere within the application.
 
 #### WebsiteMetadata Decorator
@@ -82,7 +82,7 @@ as it is used to connect pieces of data together for logged in accounts.
 
 #### Additional Decorators
 
-Other metadata decorators can be found [here](../apps/client-server/src/app/websites/decorators/).
+Other metadata decorators can be found [here](../../../apps/client-server/src/app/websites/decorators/).
 It is likely many will be used in every website implementation.
 
 #### Base Url

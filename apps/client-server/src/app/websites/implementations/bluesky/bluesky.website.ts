@@ -30,6 +30,7 @@ import {
   PostData,
   PostResponse,
   SimpleValidationResult,
+  SubmissionRating,
 } from '@postybirb/types';
 import {
   calculateImageResize,
@@ -391,6 +392,23 @@ export default class Bluesky
         );
       }
       return;
+    }
+
+    // Since bluesky rating is not mapped as other sites do
+    // we should add warning, so users will not post unlabeled images
+    // 
+    // Also we don't really want to make warning for undefined rating
+    // because it is handled by default part validator
+    if (
+      postData.options.rating !== SubmissionRating.GENERAL &&
+      labelRating.length === 1 &&
+      labelRating[0] === ''
+    ) {
+      validator.warning(
+        'validation.file.bluesky.rating-matches-default',
+        {},
+        'labelRating',
+      );
     }
 
     if (labelRating.includes('') && labelRating.length > 1) {
