@@ -1,10 +1,8 @@
 import type { RemoteConfig } from '@postybirb/utils/common';
 
-import type { GraphicsInfo } from './graphics-info.type';
-
 export interface PreloadBridge {
   getLanIp(): Promise<string | undefined>;
-  getGraphicsInfo(): Promise<GraphicsInfo>;
+  getAccelerationStatus(): Promise<boolean>;
   getRemoteConfig(): RemoteConfig;
   pickDirectory?(defaultPath?: string): Promise<string | undefined>;
   openExternalLink(url: string): void;

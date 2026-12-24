@@ -1,6 +1,5 @@
 export * from './account/account.interface';
 export * from './common/dynamic-object';
-export * from './common/graphics-info.type';
 export * from './common/preload-bridge';
 export * from './custom-shortcut/custom-shortcut.interface';
 export * from './database/entity-delta.interface';
@@ -51,3 +50,4 @@ export * from './website/post-data.type';
 export * from './website/website-data.interface';
 export * from './website/website-login-type';
 export * from './website/website.type';
+

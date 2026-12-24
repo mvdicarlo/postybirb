@@ -1,4 +1,4 @@
-import type { GraphicsInfo, PreloadBridge } from '@postybirb/types';
+import type { PreloadBridge } from '@postybirb/types';
 import type { RemoteConfig } from '@postybirb/utils/common';
 import { contextBridge, ipcRenderer } from 'electron';
 import { type AppMetadata, IPC_CHANNELS } from '../constants';
@@ -29,8 +29,8 @@ const bridge: PreloadBridge = {
     ipcRenderer.send(IPC_CHANNELS.openExternalLink, url);
   },
   getLanIp: () => ipcRenderer.invoke(IPC_CHANNELS.getLanIp),
-  getGraphicsInfo: () =>
-    ipcRenderer.invoke(IPC_CHANNELS.getGraphicsInfo) as Promise<GraphicsInfo>,
+  getAccelerationStatus: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.getAccelerationStatus) as Promise<boolean>,
   getRemoteConfig: (): RemoteConfig =>
     (ipcRenderer.sendSync(
       IPC_CHANNELS.getRemoteConfig,
