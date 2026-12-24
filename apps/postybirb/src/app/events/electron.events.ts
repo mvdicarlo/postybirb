@@ -8,10 +8,10 @@
  */
 import { getTelemetryInstallationId, Logger } from '@postybirb/logger';
 import {
-    getPartitionKey,
-    PostyBirbEnvConfig,
-    type RemoteConfig,
-    RemoteConfigManager,
+  getPartitionKey,
+  PostyBirbEnvConfig,
+  type RemoteConfig,
+  RemoteConfigManager,
 } from '@postybirb/utils/common';
 import { app, BrowserWindow, dialog, ipcMain, session } from 'electron';
 import { environment } from '../../environments/environment';
@@ -145,6 +145,16 @@ export function bootstrapElectronEvents(): Electron.IpcMain {
     }
 
     return undefined;
+  });
+
+  ipcMain.handle(IPC_CHANNELS.getAccelerationStatus, async (event) => {
+    assertTrustedSender(event, IPC_CHANNELS.getAccelerationStatus);
+    try {
+      return app.getGPUFeatureStatus()?.gpu_compositing === 'enabled';
+    } catch {
+      // Feature status is unavailable until GPU info has been collected.
+      return false;
+    }
   });
 
   ipcMain.handle(

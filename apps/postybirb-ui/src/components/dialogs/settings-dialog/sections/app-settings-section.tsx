@@ -33,6 +33,13 @@ export function AppSettingsSection() {
     { cacheTime: 0 },
   );
 
+  const { data: accelerationActive } = useQuery(
+    // eslint-disable-next-line lingui/no-unlocalized-strings
+    'acceleration-active',
+    async () => window.electron?.getAccelerationStatus(),
+    { cacheTime: 0 },
+  );
+
   if (isLoading) return <Loader />;
 
   return (
@@ -75,6 +82,42 @@ export function AppSettingsSection() {
                 .finally(refetch);
             }}
           />
+
+          <Stack gap="xs">
+            <Switch
+              label={<Trans>Hardware Acceleration</Trans>}
+              checked={startupSettings?.hardwareAcceleration ?? true}
+              onChange={(event) => {
+                settingsApi
+                  .updateSystemStartupSettings({
+                    hardwareAcceleration: event.currentTarget.checked,
+                  })
+                  .finally(refetch);
+              }}
+            />
+            <Text size="xs" c="dimmed">
+              <Trans>
+                Use your GPU to render the app for better performance. Disable
+                this if you experience rendering issues such as flickering,
+                blurry fonts or other visual glitches.
+              </Trans>
+            </Text>
+
+            {typeof accelerationActive === 'boolean' && (
+              <Stack gap={2}>
+                <Text size="xs" c="dimmed">
+                  <Trans>Acceleration:</Trans>{' '}
+                  {!startupSettings?.hardwareAcceleration ? (
+                    <Trans>Disabled in settings</Trans>
+                  ) : accelerationActive ? (
+                    <Trans>Active</Trans>
+                  ) : (
+                    <Trans>Unsupported</Trans>
+                  )}
+                </Text>
+              </Stack>
+            )}
+          </Stack>
 
           <Box>
             <Text size="sm" fw={500} mb="xs">
@@ -160,9 +203,10 @@ export function AppSettingsSection() {
             />
             <Text size="xs" c="dimmed">
               <Trans>
-                When a request is challenged, PostyBirb will open an account-specific
-                browser window for you to complete the challenge manually. The post
-                waits for up to five minutes and uses the resulting session cookies.
+                When a request is challenged, PostyBirb will open an
+                account-specific browser window for you to complete the
+                challenge manually. The post waits for up to five minutes and
+                uses the resulting session cookies.
               </Trans>
             </Text>
           </Stack>
