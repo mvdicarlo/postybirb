@@ -149,7 +149,7 @@ export function SubmissionSectionHeader({
     <Box p="sm" className="postybirb__submission__header">
       <Stack gap="xs">
         {/* Title row with select all checkbox and create button */}
-        <Group justify="space-between" align="center">
+        <Group justify="space-between" align="center" gap="xs">
           <Group gap="xs">
             <Tooltip
               label={
@@ -189,19 +189,19 @@ export function SubmissionSectionHeader({
               </ActionIcon>
             </Tooltip>
           </Group>
-          <Group gap="xs">
+          <Group gap={4} wrap="nowrap">
             {/* Apply template button - only show when items are selected */}
             {selectedCount > 0 && (
               <Tooltip label={<Trans>Apply template</Trans>}>
                 <ActionIcon
                   onClick={() => setIsTemplateModalOpen(true)}
                   variant="light"
-                  size="sm"
+                  size="md"
                   color="grape"
                   // eslint-disable-next-line lingui/no-unlocalized-strings
                   aria-label="Apply template"
                 >
-                  <IconTemplate size={16} />
+                  <IconTemplate size={18} />
                 </ActionIcon>
               </Tooltip>
             )}
@@ -211,12 +211,12 @@ export function SubmissionSectionHeader({
                 <ActionIcon
                   onClick={() => setIsSchedulerModalOpen(true)}
                   variant="light"
-                  size="sm"
+                  size="md"
                   color="violet"
                   // eslint-disable-next-line lingui/no-unlocalized-strings
                   aria-label="Schedule"
                 >
-                  <IconCalendarEvent size={16} />
+                  <IconCalendarEvent size={18} />
                 </ActionIcon>
               </Tooltip>
             )}
@@ -226,11 +226,11 @@ export function SubmissionSectionHeader({
                 <ActionIcon
                   onClick={onPostSelected}
                   variant="light"
-                  size="sm"
+                  size="md"
                   // eslint-disable-next-line lingui/no-unlocalized-strings
                   aria-label="Post"
                 >
-                  <IconSend size={16} />
+                  <IconSend size={18} />
                 </ActionIcon>
               </Tooltip>
             )}
@@ -249,12 +249,12 @@ export function SubmissionSectionHeader({
                 <ActionIcon
                   onClick={onDeleteSelected}
                   variant="light"
-                  size="sm"
+                  size="md"
                   color="red"
                   // eslint-disable-next-line lingui/no-unlocalized-strings
                   aria-label="Delete"
                 >
-                  <IconTrash size={16} />
+                  <IconTrash size={18} />
                 </ActionIcon>
               </Tooltip>
             )}
@@ -267,12 +267,12 @@ export function SubmissionSectionHeader({
                   <ActionIcon
                     data-tour-id="submissions-create"
                     variant="light"
-                    size="sm"
+                    size="md"
                     onClick={onCreateSubmission}
                     // eslint-disable-next-line lingui/no-unlocalized-strings
                     aria-label="Create submission"
                   >
-                    <IconPlus size={16} />
+                    <IconPlus size={18} />
                   </ActionIcon>
                 </Tooltip>
               )
@@ -291,12 +291,12 @@ export function SubmissionSectionHeader({
                     <ActionIcon
                       data-tour-id="submissions-create"
                       variant="light"
-                      size="sm"
+                      size="md"
                       onClick={popover.toggle}
                       // eslint-disable-next-line lingui/no-unlocalized-strings
                       aria-label="Create message submission"
                     >
-                      <IconPlus size={16} />
+                      <IconPlus size={18} />
                     </ActionIcon>
                   </Tooltip>
                 </Popover.Target>
