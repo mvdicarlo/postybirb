@@ -48,6 +48,12 @@ export type ValidationMessage<
   field?: keyof T;
 
   /**
+   * Label of the associated input field, for showing the message away from its form.
+   * Either a field label translation id or an untranslated label.
+   */
+  fieldLabel?: string | { untranslated: string };
+
+  /**
    * Values to fill in the message.
    */
   values: ValidationMessages[Id];
