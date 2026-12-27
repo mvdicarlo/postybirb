@@ -20,14 +20,6 @@ import { PostyBirbService } from '../common/service/postybirb-service';
 
 import { SETTINGS_EVENT_PREFIX } from './settings.events';
 
-/** Resolves links and Windows short names so that paths compare reliably. */
-const resolve = (target: string) => fs.realpathSync.native(target);
-
-function isInside(parent: string, child: string): boolean {
-  const relative = path.relative(resolve(parent), resolve(child));
-  return !path.isAbsolute(relative) && relative.split(path.sep)[0] !== '..';
-}
-
 @Injectable()
 export class SettingsService
   extends PostyBirbService<SettingsRepository>
@@ -193,6 +185,15 @@ export class SettingsService
     return StartupOptionsManager.get();
   }
 
+  private isInside(parent: string, child: string): boolean {
+    /** fs.realpathSync.native resolves links and Windows short names so that paths compare reliably. */
+    const relative = path.relative(
+      fs.realpathSync.native(parent),
+      fs.realpathSync.native(child),
+    );
+    return !path.isAbsolute(relative) && relative.split(path.sep)[0] !== '..';
+  }
+
   private getInstallDirectory(): string {
     const exe = this.platform.app.getPath('exe');
     if (!exe) return '';
@@ -213,14 +214,14 @@ export class SettingsService
     }
 
     const installDirectory = this.getInstallDirectory();
-    if (installDirectory && isInside(installDirectory, target)) {
+    if (installDirectory && this.isInside(installDirectory, target)) {
       throw new BadRequestException(
         'App folder cannot be inside the PostyBirb install folder becase updates delete it',
       );
     }
 
     const tempDirectory = this.platform.app.getPath('temp');
-    if (tempDirectory && isInside(tempDirectory, target)) {
+    if (tempDirectory && this.isInside(tempDirectory, target)) {
       throw new BadRequestException(
         'App folder cannot be inside the temporary folder becase the system empties it',
       );
