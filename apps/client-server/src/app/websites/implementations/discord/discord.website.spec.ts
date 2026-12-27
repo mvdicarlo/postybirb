@@ -1,10 +1,10 @@
 import { Account } from '@postybirb/database';
-import { PlatformService } from '@postybirb/platform';
 import {
   DefaultSubmissionFileMetadata,
   DiscordAccountData,
   PostData,
 } from '@postybirb/types';
+import { NoopPlatformService } from '../../../platform/testing/noop-platform-providers';
 import { CancellationToken } from '../../../posting/cancellation-token';
 import { PostingFile } from '../../../posting/models/posting-file';
 import Discord from './discord.website';
@@ -91,9 +91,11 @@ describe('Discord posting', () => {
       statusCode: 200,
       body: { id: '300', channel_id: '200', guild_id: '100' },
     });
+    const platform = new NoopPlatformService();
+    platform.http.post = httpPost
     website = new Discord(
       new Account({ id: 'discord-account', website: 'discord' }),
-      { http: { post: httpPost } } as unknown as PlatformService,
+      platform
     );
     jest
       .spyOn(website['websiteDataStore'], 'getData')
