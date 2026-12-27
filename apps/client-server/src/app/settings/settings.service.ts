@@ -14,8 +14,8 @@ import {
   StartupOptionsManager,
 } from '@postybirb/utils/common';
 import { eq } from 'drizzle-orm';
-import * as fs from 'fs';
-import * as path from 'path';
+import fs from 'fs';
+import path from 'path';
 import { PostyBirbService } from '../common/service/postybirb-service';
 
 import { SETTINGS_EVENT_PREFIX } from './settings.events';
