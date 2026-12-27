@@ -20,6 +20,9 @@ export class ElectronPlatformService extends PlatformService {
     super();
     // Read through the repository: depending on SettingsService here would be
     // circular, as SettingsService depends on PlatformService.
+    // and ignoring circular by using forwardRef would require rewriting 
+    // SharpInstanceManager and anything that uses plaftorm
+    // in the constructor and not in the onModuleInit
     const settingsRepository = new SettingsRepository();
     this.http = new ElectronHttpService(async () => {
       const settings = await settingsRepository.findOne({
