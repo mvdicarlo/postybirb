@@ -70,12 +70,12 @@ export class SettingsService
             target: any,
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             source: any,
-            path = '',
+            objectPath = '',
           ): boolean => {
             let changed = false;
 
             Object.keys(source).forEach((key) => {
-              const fullPath = path ? `${path}.${key}` : key;
+              const fullPath = objectPath ? `${objectPath}.${key}` : key;
 
               // If key doesn't exist in target, add it
               if (!(key in target)) {
