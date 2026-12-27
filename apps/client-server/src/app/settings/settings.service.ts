@@ -1,11 +1,12 @@
+import { BadRequestException, Injectable, OnModuleInit } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Settings, SettingsRepository } from '@postybirb/database';
+import { PlatformService } from '@postybirb/platform';
 import {
   EntityId,
   SettingsConstants,
   UpdateSettingsDto,
 } from '@postybirb/types';
-import { BadRequestException, Injectable, OnModuleInit } from '@nestjs/common';
-import { EventEmitter2 } from '@nestjs/event-emitter';
-import { Settings, SettingsRepository } from '@postybirb/database';
 
 import {
   isLinux,
@@ -13,16 +14,29 @@ import {
   StartupOptionsManager,
 } from '@postybirb/utils/common';
 import { eq } from 'drizzle-orm';
+import * as fs from 'fs';
+import * as path from 'path';
 import { PostyBirbService } from '../common/service/postybirb-service';
 
 import { SETTINGS_EVENT_PREFIX } from './settings.events';
+
+/** Resolves links and Windows short names so that paths compare reliably. */
+const resolve = (target: string) => fs.realpathSync.native(target);
+
+function isInside(parent: string, child: string): boolean {
+  const relative = path.relative(resolve(parent), resolve(child));
+  return !path.isAbsolute(relative) && relative.split(path.sep)[0] !== '..';
+}
 
 @Injectable()
 export class SettingsService
   extends PostyBirbService<SettingsRepository>
   implements OnModuleInit
 {
-  constructor(eventEmitter: EventEmitter2) {
+  constructor(
+    eventEmitter: EventEmitter2,
+    private readonly platform: PlatformService,
+  ) {
     super(new SettingsRepository());
     this.configureCrudEvents(SETTINGS_EVENT_PREFIX, eventEmitter);
   }
@@ -151,9 +165,10 @@ export class SettingsService
    * Updates app startup settings.
    */
   public updateStartupSettings(startUpOptions: Partial<StartupOptions>) {
-    if (startUpOptions.appDataPath) {
+    if (startUpOptions.appDataPath !== undefined) {
       // eslint-disable-next-line no-param-reassign
       startUpOptions.appDataPath = startUpOptions.appDataPath.trim();
+      this.assertSafeAppDataPath(startUpOptions.appDataPath);
     }
 
     if (isLinux() && startUpOptions.startAppOnSystemStartup) {
@@ -176,6 +191,46 @@ export class SettingsService
 
     StartupOptionsManager.set({ ...startUpOptions });
     return StartupOptionsManager.get();
+  }
+
+  private getInstallDirectory(): string {
+    const exe = this.platform.app.getPath('exe');
+    if (!exe) return '';
+    const directory = path.dirname(exe);
+    // macOS: Foo.app/Contents/MacOS -> Foo.app
+    return process.platform === 'darwin'
+      ? path.resolve(directory, '../..')
+      : directory;
+  }
+
+  /**
+   * Rejects data folders which would lose data or cannot be written to.
+   * The install folder is removed on every update and uninstall.
+   */
+  private assertSafeAppDataPath(target: string): void {
+    if (!path.isAbsolute(target) || !fs.existsSync(target)) {
+      throw new BadRequestException('App folder does not exist');
+    }
+
+    const installDirectory = this.getInstallDirectory();
+    if (installDirectory && isInside(installDirectory, target)) {
+      throw new BadRequestException(
+        'App folder cannot be inside the PostyBirb install folder becase updates delete it',
+      );
+    }
+
+    const tempDirectory = this.platform.app.getPath('temp');
+    if (tempDirectory && isInside(tempDirectory, target)) {
+      throw new BadRequestException(
+        'App folder cannot be inside the temporary folder becase the system empties it',
+      );
+    }
+
+    try {
+      fs.rmdirSync(fs.mkdtempSync(path.join(target, '.write-test-')));
+    } catch {
+      throw new BadRequestException('App folder is not writable');
+    }
   }
 
   /**

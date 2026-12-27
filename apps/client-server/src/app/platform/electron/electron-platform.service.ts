@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
+import { SettingsRepository } from '@postybirb/database';
 import { PlatformService } from '@postybirb/platform';
 import { SettingsConstants } from '@postybirb/types';
-import { SettingsService } from '../../settings/settings.service';
 import { ElectronAppService } from './electron-app.service';
 import { ElectronBrowserService } from './electron-browser.service';
 import { ElectronHttpService } from './electron-http.service';
@@ -16,10 +16,16 @@ import { ElectronSessionService } from './electron-session.service';
  */
 @Injectable()
 export class ElectronPlatformService extends PlatformService {
-  constructor(settingsService: SettingsService) {
+  constructor() {
     super();
+    // Read through the repository: depending on SettingsService here would be
+    // circular, as SettingsService depends on PlatformService.
+    const settingsRepository = new SettingsRepository();
     this.http = new ElectronHttpService(async () => {
-      const settings = await settingsService.getDefaultSettings();
+      const settings = await settingsRepository.findOne({
+        where: (setting, { eq }) =>
+          eq(setting.profile, SettingsConstants.DEFAULT_PROFILE_NAME),
+      });
       return (
         settings?.settings.cloudflareChallenge?.openBrowserWindow ??
         SettingsConstants.DEFAULT_SETTINGS.cloudflareChallenge
