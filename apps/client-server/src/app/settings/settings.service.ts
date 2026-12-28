@@ -194,36 +194,34 @@ export class SettingsService
     return !path.isAbsolute(relative) && relative.split(path.sep)[0] !== '..';
   }
 
-  private getInstallDirectory(): string {
-    const exe = this.platform.app.getPath('exe');
-    if (!exe) return '';
-    const directory = path.dirname(exe);
-    // macOS: Foo.app/Contents/MacOS -> Foo.app
-    return process.platform === 'darwin'
-      ? path.resolve(directory, '../..')
-      : directory;
-  }
-
   /**
    * Rejects data folders which would lose data or cannot be written to.
-   * The install folder is removed on every update and uninstall.
    */
   private assertSafeAppDataPath(target: string): void {
     if (!path.isAbsolute(target) || !fs.existsSync(target)) {
       throw new BadRequestException('App folder does not exist');
     }
 
-    const installDirectory = this.getInstallDirectory();
-    if (installDirectory && this.isInside(installDirectory, target)) {
-      throw new BadRequestException(
-        'App folder cannot be inside the PostyBirb install folder becase updates delete it',
-      );
+    const exe = this.platform.app.getPath('exe');
+    if (exe) {
+      const directory = path.dirname(exe);
+      // macOS: Foo.app/Contents/MacOS -> Foo.app
+      const installDirectory =
+        process.platform === 'darwin'
+          ? path.resolve(directory, '../..')
+          : directory;
+
+      if (this.isInside(installDirectory, target)) {
+        throw new BadRequestException(
+          'App folder cannot be inside the install folder because update deletes it',
+        );
+      }
     }
 
     const tempDirectory = this.platform.app.getPath('temp');
     if (tempDirectory && this.isInside(tempDirectory, target)) {
       throw new BadRequestException(
-        'App folder cannot be inside the temporary folder becase the system empties it',
+        'App folder cannot be inside the temporary folder because the system empties it',
       );
     }
 
