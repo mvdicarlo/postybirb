@@ -190,16 +190,6 @@ export default class TwitterUnofficial
   // Helpers
   // ---------------------------------------------------------------------------
 
-  private buildUrl(tweetId?: string): string | undefined {
-    if (!tweetId) {
-      return undefined;
-    }
-    const { userName } = this.getWebsiteData();
-    return userName
-      ? `https://x.com/${userName}/status/${tweetId}`
-      : `https://x.com/i/web/status/${tweetId}`;
-  }
-
   /** Accepts a tweet URL (x.com / twitter.com) or a bare numeric id. */
   private parseTweetId(url?: string): string | undefined {
     const trimmed = url?.trim();
@@ -322,9 +312,17 @@ export default class TwitterUnofficial
         .withException(err instanceof Error ? err : new Error(String(err)));
     }
 
+    const tweetId = tweetIds[0];
+    const { userName } = this.getWebsiteData();
+    const sourceUrl =
+      tweetId &&
+      (userName
+        ? `https://x.com/${userName}/status/${tweetId}`
+        : `https://x.com/i/web/status/${tweetId}`);
+
     return PostResponse.fromWebsite(this)
       .withAdditionalInfo({ tweetIds })
-      .withSourceUrl(this.buildUrl(tweetIds[0]));
+      .withSourceUrl(sourceUrl);
   }
 
   private async cleanUpFailedPost(
@@ -496,10 +494,7 @@ export default class TwitterUnofficial
     validator: Validator,
   ) {
     const url = postData.options.quotePostUrl;
-    if (!url?.trim()) return;
-
-    const tweetId = this.parseTweetId(url);
-    if (!tweetId) {
+    if (url?.trim() && !this.parseTweetId(url)) {
       validator.error(
         'validation.quoteurl.invalid-quote-url',
         { error: 'Invalid post URL' },
@@ -517,10 +512,6 @@ export default class TwitterUnofficial
     },
   });
 
-  /**
-   * twitter-text only extracts real mentions, so things like "@/someone",
-   * emails or a lone "@" are ignored and never reported.
-   */
   private async validateMentions(
     postData: PostData<TwitterUnofficialMessageSubmission>,
     validator: Validator,
