@@ -19275,6 +19275,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"lru-cache@npm:^11.6.8":
+  version: 11.6.8
+  resolution: "lru-cache@npm:11.6.8"
+  checksum: 10c0/f425b8dd4f91c43985da6e0cb35bb55ff15fde73b56080302b252955b88520d2e03b25d2d662c328f047f88e2e71d2ecf50d980eb8aeb8141f8255285f6f59e6
+  languageName: node
+  linkType: hard
+
 "lru-cache@npm:^5.1.1":
   version: 5.1.1
   resolution: "lru-cache@npm:5.1.1"
@@ -21843,6 +21850,7 @@ __metadata:
     js-beautify: "npm:^1.15.1"
     lodash: "npm:^4.17.24"
     loglayer: "npm:^4.8.0"
+    lru-cache: "npm:^11.6.8"
     mammoth: "npm:^1.8.0"
     megalodon: "npm:^10.1.3"
     mime: "npm:^3.0.0"
