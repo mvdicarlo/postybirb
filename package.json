@@ -306,7 +306,6 @@
     "undici@npm:7.24.7": "npm:7.30.1",
     "ws@npm:8.18.0": "npm:8.23.3",
     "ws@npm:8.18.3": "npm:8.23.3",
-    "ws@npm:~8.17.1": "npm:8.23.3",
     "@electron/asar@npm:^3.2.1": "patch:@electron/asar@npm%3A3.4.1#~/.yarn/patches/@electron-asar-npm-3.4.1-4a96ab90b1.patch",
     "@electron/asar@npm:3.4.1": "patch:@electron/asar@npm%3A3.4.1#~/.yarn/patches/@electron-asar-npm-3.4.1-4a96ab90b1.patch",
     "@electron/asar@npm:^3.3.1": "patch:@electron/asar@npm%3A3.4.1#~/.yarn/patches/@electron-asar-npm-3.4.1-4a96ab90b1.patch"
