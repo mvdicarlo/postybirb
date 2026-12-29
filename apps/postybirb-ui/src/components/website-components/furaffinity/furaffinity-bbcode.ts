@@ -1,5 +1,4 @@
 /* eslint-disable */
-import { parse as parseUrl } from 'url';
 
 // Based on https://github.com/FurAffinity/bbcode-js/blob/master/index.js
 
@@ -124,12 +123,27 @@ const escapeContent = (value: string): string =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 const linkInfo = (uri: string): { allowed: boolean; internal: boolean } => {
-  const info = parseUrl(uri);
+  const protocol =
+    /^([a-z][a-z\d+.-]*:)/i.exec(uri)?.[1]?.toLowerCase() ?? null;
+  let hostname: string | null = null;
+
+  if (protocol === 'mailto:') {
+    const address = uri.slice(protocol.length).split(/[?#]/, 1)[0];
+    const atIndex = address.lastIndexOf('@');
+    hostname = atIndex >= 0 ? address.slice(atIndex + 1) || null : null;
+  } else if (
+    protocol &&
+    uri.slice(protocol.length).startsWith('//') &&
+    uri.length > protocol.length + 2
+  ) {
+    hostname = new URL(uri).hostname || null;
+  }
+
   return {
-    allowed: allowedProtocols.includes(info.protocol ?? null),
+    allowed: allowedProtocols.includes(protocol),
     internal:
-      info.hostname === null ||
-      /(?:^|\.)(?:furaffinity|facdn)\.net$/i.test(info.hostname),
+      hostname === null ||
+      /(?:^|\.)(?:furaffinity|facdn)\.net$/i.test(hostname),
   };
 };
 
