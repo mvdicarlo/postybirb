@@ -6,6 +6,7 @@ export const UpdateStartupSettingsSchema = z.object({
   port: z.string().optional(),
   startAppOnSystemStartup: z.boolean().optional(),
   spellchecker: z.boolean().optional(),
+  hardwareAcceleration: z.boolean().optional(),
 });
 
 export class UpdateStartupSettingsDto extends createZodDto(

@@ -11,9 +11,12 @@ const DEFAULTS: StartupOptions = {
   spellchecker: true,
   appDataPath: '/default/path',
   port: '9487',
+  hardwareAcceleration: true,
 };
 
-function makeStore(overrides: Partial<typeof DEFAULTS> = {}): StartupOptionsStore {
+function makeStore(
+  overrides: Partial<typeof DEFAULTS> = {},
+): StartupOptionsStore {
   const s = new StartupOptionsStore();
   s.configure({
     storagePath: join(tmpDir, 'startup.json'),
@@ -68,6 +71,7 @@ describe('StartupOptionsStore — get()', () => {
       spellchecker: true,
       port: '9487',
       appDataPath: DEFAULTS.appDataPath,
+      hardwareAcceleration: true,
     });
   });
 
@@ -80,10 +84,7 @@ describe('StartupOptionsStore — get()', () => {
 
   it('reads persisted values from disk', () => {
     const path = join(tmpDir, 'startup.json');
-    writeFileSync(
-      path,
-      JSON.stringify({ port: '8080', spellchecker: false }),
-    );
+    writeFileSync(path, JSON.stringify({ port: '8080', spellchecker: false }));
     const s = makeStore();
     const opts = s.get();
     expect(opts.port).toBe('8080');
@@ -98,6 +99,7 @@ describe('StartupOptionsStore — get()', () => {
     expect(opts.port).toBe('7777');
     expect(opts.spellchecker).toBe(true); // default preserved
     expect(opts.startAppOnSystemStartup).toBe(false);
+    expect(opts.hardwareAcceleration).toBe(true); // default preserved
   });
 
   it('falls back to defaults when file contains invalid JSON', () => {
@@ -142,7 +144,9 @@ describe('StartupOptionsStore — onUpdate()', () => {
     store.onUpdate(listener);
     store.set({ port: '1111' });
     expect(listener).toHaveBeenCalledTimes(1);
-    expect(listener).toHaveBeenCalledWith(expect.objectContaining({ port: '1111' }));
+    expect(listener).toHaveBeenCalledWith(
+      expect.objectContaining({ port: '1111' }),
+    );
   });
 
   it('calls all registered listeners', () => {

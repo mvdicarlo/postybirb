@@ -2,6 +2,7 @@ import type { RemoteConfig } from '@postybirb/utils/common';
 
 export interface PreloadBridge {
   getLanIp(): Promise<string | undefined>;
+  getAccelerationStatus(): Promise<boolean>;
   getRemoteConfig(): RemoteConfig;
   pickDirectory?(defaultPath?: string): Promise<string | undefined>;
   openExternalLink(url: string): void;

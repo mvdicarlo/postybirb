@@ -29,8 +29,12 @@ const bridge: PreloadBridge = {
     ipcRenderer.send(IPC_CHANNELS.openExternalLink, url);
   },
   getLanIp: () => ipcRenderer.invoke(IPC_CHANNELS.getLanIp),
+  getAccelerationStatus: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.getAccelerationStatus) as Promise<boolean>,
   getRemoteConfig: (): RemoteConfig =>
-    (ipcRenderer.sendSync(IPC_CHANNELS.getRemoteConfig) as RemoteConfig | null) ?? {
+    (ipcRenderer.sendSync(
+      IPC_CHANNELS.getRemoteConfig,
+    ) as RemoteConfig | null) ?? {
       enabled: false,
       password: '',
     },
