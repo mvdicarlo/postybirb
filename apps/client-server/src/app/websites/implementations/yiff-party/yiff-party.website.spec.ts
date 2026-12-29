@@ -1,10 +1,10 @@
 import { Account } from '@postybirb/database';
 import { PlatformService } from '@postybirb/platform';
 import {
-  DefaultSubmissionFileMetadata,
-  PostData,
-  SubmissionRating,
-  YiffPartyAccountData,
+    DefaultSubmissionFileMetadata,
+    PostData,
+    SubmissionRating,
+    YiffPartyAccountData,
 } from '@postybirb/types';
 import { CancellationToken } from '../../../posting/cancellation-token';
 import { PostingFile } from '../../../posting/models/posting-file';
@@ -230,7 +230,7 @@ describe('YiffParty', () => {
         postData({}, [{ width: 400, height: 900 }]),
       );
       expect(result.errors?.map((error) => error.id)).toEqual([
-        'validation.file.yiff-party.min-dimensions',
+        'validation.yiff-party.file.min-dimensions',
       ]);
     });
   });

@@ -1,14 +1,14 @@
 import { SelectOption } from '@postybirb/form-builder';
 
 import {
-  FileType,
-  ImageResizeProps,
-  IPostResponse,
-  LoginResult,
-  PostData,
-  PostResponse,
-  SimpleValidationResult,
-  SubmissionRating,
+    FileType,
+    ImageResizeProps,
+    IPostResponse,
+    LoginResult,
+    PostData,
+    PostResponse,
+    SimpleValidationResult,
+    SubmissionRating,
 } from '@postybirb/types';
 import { HTMLElement, parse } from 'node-html-parser';
 import { CancellationToken } from '../../../posting/cancellation-token';
@@ -355,7 +355,7 @@ export default class FurAffinity
 
     if (keywords.length >= keywordsFieldLimit) {
       validator.error(
-        'validation.tags.furaffinity.keywords-max-length',
+        'validation.furaffinity.tags.keywords-max-length',
         {
           currentLength: keywords.length,
           maxLength: keywordsFieldLimit,

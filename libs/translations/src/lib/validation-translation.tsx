@@ -11,6 +11,7 @@ import {
 } from '@postybirb/types';
 import { filesize } from 'filesize';
 
+// All validation options MUST follow the pattern validation.<field id>.<name>
 export const TranslationMessages = {
   'validation.failed': (props: { message: string }) => {
     const message = props?.message;
@@ -269,9 +270,30 @@ export const TranslationMessages = {
     );
   },
 
-  'validation.file.itaku.must-share-feed': () => (
-    <Trans>Share on Feed is required to support posting multiple files.</Trans>
-  ),
+  'validation.rating.unsupported-rating': (props: {
+    rating: string;
+  }): JSX.Element => {
+    const { rating } = props;
+    let ratingLabel: JSX.Element;
+    switch (rating) {
+      case SubmissionRating.GENERAL:
+        ratingLabel = <Trans>General</Trans>;
+        break;
+      case SubmissionRating.MATURE:
+        ratingLabel = <Trans>Mature</Trans>;
+        break;
+      case SubmissionRating.ADULT:
+        ratingLabel = <Trans>Adult</Trans>;
+        break;
+      case SubmissionRating.EXTREME:
+        ratingLabel = <Trans>Extreme</Trans>;
+        break;
+      default:
+        ratingLabel = <span>{rating}</span>;
+        break;
+    }
+    return <Trans>Unsupported rating: {ratingLabel}</Trans>;
+  },
 
   'validation.select-field.min-selected': (props: {
     minSelected: number;
@@ -348,7 +370,7 @@ export const TranslationMessages = {
     );
   },
 
-  'validation.replyurl.invalid-reply-url': ({ error }: { error: string }) => {
+  'validation.reply-url.invalid-reply-url': ({ error }: { error: string }) => {
     // eslint-disable-next-line no-param-reassign, lingui/no-unlocalized-strings
     error = error.replace('Invalid post URL to reply to', '');
     return (
@@ -359,7 +381,7 @@ export const TranslationMessages = {
     );
   },
 
-  'validation.quoteurl.invalid-quote-url': ({ error }: { error: string }) => {
+  'validation.quote-url.invalid-quote-url': ({ error }: { error: string }) => {
     // eslint-disable-next-line no-param-reassign, lingui/no-unlocalized-strings
     error = error.replace('Invalid post URL to quote', '');
     return (
@@ -370,13 +392,25 @@ export const TranslationMessages = {
     );
   },
 
-  'validation.file.twitter-unofficial.rating-matches-default': () => (
+  'validation.folder.missing-or-invalid': () => (
+    <Trans>Selected option is invalid or missing</Trans>
+  ),
+
+  //
+  // Website specific options MUST follow the name pattern validation.<website id>.<field id>.<name>
+  //
+
+  'validation.itaku.share-on-feed.must-share-feed': () => (
+    <Trans>Share on Feed is required to support posting multiple files.</Trans>
+  ),
+
+  'validation.twitter-unofficial.contentBlur.rating-matches-default': () => (
     <Trans>
       Make sure that the default rating matches Twitter / X blur content field.
     </Trans>
   ),
 
-  'validation.description.twitter-unofficial.invalid-mentions': ({
+  'validation.twitter-unofficial.description.invalid-mentions': ({
     mentions,
   }: {
     mentions: string[];
@@ -385,27 +419,27 @@ export const TranslationMessages = {
     return <Trans>These mentioned users don't exist: {mentionsList}</Trans>;
   },
 
-  'validation.file.bluesky.unsupported-combination-of-files': () => (
+  'validation.bluesky.file.unsupported-combination-of-files': () => (
     <Trans>
       Supports either a set of images, a single video, or a single GIF.
     </Trans>
   ),
 
-  'validation.file.bluesky.gif-conversion': () => (
+  'validation.bluesky.file.gif-conversion': () => (
     <Trans>Bluesky automatically converts GIFs to videos.</Trans>
   ),
 
-  'validation.file.bluesky.rating-matches-default': () => (
+  'validation.bluesky.label-rating.rating-matches-default': () => (
     <Trans>
       Make sure that the default rating matches Bluesky Label Rating.
     </Trans>
   ),
 
-  'validation.bluesky.content-labels.none-exclusive': () => (
+  'validation.bluesky.label-rating.none-exclusive': () => (
     <Trans>Select None on its own, or select one or more content labels.</Trans>
   ),
 
-  'validation.description.bluesky.invalid-mentions': ({
+  'validation.bluesky.description.invalid-mentions': ({
     mentions,
   }: {
     mentions: string[];
@@ -419,11 +453,11 @@ export const TranslationMessages = {
     );
   },
 
-  'validation.file.e621.tags.network-error': () => (
+  'validation.e621.tags.network-error': () => (
     <Trans>Failed to validate tags. Please check them manually</Trans>
   ),
 
-  'validation.file.e621.tags.recommended': ({
+  'validation.e621.tags.recommended': ({
     generalTags,
     ExternalLink,
   }: {
@@ -438,13 +472,13 @@ export const TranslationMessages = {
     </Trans>
   ),
 
-  'validation.file.e621.user-feedback.network-error': () => (
+  'validation.e621.file.user-feedback-network-error': () => (
     <Trans>
       Failed to get user warnings. You can check your account manually
     </Trans>
   ),
 
-  'validation.file.e621.user-feedback.recent': ({
+  'validation.e621.file.user-feedback-recent': ({
     feedback,
     negativeOrNeutral,
     username,
@@ -464,7 +498,7 @@ export const TranslationMessages = {
     </Trans>
   ),
 
-  'validation.file.e621.tags.missing': ({
+  'validation.e621.tags.missing': ({
     tag,
     ExternalLink,
   }: {
@@ -481,7 +515,7 @@ export const TranslationMessages = {
     </Trans>
   ),
 
-  'validation.file.e621.tags.missing-create': ({
+  'validation.e621.tags.missing-create': ({
     tag,
     ExternalLink,
   }: {
@@ -503,7 +537,7 @@ export const TranslationMessages = {
     </Trans>
   ),
 
-  'validation.file.e621.tags.invalid': ({
+  'validation.e621.tags.invalid': ({
     tag,
     ExternalLink,
   }: {
@@ -520,7 +554,7 @@ export const TranslationMessages = {
     </Trans>
   ),
 
-  'validation.file.e621.tags.low-use': ({
+  'validation.e621.tags.low-use': ({
     tag,
     postCount,
   }: {
@@ -532,11 +566,7 @@ export const TranslationMessages = {
     </Trans>
   ),
 
-  'validation.folder.missing-or-invalid': () => (
-    <Trans>Selected option is invalid or missing</Trans>
-  ),
-
-  'validation.file.instagram.invalid-aspect-ratio': (props: {
+  'validation.instagram.file.invalid-aspect-ratio': (props: {
     fileName: string;
   }) => {
     const { fileName } = props;
@@ -548,32 +578,7 @@ export const TranslationMessages = {
     );
   },
 
-  'validation.rating.unsupported-rating': (props: {
-    rating: string;
-  }): JSX.Element => {
-    const { rating } = props;
-    let ratingLabel: JSX.Element;
-    switch (rating) {
-      case SubmissionRating.GENERAL:
-        ratingLabel = <Trans>General</Trans>;
-        break;
-      case SubmissionRating.MATURE:
-        ratingLabel = <Trans>Mature</Trans>;
-        break;
-      case SubmissionRating.ADULT:
-        ratingLabel = <Trans>Adult</Trans>;
-        break;
-      case SubmissionRating.EXTREME:
-        ratingLabel = <Trans>Extreme</Trans>;
-        break;
-      default:
-        ratingLabel = <span>{rating}</span>;
-        break;
-    }
-    return <Trans>Unsupported rating: {ratingLabel}</Trans>;
-  },
-
-  'validation.tags.furaffinity.keywords-max-length': (props: {
+  'validation.furaffinity.tags.keywords-max-length': (props: {
     currentLength: number;
     maxLength: number;
   }) => {
@@ -585,21 +590,21 @@ export const TranslationMessages = {
     );
   },
 
-  'validation.file.tailspace.comic-unavailable': () => (
+  'validation.tailspace.comic.comic-unavailable': () => (
     <Trans>
       You can no longer add pages to this comic. Log in to Tailspace again to
       refresh the list.
     </Trans>
   ),
 
-  'validation.file.tailspace.comic-ignores-post-fields': () => (
+  'validation.tailspace.comic.comic-ignores-post-fields': () => (
     <Trans>
       The files are added as pages at the end of the comic. Title, description
       and tags are not used.
     </Trans>
   ),
 
-  'validation.file.yiff-party.min-dimensions': (props: {
+  'validation.yiff-party.file.min-dimensions': (props: {
     fileName: string;
     minWidth: number;
     minHeight: number;

@@ -352,13 +352,13 @@ export default class Bluesky
       other !== 0
     ) {
       validator.error(
-        'validation.file.bluesky.unsupported-combination-of-files',
+        'validation.bluesky.file.unsupported-combination-of-files',
         {},
       );
     }
 
     if (gifs > 0) {
-      validator.warning('validation.file.bluesky.gif-conversion', {});
+      validator.warning('validation.bluesky.file.gif-conversion', {});
     }
 
     return validator.result;
@@ -406,7 +406,7 @@ export default class Bluesky
       labelRating[0] === ''
     ) {
       validator.warning(
-        'validation.file.bluesky.rating-matches-default',
+        'validation.bluesky.label-rating.rating-matches-default',
         {},
         'labelRating',
       );
@@ -414,7 +414,7 @@ export default class Bluesky
 
     if (labelRating.includes('') && labelRating.length > 1) {
       validator.error(
-        'validation.bluesky.content-labels.none-exclusive',
+        'validation.bluesky.label-rating.none-exclusive',
         {},
         'labelRating',
       );
@@ -448,7 +448,7 @@ export default class Bluesky
 
     if (invalidMentions?.length) {
       validator.error(
-        'validation.description.bluesky.invalid-mentions',
+        'validation.bluesky.description.invalid-mentions',
         { mentions: invalidMentions },
         'description',
       );
@@ -464,7 +464,7 @@ export default class Bluesky
     const url = postData.options.replyToUrl;
     if (url?.trim() && !this.getPostIdFromUrl(url)) {
       validator.error(
-        'validation.replyurl.invalid-reply-url',
+        'validation.reply-url.invalid-reply-url',
         { error: '' },
         'replyToUrl',
       );
@@ -484,7 +484,7 @@ export default class Bluesky
         await this.getPostCidAndUri(this.getLoggedInAgent(), url);
       } catch (e) {
         validator.error(
-          'validation.quoteurl.invalid-quote-url',
+          'validation.quote-url.invalid-quote-url',
           {
             error: e && e instanceof Error ? e.message : String(e),
           },

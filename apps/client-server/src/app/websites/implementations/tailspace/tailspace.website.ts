@@ -323,13 +323,13 @@ export default class Tailspace
     const comics = this.websiteDataStore.getData().comics ?? [];
     if (comics.some((comic) => comic.value === comicId)) {
       validator.warning(
-        'validation.file.tailspace.comic-ignores-post-fields',
+        'validation.tailspace.comic.comic-ignores-post-fields',
         {},
         'comic',
       );
     } else {
       validator.error(
-        'validation.file.tailspace.comic-unavailable',
+        'validation.tailspace.comic.comic-unavailable',
         {},
         'comic',
       );

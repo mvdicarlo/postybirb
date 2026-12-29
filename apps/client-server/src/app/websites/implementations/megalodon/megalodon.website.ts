@@ -1,15 +1,15 @@
 import {
-  FileType,
-  ImageResizeProps,
-  ISubmissionFile,
-  LoginResult,
-  MegalodonAccountData,
-  MegalodonOAuthRoutes,
-  OAuthRouteHandlers,
-  PostData,
-  PostResponse,
-  SimpleValidationResult,
-  SubmissionRating,
+    FileType,
+    ImageResizeProps,
+    ISubmissionFile,
+    LoginResult,
+    MegalodonAccountData,
+    MegalodonOAuthRoutes,
+    OAuthRouteHandlers,
+    PostData,
+    PostResponse,
+    SimpleValidationResult,
+    SubmissionRating,
 } from '@postybirb/types';
 import { toError } from '@postybirb/utils/common';
 import { isObject } from 'lodash';
@@ -25,8 +25,8 @@ import { MessageWebsite } from '../../models/website-modifiers/message-website';
 import { OAuthWebsite } from '../../models/website-modifiers/oauth-website';
 import { Website } from '../../website';
 import {
-  FediverseInstanceTypes,
-  MegalodonApiService,
+    FediverseInstanceTypes,
+    MegalodonApiService,
 } from './megalodon-api-service';
 import { MegalodonFileSubmission } from './models/megalodon-file-submission';
 import { MegalodonMessageSubmission } from './models/megalodon-message-submission';
@@ -489,7 +489,7 @@ export abstract class MegalodonWebsite
     const url = postData.options.replyToUrl;
     if (url?.trim() && !this.getReplyStatusId(url)) {
       validator.error(
-        'validation.replyurl.invalid-reply-url',
+        'validation.reply-url.invalid-reply-url',
         { error: '' },
         'replyToUrl',
       );

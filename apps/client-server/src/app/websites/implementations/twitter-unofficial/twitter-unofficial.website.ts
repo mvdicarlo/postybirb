@@ -468,7 +468,7 @@ export default class TwitterUnofficial
     // Undefined rating is handled by the default part validator
     if (rating && rating !== SubmissionRating.GENERAL && !contentBlur) {
       validator.warning(
-        'validation.file.twitter-unofficial.rating-matches-default',
+        'validation.twitter-unofficial.contentBlur.rating-matches-default',
         {},
         'contentBlur',
       );
@@ -482,7 +482,7 @@ export default class TwitterUnofficial
     const url = postData.options.replyToUrl;
     if (url?.trim() && !this.parseTweetId(url)) {
       validator.error(
-        'validation.replyurl.invalid-reply-url',
+        'validation.reply-url.invalid-reply-url',
         { error: '' },
         'replyToUrl',
       );
@@ -496,7 +496,7 @@ export default class TwitterUnofficial
     const url = postData.options.quotePostUrl;
     if (url?.trim() && !this.parseTweetId(url)) {
       validator.error(
-        'validation.quoteurl.invalid-quote-url',
+        'validation.quote-url.invalid-quote-url',
         { error: 'Invalid post URL' },
         'quotePostUrl',
       );
@@ -543,7 +543,7 @@ export default class TwitterUnofficial
 
     if (invalidMentions.length) {
       validator.error(
-        'validation.description.twitter-unofficial.invalid-mentions',
+        'validation.twitter-unofficial.description.invalid-mentions',
         { mentions: invalidMentions },
         'description',
       );
