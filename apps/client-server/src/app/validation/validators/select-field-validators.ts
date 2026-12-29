@@ -43,25 +43,19 @@ export async function validateSelectFieldValidOptions({
   data,
   mergedWebsiteOptions,
   validator,
+  websiteInstance,
 }: ValidatorParams) {
-  const fields = mergedWebsiteOptions.getFormFields();
+  const formProperties = websiteInstance.getFormProperties();
+  const fields = mergedWebsiteOptions.getFormFields(formProperties);
+  const matchesConditions = (conditions: SelectFieldType['enableWhen']) =>
+    conditions?.every(([name, allowed]) =>
+      allowed.includes(data.options[name]),
+    ) ?? true;
 
   for (const [fieldName, field] of Object.entries(fields)) {
-    if (!isSelectField(field)) continue;
-    if (!field.options) continue;
+    if (!isSelectField(field) || !Array.isArray(field.options)) continue;
 
-    // Skip if field has no value
-    if (
-      data.options[fieldName] === undefined ||
-      data.options[fieldName] === null
-    ) {
-      continue;
-    }
-
-    // Get the current value(s)
     const currentValue = data.options[fieldName];
-
-    // Skip if no value
     if (
       currentValue === undefined ||
       currentValue === null ||
@@ -69,36 +63,31 @@ export async function validateSelectFieldValidOptions({
     )
       continue;
 
-    // Handle discriminator-based options differently (like overallFileType)
-    if ('discriminator' in field.options) {
-      // Skip validation for discriminator-based options as they're dynamically determined
-      continue;
-    }
+    const visible = field.showWhen
+      ? matchesConditions(field.showWhen)
+      : !field.hidden;
+    if (!visible || !matchesConditions(field.enableWhen)) continue;
 
-    // Flatten all available options to a simple array of values
-    const availableOptions = flattenSelectOptions(field.options);
-    if (!availableOptions.length) continue;
+    const availableOptions = new Set(flattenSelectOptions(field.options));
+    const hasAccountOptions = field.derive?.some(
+      ({ key, populate }) =>
+        populate === 'options' && Array.isArray(formProperties[key]),
+    );
+    // A fetched empty list is authoritative; a missing list is not.
+    if (!availableOptions.size && !hasAccountOptions) continue;
 
-    if (field.allowMultiple) {
-      // For multi-select, validate each selected value
-      if (Array.isArray(currentValue)) {
-        const invalidOptions = currentValue.filter(
-          (value) => !availableOptions.includes(value),
-        );
-
-        if (invalidOptions.length > 0) {
-          validator.error(
-            'validation.select-field.invalid-option',
-            { invalidOptions },
-            fieldName,
-          );
-        }
-      }
-    } else if (currentValue && !availableOptions.includes(currentValue)) {
-      // For single-select, validate the selected value
+    const selected = field.allowMultiple
+      ? Array.isArray(currentValue)
+        ? currentValue
+        : []
+      : [currentValue];
+    const invalidOptions = selected.filter(
+      (value) => !availableOptions.has(value),
+    );
+    if (invalidOptions.length > 0) {
       validator.error(
         'validation.select-field.invalid-option',
-        { invalidOptions: [currentValue] },
+        { invalidOptions },
         fieldName,
       );
     }
@@ -112,16 +101,11 @@ function flattenSelectOptions(options: SelectOption[]): string[] {
   const result: string[] = [];
 
   for (const option of options) {
-    if ('items' in option && Array.isArray(option.items)) {
-      // This is a group of options
-      for (const item of option.items) {
-        if ('value' in item) {
-          result.push(String(item.value));
-        }
-      }
-    } else if ('value' in option) {
-      // This is a single option
+    if (option.value !== undefined) {
       result.push(String(option.value));
+    }
+    if ('items' in option && Array.isArray(option.items)) {
+      result.push(...flattenSelectOptions(option.items));
     }
   }
 

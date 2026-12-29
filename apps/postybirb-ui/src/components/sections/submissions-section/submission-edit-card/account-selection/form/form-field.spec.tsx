@@ -38,7 +38,12 @@ const controlSelector = 'input:not([type="hidden"]), button[role="combobox"]';
 
 jest.mock('@lingui/react/macro', () => ({
   Trans: ({ children }: React.PropsWithChildren) => children,
-  useLingui: () => ({ t: (strings: TemplateStringsArray) => strings.join('') }),
+  useLingui: () => ({
+    t: (strings: TemplateStringsArray, ...values: string[]) =>
+      strings.reduce(
+        (message, part, index) => message + (values[index - 1] ?? '') + part,
+      ),
+  }),
 }));
 jest.mock('./form-fields-context', () => ({
   useFormFieldsContext: () => ({
@@ -344,6 +349,60 @@ describe('FormField conditional availability', () => {
       });
       expect(getControl().disabled).toBe(false);
     });
+
+    it('shows an unavailable saved option and lets the user remove or replace it', () => {
+      mockValues.visibility = 'tiers';
+      mockValues.tiers = allowMultiple ? ['supporters', 'removed'] : 'removed';
+      const field = { ...tierField, allowMultiple, options };
+      renderField(field);
+
+      const control = getControl();
+      const display =
+        control instanceof HTMLInputElement && !allowMultiple
+          ? control.value
+          : container.textContent;
+      expect(display).toContain('Unavailable (removed)');
+      expect(mockSetValue).not.toHaveBeenCalled();
+
+      act(() => control.click());
+      const optionLabel = allowMultiple
+        ? 'Unavailable (removed)'
+        : 'Supporters';
+      const option = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          '[role="option"], [data-tree-node-value]',
+        ),
+      ).find((element) => element.textContent?.trim() === optionLabel);
+      if (!option) throw new Error(`Missing dropdown option: ${optionLabel}`);
+      act(() => option.click());
+
+      const expected = allowMultiple ? ['supporters'] : 'supporters';
+      expect(mockSetValue).toHaveBeenCalledWith('tiers', expected);
+      mockValues.tiers = expected;
+      renderField(field);
+      expect(document.body.textContent).not.toContain('Unavailable (removed)');
+    });
+  });
+
+  it('can clear an unavailable single-select default without reselecting it', () => {
+    mockValues.visibility = 'tiers';
+    delete mockValues.tiers;
+    const field = {
+      ...tierField,
+      allowMultiple: false,
+      defaultValue: 'removed',
+    };
+    renderField(field);
+    const clear = container.querySelector<HTMLButtonElement>(
+      '.mantine-InputClearButton-root',
+    );
+    if (!clear) throw new Error('Missing select clear button');
+    act(() => clear.click());
+
+    expect(mockSetValue).toHaveBeenCalledWith('tiers', '');
+    mockValues.tiers = '';
+    renderField(field);
+    expect(container.querySelector<HTMLInputElement>('input')?.value).toBe('');
   });
 
   it('preserves selected tiers when visibility changes', () => {

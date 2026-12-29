@@ -45,11 +45,12 @@ describe('Bluesky content labels', () => {
     const validator = new FieldValidator([], []);
     const params: Pick<
       ValidatorParams,
-      'data' | 'validator' | 'mergedWebsiteOptions'
+      'data' | 'validator' | 'mergedWebsiteOptions' | 'websiteInstance'
     > = {
       data,
       validator,
       mergedWebsiteOptions: new BlueskyFileSubmission(),
+      websiteInstance: website,
     };
     await validateSelectFieldMinSelected(params as ValidatorParams);
     await validateSelectFieldValidOptions(params as ValidatorParams);

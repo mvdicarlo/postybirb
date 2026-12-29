@@ -3,6 +3,7 @@
  * Uses Mantine Select for flat options, TreeSelect for hierarchical groups.
  */
 
+import { useLingui } from '@lingui/react/macro';
 import { Select as MantineSelect, MultiSelect } from '@mantine/core';
 import { SelectFieldType, SelectOption } from '@postybirb/form-builder';
 import { getFileType } from '@postybirb/utils/file-type';
@@ -87,6 +88,7 @@ export function SelectField({
   field,
   disabled,
 }: FormFieldProps<SelectFieldType>) {
+  const { t } = useLingui();
   const { getValue, setValue, submission } = useFormFieldsContext();
   const validations = useValidations(fieldName);
 
@@ -133,12 +135,26 @@ export function SelectField({
     [value, selectOptions, fieldName, setValue],
   );
 
+  const singleValue = typeof value === 'string' ? value : '';
+  const multiValue = Array.isArray(value) ? value : [];
+  const selectedValues = field.allowMultiple
+    ? multiValue
+    : singleValue
+      ? [singleValue]
+      : [];
+  const flatOptions = uniqBy(flattenForMantine(selectOptions), 'value');
+  const availableValues = new Set(flatOptions.map((option) => option.value));
+  // Only include missing options while selected, so they can be deselected
+  // without becoming choices for new selections.
+  const unavailableOptions = [...new Set(selectedValues)]
+    .filter((selected) => !availableValues.has(selected))
+    .map((selected) => ({
+      value: selected,
+      label: t`Unavailable (${selected})`,
+    }));
+
   // Use TreeSelect for hierarchical options
   if (useTreeSelect) {
-    const treeValue = field.allowMultiple
-      ? (Array.isArray(value) ? value : [])
-      : (typeof value === 'string' ? value : '');
-
     return (
       <FieldLabel
         field={field}
@@ -146,8 +162,12 @@ export function SelectField({
         validationState={validations}
       >
         <TreeSelect
-          options={selectOptions}
-          value={treeValue}
+          options={
+            unavailableOptions.length
+              ? [...selectOptions, ...unavailableOptions]
+              : selectOptions
+          }
+          value={field.allowMultiple ? multiValue : singleValue}
           onChange={handleTreeChange}
           multiple={field.allowMultiple}
           disabled={disabled}
@@ -158,11 +178,9 @@ export function SelectField({
   }
 
   // Use Mantine native select for flat options
-  const flatOptions = uniqBy(flattenForMantine(selectOptions), 'value');
+  const data = [...flatOptions, ...unavailableOptions];
 
   if (field.allowMultiple) {
-    const multiValue = Array.isArray(value) ? value : [];
-
     return (
       <FieldLabel
         field={field}
@@ -170,7 +188,7 @@ export function SelectField({
         validationState={validations}
       >
         <MultiSelect
-          data={flatOptions}
+          data={data}
           value={multiValue}
           onChange={handleMultiChange}
           disabled={disabled}
@@ -181,8 +199,6 @@ export function SelectField({
     );
   }
 
-  const singleValue = typeof value === 'string' ? value : '';
-
   return (
     <FieldLabel
       field={field}
@@ -190,9 +206,15 @@ export function SelectField({
       validationState={validations}
     >
       <MantineSelect
-        data={flatOptions}
+        data={data}
         value={singleValue}
-        onChange={(val) => setValue(fieldName, val)}
+        onChange={(val) =>
+          // Clearing with null would restore an unavailable default.
+          setValue(
+            fieldName,
+            val === null && unavailableOptions.length ? '' : val,
+          )
+        }
         disabled={disabled}
         clearable
         searchable
