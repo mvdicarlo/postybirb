@@ -19,6 +19,8 @@ import { IconFolder, IconRouter } from '@tabler/icons-react';
 import { useQuery } from 'react-query';
 import settingsApi from '../../../../api/settings.api';
 import { useSettings } from '../../../../stores';
+import { HttpError } from '../../../../transports/http-client';
+import { showErrorNotification } from '../../../../utils';
 
 export function AppSettingsSection() {
   const settings = useSettings();
@@ -96,6 +98,11 @@ export function AppSettingsSection() {
                         if (appDataPath) {
                           settingsApi
                             .updateSystemStartupSettings({ appDataPath })
+                            .catch((error: HttpError) => {
+                              showErrorNotification(
+                                error.response?.error?.message ?? error.message,
+                              );
+                            })
                             .finally(refetch);
                         }
                       });

@@ -4,6 +4,7 @@
  * XDG dirs in a headless implementation, etc.).
  */
 export type PlatformPathName =
+  | 'exe'
   | 'userData'
   | 'documents'
   | 'home'
