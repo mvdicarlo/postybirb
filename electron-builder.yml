@@ -63,7 +63,7 @@ linux:
 
 snap:
   publish:
-    provider: github
+    provider: snapStore
   summary: 'PostyBirb - Multi-site posting application'
   description: 'PostyBirb helps artists post art and other multimedia to multiple websites more quickly.'
   grade: stable
