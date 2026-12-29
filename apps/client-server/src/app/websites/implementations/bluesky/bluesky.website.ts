@@ -1,7 +1,6 @@
 // eslint-disable-next-line max-classes-per-file
 import {
   $Typed,
-  AppBskyActorGetProfile,
   AppBskyEmbedImages,
   AppBskyEmbedRecord,
   AppBskyEmbedRecordWithMedia,
@@ -135,21 +134,23 @@ export default class Bluesky
       .then((res) => {
         if (!res.success) return { loggedIn: false };
 
+        this.populateWhoCanReply(this.getLoggedInAgent()).catch((e) =>
+          this.logger.error('Failed to populate whoCanReply', e),
+        );
+
         return { loggedIn: true, username: res.data.handle };
       })
       .catch((error) => {
         this.logger.error(error);
         return { loggedIn: false };
-      })
-      .finally(async () => {
-        await this.populateWhoCanReply();
       });
   }
 
-  private async populateWhoCanReply() {
-    const lists = await this.agent?.app.bsky.graph.getLists({
-      actor: this.agent.assertDid,
-      limit: 50,
+  private async populateWhoCanReply(agent: LoggedInAgent) {
+    const lists = await agent.com.atproto.repo.listRecords({
+      repo: agent.assertDid,
+      collection: 'app.bsky.graph.list',
+      limit: 100,
     });
 
     this.websiteDataStore.setData({
@@ -166,7 +167,10 @@ export default class Bluesky
         {
           label: 'Your lists',
           items: lists?.success
-            ? lists.data.lists.map((e) => ({ label: e.name, value: e.cid }))
+            ? lists.data.records.map((e) => ({
+                label: e.value.name as string,
+                value: e.uri,
+              }))
             : [],
         },
       ],
@@ -198,13 +202,12 @@ export default class Bluesky
     cancellationToken.throwIfAborted();
 
     const agent = this.getLoggedInAgent();
-    const profile = await agent.getProfile({ actor: agent.session.did });
     const reply = await this.getReplyRef(agent, postData.options.replyToUrl);
 
     const embed = await this.uploadEmbeds(agent, files, cancellationToken);
     const postResult = await this.createPost(postData, agent, embed, reply);
 
-    return this.createPostResponse(postResult, profile, postData, agent);
+    return this.createPostResponse(postResult, postData, agent);
   }
 
   async onPostMessageSubmission(
@@ -214,11 +217,10 @@ export default class Bluesky
     cancellationToken.throwIfAborted();
 
     const agent = this.getLoggedInAgent();
-    const profile = await agent.getProfile({ actor: agent.session.did });
     const reply = await this.getReplyRef(agent, postData.options.replyToUrl);
     const postResult = await this.createPost(postData, agent, undefined, reply);
 
-    return this.createPostResponse(postResult, profile, postData, agent);
+    return this.createPostResponse(postResult, postData, agent);
   }
 
   private async createPost(
@@ -288,7 +290,6 @@ export default class Bluesky
 
   private async createPostResponse(
     postResult: { uri: string },
-    profile: AppBskyActorGetProfile.Response,
     postData: PostData<BlueskyMessageSubmission | BlueskyFileSubmission>,
     agent: LoggedInAgent,
   ) {
@@ -297,7 +298,7 @@ export default class Bluesky
       const hostname = this.getWebsiteData().appViewUrl ?? this.BASE_URL;
       const origin = `${hostname.includes('://') ? '' : 'https://'}${hostname}`;
       const postId = postResult.uri.slice(postResult.uri.lastIndexOf('/') + 1);
-      const friendlyUrl = `${origin.padEnd(origin.length, '/')}profile/${profile.data.did}/post/${postId}`;
+      const friendlyUrl = `${origin.padEnd(origin.length, '/')}profile/${agent.session.did}/post/${postId}`;
 
       // After the post has been made, check to see if we need to set a ThreadGate; these are the options to control who can reply to your post, and need additional calls
       if (postData.options.whoCanReplyGlobal) {

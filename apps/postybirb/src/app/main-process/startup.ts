@@ -67,8 +67,7 @@ export function logStartupBanner(): void {
     ([k, v]) => `║  ${k.padEnd(labelWidth)} : ${v.padEnd(valueWidth)}  ║`,
   );
 
-  // eslint-disable-next-line no-console
-  console.log(
+  logger.info(
     [
       '',
       `╔${'═'.repeat(w)}╗`,

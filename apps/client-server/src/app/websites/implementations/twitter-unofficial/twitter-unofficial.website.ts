@@ -10,6 +10,7 @@ import {
 } from '@postybirb/types';
 import { isAxiosError } from 'axios';
 import { chunk, uniqBy } from 'lodash';
+import { LRUCache } from 'lru-cache';
 import { Rettiwt, SensitiveWarning, TwitterError } from 'rettiwt-api';
 import { extractMentions, parseTweet } from 'twitter-text';
 import { CancellationToken } from '../../../posting/cancellation-token';
@@ -91,14 +92,6 @@ export default class TwitterUnofficial
 
   private readonly MAX_TWEET_LENGTH = 280;
 
-  /** Validation runs often, so remote lookups (mentions, quoted posts) are cached */
-  private readonly LOOKUP_TTL_MS = 5 * 60 * 1000;
-
-  private readonly lookupCache = new Map<
-    string,
-    { value: boolean; expires: number }
-  >();
-
   public externallyAccessibleWebsiteDataProperties: DataPropertyAccessibility<TwitterUnofficialAccountData> =
     {
       userName: true,
@@ -107,6 +100,14 @@ export default class TwitterUnofficial
   // ---------------------------------------------------------------------------
   // Session / login
   // ---------------------------------------------------------------------------
+
+  private session?: RettiwtSession;
+
+  private getLoggedInSession(): RettiwtSession {
+    if (!this.session) throw new Error('Not logged in');
+
+    return this.session;
+  }
 
   /**
    * Builds a Rettiwt session from the cookies of the logged in account.
@@ -144,8 +145,8 @@ export default class TwitterUnofficial
         logging: true,
         errorHandler: {
           // Rettiwt's default handler it treats ANY non axios error as Unknown error
-          // Some services inside Rettiwt throw TwitterError which also gets converted to 
-          // Unknown error leaving vital information behind. 
+          // Some services inside Rettiwt throw TwitterError which also gets converted to
+          // Unknown error leaving vital information behind.
           handle(error) {
             if (isAxiosError(error)) {
               throw new TwitterError(error);
@@ -160,27 +161,19 @@ export default class TwitterUnofficial
     };
   }
 
-  private async requireSession(): Promise<RettiwtSession> {
-    const session = await this.createSession();
-    if (!session) {
-      throw new Error('Not logged in: missing X/Twitter session cookies');
-    }
-    return session;
-  }
-
   public async onLogin(): Promise<LoginResult> {
     // Touch the base page so the partition's cookies are populated/refreshed
     await this.platform.http.get<string>(this.BASE_URL, {
       partition: this.accountId,
     });
 
-    const session = await this.createSession();
-    if (!session) {
+    this.session = await this.createSession();
+    if (!this.session) {
       return { loggedIn: false };
     }
 
     try {
-      const user = await session.rettiwt.user.details(session.userId);
+      const user = await this.session.rettiwt.user.details(this.session.userId);
       if (!user?.userName) {
         return { loggedIn: false };
       }
@@ -196,16 +189,6 @@ export default class TwitterUnofficial
   // ---------------------------------------------------------------------------
   // Helpers
   // ---------------------------------------------------------------------------
-
-  private buildUrl(tweetId?: string): string | undefined {
-    if (!tweetId) {
-      return undefined;
-    }
-    const { userName } = this.getWebsiteData();
-    return userName
-      ? `https://x.com/${userName}/status/${tweetId}`
-      : `https://x.com/i/web/status/${tweetId}`;
-  }
 
   /** Accepts a tweet URL (x.com / twitter.com) or a bare numeric id. */
   private parseTweetId(url?: string): string | undefined {
@@ -237,10 +220,10 @@ export default class TwitterUnofficial
   }
 
   private async uploadFile(
-    session: RettiwtSession,
     file: PostingFile,
     options: Pick<ThreadOptions, 'contentBlur' | 'blockGrokEdit'>,
   ): Promise<string> {
+    const session = this.getLoggedInSession();
     const id = await uploadMedia(session, file.buffer, file.mimeType);
 
     // Non-fatal: the post is still valid without the metadata
@@ -272,8 +255,7 @@ export default class TwitterUnofficial
     options: ThreadOptions,
     cancellationToken: CancellationToken,
   ): Promise<PostResponse> {
-    const session = await this.requireSession();
-    const { rettiwt } = session;
+    const { rettiwt } = this.getLoggedInSession();
 
     const fileBatches = chunk(options.files, this.MAX_MEDIA_PER_TWEET);
     const total = Math.max(fileBatches.length, 1);
@@ -289,7 +271,7 @@ export default class TwitterUnofficial
         for (const [fileI, file] of batch.entries()) {
           cancellationToken.throwIfAborted();
           stage = `uploading file ${fileI + 1}/${batch.length} (${file.fileName}, tweet ${i + 1}/${total})`;
-          media.push({ id: await this.uploadFile(session, file, options) });
+          media.push({ id: await this.uploadFile(file, options) });
         }
 
         stage = `creating tweet ${i + 1}/${total}`;
@@ -330,9 +312,17 @@ export default class TwitterUnofficial
         .withException(err instanceof Error ? err : new Error(String(err)));
     }
 
+    const tweetId = tweetIds[0];
+    const { userName } = this.getWebsiteData();
+    const sourceUrl =
+      tweetId &&
+      (userName
+        ? `https://x.com/${userName}/status/${tweetId}`
+        : `https://x.com/i/web/status/${tweetId}`);
+
     return PostResponse.fromWebsite(this)
       .withAdditionalInfo({ tweetIds })
-      .withSourceUrl(this.buildUrl(tweetIds[0]));
+      .withSourceUrl(sourceUrl);
   }
 
   private async cleanUpFailedPost(
@@ -449,23 +439,6 @@ export default class TwitterUnofficial
   // Validation
   // ---------------------------------------------------------------------------
 
-  private async cachedLookup(
-    key: string,
-    lookup: () => Promise<boolean>,
-  ): Promise<boolean> {
-    const hit = this.lookupCache.get(key);
-    if (hit && hit.expires > Date.now()) {
-      return hit.value;
-    }
-
-    const value = await lookup();
-    this.lookupCache.set(key, {
-      value,
-      expires: Date.now() + this.LOOKUP_TTL_MS,
-    });
-    return value;
-  }
-
   private validateDescriptionLength(
     postData: PostData<TwitterUnofficialMessageSubmission>,
     validator: Validator,
@@ -516,56 +489,29 @@ export default class TwitterUnofficial
     }
   }
 
-  private async validateQuotePostUrl(
+  private validateQuotePostUrl(
     postData: PostData<TwitterUnofficialMessageSubmission>,
     validator: Validator,
-  ): Promise<void> {
+  ) {
     const url = postData.options.quotePostUrl;
-    if (!url?.trim()) {
-      return;
-    }
-
-    const tweetId = this.parseTweetId(url);
-    if (!tweetId) {
+    if (url?.trim() && !this.parseTweetId(url)) {
       validator.error(
         'validation.quoteurl.invalid-quote-url',
         { error: 'Invalid post URL' },
         'quotePostUrl',
       );
-      return;
-    }
-
-    // Not logged in: nothing to check against, login state is validated elsewhere
-    const session = await this.createSession();
-    if (!session) {
-      return;
-    }
-
-    try {
-      const exists = await this.cachedLookup(`tweet:${tweetId}`, async () =>
-        Boolean(await session.rettiwt.tweet.details(tweetId)),
-      );
-
-      if (!exists) {
-        validator.error(
-          'validation.quoteurl.invalid-quote-url',
-          { error: 'Post not found' },
-          'quotePostUrl',
-        );
-      }
-    } catch (e) {
-      validator.error(
-        'validation.quoteurl.invalid-quote-url',
-        { error: e instanceof Error ? e.message : String(e) },
-        'quotePostUrl',
-      );
     }
   }
 
-  /**
-   * twitter-text only extracts real mentions, so things like "@/someone",
-   * emails or a lone "@" are ignored and never reported.
-   */
+  private readonly cachedUserDetails = new LRUCache<string, boolean>({
+    max: 1000,
+    ttl: 5 * 60 * 1000, // 5 minutes
+    fetchMethod: async (key: string) => {
+      const session = this.getLoggedInSession();
+      return Boolean(await session.rettiwt.user.details(key));
+    },
+  });
+
   private async validateMentions(
     postData: PostData<TwitterUnofficialMessageSubmission>,
     validator: Validator,
@@ -578,17 +524,13 @@ export default class TwitterUnofficial
       return;
     }
 
-    const session = await this.createSession();
-    if (!session) {
-      return;
-    }
+    if (!this.session) return;
 
     const invalidMentions: string[] = [];
     for (const mention of mentions) {
       try {
-        const exists = await this.cachedLookup(
-          `user:${mention.toLowerCase()}`,
-          async () => Boolean(await session.rettiwt.user.details(mention)),
+        const exists = await this.cachedUserDetails.fetch(
+          mention.toLowerCase(),
         );
         if (!exists) {
           invalidMentions.push(`@${mention}`);

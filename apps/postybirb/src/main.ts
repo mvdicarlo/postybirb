@@ -9,6 +9,7 @@ import { INestApplication } from '@nestjs/common';
 import { initializeAppInsights } from '@postybirb/logger';
 import {
   PostyBirbEnvConfig,
+  StartupOptionsManager,
   validateEnvConfigOrExit,
 } from '@postybirb/utils/common';
 import { app, crashReporter } from 'electron';
@@ -62,6 +63,15 @@ app.setAppUserModelId(APP_USER_MODEL_ID);
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-background-timer-throttling');
 app.commandLine.appendSwitch('disable-features', 'CrossOriginOpenerPolicy');
+
+// Hardware acceleration is user-configurable (Settings > App) and can only be
+// changed before the app becomes ready. Startup options are configured by
+// bootstrap-electron-config.ts, which runs on import above.
+if (!StartupOptionsManager.get().hardwareAcceleration) {
+  app.disableHardwareAcceleration();
+  // eslint-disable-next-line no-console
+  console.log('[PostyBirb] Hardware acceleration disabled');
+}
 
 injectProcessEnvironment();
 logStartupBanner();

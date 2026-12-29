@@ -1,11 +1,12 @@
+import { BadRequestException, Injectable, OnModuleInit } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Settings, SettingsRepository } from '@postybirb/database';
+import { PlatformService } from '@postybirb/platform';
 import {
   EntityId,
   SettingsConstants,
   UpdateSettingsDto,
 } from '@postybirb/types';
-import { BadRequestException, Injectable, OnModuleInit } from '@nestjs/common';
-import { EventEmitter2 } from '@nestjs/event-emitter';
-import { Settings, SettingsRepository } from '@postybirb/database';
 
 import {
   isLinux,
@@ -13,6 +14,8 @@ import {
   StartupOptionsManager,
 } from '@postybirb/utils/common';
 import { eq } from 'drizzle-orm';
+import fs from 'fs';
+import path from 'path';
 import { PostyBirbService } from '../common/service/postybirb-service';
 
 import { SETTINGS_EVENT_PREFIX } from './settings.events';
@@ -22,7 +25,10 @@ export class SettingsService
   extends PostyBirbService<SettingsRepository>
   implements OnModuleInit
 {
-  constructor(eventEmitter: EventEmitter2) {
+  constructor(
+    eventEmitter: EventEmitter2,
+    private readonly platform: PlatformService,
+  ) {
     super(new SettingsRepository());
     this.configureCrudEvents(SETTINGS_EVENT_PREFIX, eventEmitter);
   }
@@ -56,12 +62,12 @@ export class SettingsService
             target: any,
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             source: any,
-            path = '',
+            objectPath = '',
           ): boolean => {
             let changed = false;
 
             Object.keys(source).forEach((key) => {
-              const fullPath = path ? `${path}.${key}` : key;
+              const fullPath = objectPath ? `${objectPath}.${key}` : key;
 
               // If key doesn't exist in target, add it
               if (!(key in target)) {
@@ -151,9 +157,10 @@ export class SettingsService
    * Updates app startup settings.
    */
   public updateStartupSettings(startUpOptions: Partial<StartupOptions>) {
-    if (startUpOptions.appDataPath) {
+    if (startUpOptions.appDataPath !== undefined) {
       // eslint-disable-next-line no-param-reassign
       startUpOptions.appDataPath = startUpOptions.appDataPath.trim();
+      this.assertSafeAppDataPath(startUpOptions.appDataPath);
     }
 
     if (isLinux() && startUpOptions.startAppOnSystemStartup) {
@@ -176,6 +183,53 @@ export class SettingsService
 
     StartupOptionsManager.set({ ...startUpOptions });
     return StartupOptionsManager.get();
+  }
+
+  private isInside(parent: string, child: string): boolean {
+    /** fs.realpathSync.native resolves links and Windows short names so that paths compare reliably. */
+    const relative = path.relative(
+      fs.realpathSync.native(parent),
+      fs.realpathSync.native(child),
+    );
+    return !path.isAbsolute(relative) && relative.split(path.sep)[0] !== '..';
+  }
+
+  /**
+   * Rejects data folders which would lose data or cannot be written to.
+   */
+  private assertSafeAppDataPath(target: string): void {
+    if (!path.isAbsolute(target) || !fs.existsSync(target)) {
+      throw new BadRequestException('App folder does not exist');
+    }
+
+    const exe = this.platform.app.getPath('exe');
+    if (exe) {
+      const directory = path.dirname(exe);
+      // macOS: Foo.app/Contents/MacOS -> Foo.app
+      const installDirectory =
+        process.platform === 'darwin'
+          ? path.resolve(directory, '../..')
+          : directory;
+
+      if (this.isInside(installDirectory, target)) {
+        throw new BadRequestException(
+          'App folder cannot be inside the install folder because update deletes it',
+        );
+      }
+    }
+
+    const tempDirectory = this.platform.app.getPath('temp');
+    if (tempDirectory && this.isInside(tempDirectory, target)) {
+      throw new BadRequestException(
+        'App folder cannot be inside the temporary folder because the system empties it',
+      );
+    }
+
+    try {
+      fs.rmdirSync(fs.mkdtempSync(path.join(target, '.write-test-')));
+    } catch {
+      throw new BadRequestException('App folder is not writable');
+    }
   }
 
   /**

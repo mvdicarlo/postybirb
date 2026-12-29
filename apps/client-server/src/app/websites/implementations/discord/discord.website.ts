@@ -63,6 +63,10 @@ export default class Discord
       isForum: true,
     };
 
+  private readonly headers = {
+    'User-Agent': this.platform.http.getUserAgent(this.platform.app.getVersion())
+  };
+
   public async onLogin(): Promise<LoginResult> {
     const data = this.websiteDataStore.getData();
     if (data.webhook) {
@@ -168,6 +172,7 @@ export default class Discord
         partition: undefined,
         type: 'multipart',
         data: formData,
+        headers: this.headers
       })
       .then((res) => this.handleResponse(res))
       .catch((error) => this.handleError(error, payload));
@@ -197,6 +202,7 @@ export default class Discord
         partition: undefined,
         type: 'json',
         data: messageData,
+        headers: this.headers
       })
       .then((res) => this.handleResponse(res))
       .catch((error) => this.handleError(error, messageData));

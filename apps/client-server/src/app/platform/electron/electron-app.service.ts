@@ -14,6 +14,8 @@ export class ElectronAppService extends PlatformAppService {
 
   getPath(name: PlatformPathName): string {
     switch (name) {
+      case 'exe':
+        return app.getPath('exe');
       case 'userData':
         return app.getPath('userData');
       case 'documents':

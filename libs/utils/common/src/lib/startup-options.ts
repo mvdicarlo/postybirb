@@ -12,6 +12,7 @@ export type StartupOptions = {
   spellchecker: boolean;
   appDataPath: string;
   port: string;
+  hardwareAcceleration: boolean;
 };
 
 export type StartupOptionsConfig = {
@@ -52,6 +53,7 @@ export class StartupOptionsStore {
       spellchecker: true,
       port: '9487',
       appDataPath: config.defaultAppDataPath,
+      hardwareAcceleration: true,
     };
     // Drop memoized state so a reconfigure (mostly tests) takes effect.
     this.current = null;

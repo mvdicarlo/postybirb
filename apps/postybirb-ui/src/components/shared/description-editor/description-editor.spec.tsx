@@ -76,6 +76,9 @@ jest.mock('./components/html-edit-modal', () => ({
 jest.mock('./components/insert-media-modal', () => ({
   InsertMediaModal: () => null,
 }));
+jest.mock('./components/insert-link-modal', () => ({
+  InsertLinkModal: () => null,
+}));
 jest.mock('./custom-blocks/shortcut.css', () => ({}));
 jest.mock('./description-editor.css', () => ({}));
 
