@@ -4,7 +4,7 @@ import { Editor } from '@tiptap/core';
 import { useCallback, useEffect, useState } from 'react';
 
 /** Modal for inserting / editing a link */
-export function LinkModal({
+export function InsertLinkModal({
   editor,
   opened,
   onClose,

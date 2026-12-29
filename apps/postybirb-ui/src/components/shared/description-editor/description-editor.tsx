@@ -72,7 +72,7 @@ import {
 } from './extensions';
 
 import { EditorColorSchemeSection } from './components/editor-color-scheme-section';
-import { LinkModal } from './components/link-modal';
+import { InsertLinkModal } from './components/insert-link-modal';
 import './custom-blocks/shortcut.css';
 import './description-editor.css';
 
@@ -660,7 +660,7 @@ export function DescriptionEditor({
         />
       )}
       {editor && (
-        <LinkModal
+        <InsertLinkModal
           editor={editor}
           opened={linkModalOpened}
           onClose={closeLinkModal}
