@@ -24,7 +24,7 @@ RUN ARCH_DIR=$(case "$TARGETARCH" in \
         cp -r "./release/$ARCH_DIR/." /app; \
     else \
         echo "Building from source..."; rm -rf .nx && \
-        CYPRESS_INSTALL_BINARY=0 corepack yarn install --inline-builds && \
+        corepack yarn install --inline-builds && \
         corepack yarn dist:linux --dir && \
         cp -r "./release/$ARCH_DIR/." /app; \
     fi

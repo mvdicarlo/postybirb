@@ -78,7 +78,6 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
         env:
-          CYPRESS_INSTALL_BINARY: 0
           ELECTRON_CACHE: ~/.cache/electron
           ELECTRON_BUILDER_CACHE: ~/.cache/electron-builder
 

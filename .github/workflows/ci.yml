@@ -65,8 +65,6 @@ jobs:
 
       - name: Install dependencies
         run: yarn install --immutable
-        env:
-          CYPRESS_INSTALL_BINARY: 0 # Skip downloading Cypress binary (not needed for CI)
 
         # Used to calculate affected
       - name: Setup SHAs
