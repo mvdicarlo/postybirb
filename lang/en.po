@@ -4533,6 +4533,10 @@ msgstr "Unable to preview this post"
 msgid "Unable to update posting status."
 msgstr "Unable to update posting status."
 
+#: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/account-selection/form/fields/select-field.tsx
+msgid "Unavailable ({selected})"
+msgstr "Unavailable ({selected})"
+
 #: apps/postybirb-ui/src/components/shared/description-editor/custom-blocks/website-only-selector.tsx
 #: apps/postybirb-ui/src/components/shared/description-editor/extensions/username-shortcut.tsx
 #: apps/postybirb-ui/src/i18n/validation-translation.tsx
