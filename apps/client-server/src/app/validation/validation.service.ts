@@ -9,6 +9,7 @@ import {
     PostData,
     SimpleValidationResult,
     SubmissionType,
+    ValidationMessage,
     ValidationResult,
 } from '@postybirb/types';
 import { toError } from '@postybirb/utils/common';
@@ -141,6 +142,10 @@ export class ValidationService {
       result.warnings.push(...(instanceResult.warnings ?? []));
       result.errors.push(...(instanceResult.errors ?? []));
 
+      const fields = mergedWebsiteOptions.getFormFields();
+      result.warnings = this.addFieldLabels(result.warnings, fields);
+      result.errors = this.addFieldLabels(result.errors, fields);
+
       return result;
     } catch (error) {
       this.logger.warn(
@@ -161,6 +166,20 @@ export class ValidationService {
         errors: [],
       };
     }
+  }
+
+  /**
+   * Attaches the form label of the associated field to each message,
+   * so messages can be understood outside of the form.
+   */
+  private addFieldLabels(
+    messages: ValidationMessage[],
+    fields: ReturnType<typeof formBuilder>,
+  ): ValidationMessage[] {
+    return messages.map((message) => {
+      const fieldLabel = message.field && fields[String(message.field)]?.label;
+      return fieldLabel ? { ...message, fieldLabel } : message;
+    });
   }
 
   private async validateWebsiteInstance(

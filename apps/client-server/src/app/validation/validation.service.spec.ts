@@ -11,6 +11,7 @@ import { TestPlatformModule } from '../platform/testing/test-platform.module';
 import { PostParsersModule } from '../post-parsers/post-parsers.module';
 import { PostParsersService } from '../post-parsers/post-parsers.service';
 import { WebsiteImplProvider } from '../websites/implementations/provider';
+import { DefaultWebsiteOptions } from '../websites/models/default-website-options';
 import { WebsiteRegistryService } from '../websites/website-registry.service';
 import { WebsitesModule } from '../websites/websites.module';
 import { ValidationService } from './validation.service';
@@ -46,5 +47,25 @@ describe('ValidationService', () => {
 
   it('should be defined', () => {
     expect(service).toBeDefined();
+  });
+
+  it('should attach the form label to field messages', () => {
+    const fields = new DefaultWebsiteOptions().getFormFields();
+
+    // eslint-disable-next-line @typescript-eslint/dot-notation
+    const [withField, withoutField] = service['addFieldLabels'](
+      [
+        {
+          id: 'validation.field.required',
+          field: 'rating' as never,
+          values: {},
+        },
+        { id: 'validation.file.all-ignored', values: {} },
+      ],
+      fields,
+    );
+
+    expect(withField.fieldLabel).toBe('rating');
+    expect(withoutField).not.toHaveProperty('fieldLabel');
   });
 });

@@ -20,8 +20,8 @@ jest.mock('../../../../hooks', () => ({
     formatRelativeTime: jest.fn(),
   }),
 }));
-jest.mock('../../../../i18n/validation-translation', () => ({
-  ValidationTranslation: () => null,
+jest.mock('./field-validation-message', () => ({
+  FieldValidationMessage: () => null,
 }));
 jest.mock('../../../shared/queue-paused-badge', () => ({
   QueuePausedBadge: () => React.createElement('span', null, 'Queue paused'),

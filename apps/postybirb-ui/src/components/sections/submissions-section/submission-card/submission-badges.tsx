@@ -32,7 +32,6 @@ import {
 } from '@tabler/icons-react';
 import { useMemo, type ReactNode } from 'react';
 import { useLocale } from '../../../../hooks';
-import { ValidationTranslation } from '../../../../i18n/validation-translation';
 import {
   useAccountsMap,
   useQueuePaused,
@@ -41,6 +40,7 @@ import {
 import type { SubmissionRecord } from '../../../../stores/records';
 import { QueuePausedBadge } from '../../../shared/queue-paused-badge';
 import { getUnitErrorMessages } from '../submission-history/history-utils';
+import { FieldValidationMessage } from './field-validation-message';
 import { getNextPostAt } from './utils';
 
 interface SubmissionBadgesProps {
@@ -335,6 +335,11 @@ export function SubmissionBadges({ submission }: SubmissionBadgesProps) {
       validation.errors.length > 0 || validation.warnings.length > 0,
   );
 
+  const getAccountTitle = ({ id, name }: { id: EntityId; name: string }) => {
+    const website = accountsMap.get(id)?.websiteDisplayName;
+    return website ? `${website} (${name})` : name;
+  };
+
   const statusBadge = (
     <HoverCard
       width={320}
@@ -527,7 +532,7 @@ export function SubmissionBadges({ submission }: SubmissionBadgesProps) {
                   {validationsWithIssues.map((validation) => (
                     <Stack key={validation.id} gap={5}>
                       <Text size="xs" fw={600} c="dimmed">
-                        {validation.account.name}
+                        {getAccountTitle(validation.account)}
                       </Text>
                       {validation.errors.map((error, index) => (
                         <Group
@@ -545,12 +550,7 @@ export function SubmissionBadges({ submission }: SubmissionBadgesProps) {
                           >
                             <IconAlertCircle size={12} />
                           </ThemeIcon>
-                          <Text component="div" size="xs" lh={1.35}>
-                            <ValidationTranslation
-                              id={error.id}
-                              values={error.values}
-                            />
-                          </Text>
+                          <FieldValidationMessage message={error} />
                         </Group>
                       ))}
                       {validation.warnings.map((warning, index) => (
@@ -569,12 +569,7 @@ export function SubmissionBadges({ submission }: SubmissionBadgesProps) {
                           >
                             <IconAlertTriangle size={12} />
                           </ThemeIcon>
-                          <Text component="div" size="xs" lh={1.35}>
-                            <ValidationTranslation
-                              id={warning.id}
-                              values={warning.values}
-                            />
-                          </Text>
+                          <FieldValidationMessage message={warning} />
                         </Group>
                       ))}
                     </Stack>
