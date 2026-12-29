@@ -1,5 +1,5 @@
 import fs from 'fs';
-import hbs from 'hbs';
+import handlebars from 'handlebars';
 import path from 'path';
 import url from 'url';
 
@@ -12,9 +12,7 @@ import url from 'url';
 export function createFromTemplate(data, templateFileName, folder, fileName) {
   const dirname = path.dirname(url.fileURLToPath(import.meta.url));
   const templatePath = path.join(dirname, 'templates', templateFileName);
-  const template = hbs.handlebars.compile(
-    fs.readFileSync(templatePath, 'utf8'),
-  );
+  const template = handlebars.compile(fs.readFileSync(templatePath, 'utf8'));
 
   const filePath = path.join(folder, fileName);
   console.log('Creating file:', filePath);

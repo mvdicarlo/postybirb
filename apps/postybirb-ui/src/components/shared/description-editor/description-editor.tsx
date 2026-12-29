@@ -583,7 +583,7 @@ export function DescriptionEditor({
   // When value passed externally updates, update the editor too
   const lastValueRef = useRef({ editor, value });
   useEffect(() => {
-    if (!editor) return;
+    if (!editor || editor.isDestroyed) return;
 
     // If the incoming value already matches the live document, we're fully
     // caught up: any local edits have been confirmed by this round-trip, so
