@@ -211,12 +211,6 @@ export function DescriptionEditor({
   const [linkModalOpened, { open: openLinkModal, close: closeLinkModal }] =
     useDisclosure(false);
 
-  // `useEditor` memoizes on `[id]`, so the extension config captures the
-  // first-render callback. Route through a ref so the shortcut always calls
-  // the latest opener.
-  const openLinkModalRef = useRef(openLinkModal);
-  openLinkModalRef.current = openLinkModal;
-
   // Editor ref for use in callbacks before editor is created
   const editorRef = useRef<Editor | null>(null);
 
