@@ -72,6 +72,7 @@ import {
 } from './extensions';
 
 import { EditorColorSchemeSection } from './components/editor-color-scheme-section';
+import { InsertLinkModal } from './components/insert-link-modal';
 import './custom-blocks/shortcut.css';
 import './description-editor.css';
 
@@ -206,6 +207,8 @@ export function DescriptionEditor({
   const [htmlModalOpened, { open: openHtmlModal, close: closeHtmlModal }] =
     useDisclosure(false);
   const [mediaModalOpened, { open: openMediaModal, close: closeMediaModal }] =
+    useDisclosure(false);
+  const [linkModalOpened, { open: openLinkModal, close: closeLinkModal }] =
     useDisclosure(false);
 
   // Editor ref for use in callbacks before editor is created
@@ -436,6 +439,25 @@ export function DescriptionEditor({
     [getSlashItems, getShortcutItems],
   );
 
+  const linkExtension = useMemo(
+    () =>
+      Link.extend({
+        addKeyboardShortcuts() {
+          return {
+            // eslint-disable-next-line react/no-this-in-sfc
+            ...this.parent?.(),
+            'Mod-k': () => {
+              // eslint-disable-next-line react/no-this-in-sfc
+              if (!this.editor.isEditable) return false;
+              openLinkModal();
+              return true;
+            },
+          };
+        },
+      }).configure({ openOnClick: false }),
+    [openLinkModal],
+  );
+
   const editor = useEditor(
     {
       extensions: [
@@ -465,7 +487,7 @@ export function DescriptionEditor({
         Dropcursor,
         Gapcursor,
         ResizableImageExtension,
-        Link.configure({ openOnClick: false }),
+        linkExtension,
         TextAlign.configure({ types: ['heading', 'paragraph'] }),
         Indent,
         Placeholder.configure({
@@ -611,6 +633,7 @@ export function DescriptionEditor({
           onEditHtml={openHtmlModal}
           onInsertMedia={openMediaModal}
           onPreview={onPreview}
+          onOpenLinkModal={openLinkModal}
         />
       )}
       <EditorColorSchemeSection>
@@ -634,6 +657,13 @@ export function DescriptionEditor({
           editor={editor}
           opened={mediaModalOpened}
           onClose={closeMediaModal}
+        />
+      )}
+      {editor && (
+        <InsertLinkModal
+          editor={editor}
+          opened={linkModalOpened}
+          onClose={closeLinkModal}
         />
       )}
     </Box>

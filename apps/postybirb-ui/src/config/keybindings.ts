@@ -36,6 +36,20 @@ export const ScheduleKeybinding = `${navMod}+L`;
 export const DeleteSelectedKeybinding = 'Delete';
 
 /**
+ * Editor keybindings
+ *
+ * These mirror TipTap's built-in shortcuts (`Mod-k`, `Mod-b`, …) and exist
+ * only so the toolbar can render a platform-correct hint. The actual binding
+ * is registered by the TipTap extensions, not tinykeys.
+ */
+export const InsertLinkKeybinding = `${navMod}+K`;
+export const BoldKeybinding = `${navMod}+B`;
+export const ItalicKeybinding = `${navMod}+I`;
+export const UnderlineKeybinding = `${navMod}+U`;
+export const UndoKeybinding = `${navMod}+Z`;
+export const RedoKeybinding = `${navMod}+Shift+Z`;
+
+/**
  * Convert keybinding format to tinykeys format.
  * 'Alt+S' -> 'Alt+s'
  * 'Control+K' -> 'Control+k'
