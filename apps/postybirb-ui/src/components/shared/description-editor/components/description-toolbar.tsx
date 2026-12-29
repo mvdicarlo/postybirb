@@ -1,13 +1,11 @@
 /* eslint-disable lingui/no-unlocalized-strings */
-import { Trans } from '@lingui/react/macro';
 import {
   ActionIcon,
-  Button,
   CloseButton,
   ColorPicker,
   Divider,
   Group,
-  Modal,
+  Kbd,
   Popover,
   Stack,
   Text,
@@ -43,6 +41,15 @@ import {
 } from '@tabler/icons-react';
 import type { Editor } from '@tiptap/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  BoldKeybinding,
+  InsertLinkKeybinding,
+  ItalicKeybinding,
+  RedoKeybinding,
+  UnderlineKeybinding,
+  UndoKeybinding,
+} from '../../../../config/keybindings';
+import { formatKeybindingDisplay } from '../../../../shared/platform-utils';
 import { useDescriptionEditorViewMode } from '../../../../stores/ui/appearance-store';
 
 interface DescriptionToolbarProps {
@@ -50,6 +57,7 @@ interface DescriptionToolbarProps {
   onEditHtml?: () => void;
   onInsertMedia?: () => void;
   onPreview?: () => void;
+  onOpenLinkModal: () => void;
 }
 
 /**
@@ -61,6 +69,7 @@ export function DescriptionToolbar({
   onEditHtml,
   onInsertMedia,
   onPreview,
+  onOpenLinkModal,
 }: DescriptionToolbarProps) {
   const { viewMode, toggleViewMode } = useDescriptionEditorViewMode();
 
@@ -81,18 +90,21 @@ export function DescriptionToolbar({
         label="Bold"
         isActive={editor.isActive('bold')}
         onClick={() => editor.chain().focus().toggleBold().run()}
+        shortcut={BoldKeybinding}
       />
       <ToolbarButton
         icon={<IconItalic size={16} />}
         label="Italic"
         isActive={editor.isActive('italic')}
         onClick={() => editor.chain().focus().toggleItalic().run()}
+        shortcut={ItalicKeybinding}
       />
       <ToolbarButton
         icon={<IconUnderline size={16} />}
         label="Underline"
         isActive={editor.isActive('underline')}
         onClick={() => editor.chain().focus().toggleUnderline().run()}
+        shortcut={UnderlineKeybinding}
       />
       <ToolbarButton
         icon={<IconStrikethrough size={16} />}
@@ -149,7 +161,13 @@ export function DescriptionToolbar({
         isActive={false}
         onClick={() => editor.chain().focus().setHorizontalRule().run()}
       />
-      <LinkButton editor={editor} />
+      <ToolbarButton
+        icon={<IconLink size={16} />}
+        label="Insert Link"
+        isActive={editor.isActive('link')}
+        onClick={onOpenLinkModal}
+        shortcut={InsertLinkKeybinding}
+      />
       <ToolbarButton
         icon={<IconPhoto size={16} />}
         label="Insert Image / Video"
@@ -204,6 +222,7 @@ export function DescriptionToolbar({
         isActive={false}
         onClick={() => editor.chain().focus().undo().run()}
         disabled={!editor.can().undo()}
+        shortcut={UndoKeybinding}
       />
       <ToolbarButton
         icon={<IconArrowForwardUp size={16} />}
@@ -211,6 +230,7 @@ export function DescriptionToolbar({
         isActive={false}
         onClick={() => editor.chain().focus().redo().run()}
         disabled={!editor.can().redo()}
+        shortcut={RedoKeybinding}
       />
 
       <Divider orientation="vertical" mx={4} />
@@ -255,15 +275,36 @@ function ToolbarButton({
   isActive,
   onClick,
   disabled,
+  shortcut,
 }: {
   icon: React.ReactNode;
   label: string;
   isActive: boolean;
   onClick: () => void;
   disabled?: boolean;
+  shortcut?: string;
 }) {
   return (
-    <Tooltip label={label} withArrow openDelay={500}>
+    <Tooltip
+      label={
+        shortcut ? (
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+            }}
+          >
+            {label}
+            <Kbd size="xs">{formatKeybindingDisplay(shortcut)}</Kbd>
+          </span>
+        ) : (
+          label
+        )
+      }
+      withArrow
+      openDelay={500}
+    >
       <ActionIcon
         size="sm"
         variant={isActive ? 'filled' : 'subtle'}
@@ -274,105 +315,6 @@ function ToolbarButton({
         {icon}
       </ActionIcon>
     </Tooltip>
-  );
-}
-
-/** Link insert button with URL prompt */
-function LinkButton({ editor }: { editor: Editor }) {
-  const isActive = editor.isActive('link');
-  const [opened, { open, close }] = useDisclosure(false);
-  const [url, setUrl] = useState('');
-
-  // Read clipboard text when modal opens
-  useEffect(() => {
-    if (opened) {
-      const getClipboardUrl = async () => {
-        try {
-          const text = await navigator.clipboard.readText();
-
-          if (text.startsWith('http://') || text.startsWith('https://')) {
-            setUrl(text);
-          } else {
-            setUrl('');
-          }
-        } catch (err) {
-          // eslint-disable-next-line no-console
-          console.warn('Failed to read clipboard:', err);
-          setUrl('');
-        }
-      };
-      getClipboardUrl();
-    }
-  }, [opened]);
-
-  const handleInsertLink = useCallback(() => {
-    if (url && url.trim()) {
-      editor.chain().focus().setLink({ href: url.trim() }).run();
-    }
-    close();
-    setUrl('');
-  }, [editor, url, close]);
-
-  const handleRemoveLink = useCallback(() => {
-    editor.chain().focus().unsetLink().run();
-  }, [editor]);
-
-  const handleMainClick = useCallback(() => {
-    if (isActive) {
-      handleRemoveLink();
-    } else {
-      open();
-    }
-  }, [isActive, handleRemoveLink, open]);
-
-  return (
-    <>
-      <Tooltip
-        label={isActive ? 'Remove Link' : 'Insert Link'}
-        withArrow
-        openDelay={500}
-      >
-        <ActionIcon
-          size="sm"
-          variant={isActive ? 'filled' : 'subtle'}
-          color={isActive ? 'blue' : 'gray'}
-          onClick={handleMainClick}
-        >
-          <IconLink size={16} />
-        </ActionIcon>
-      </Tooltip>
-
-      <Modal
-        opened={opened}
-        onClose={close}
-        title="Insert Link"
-        size="md"
-        centered
-      >
-        <form onSubmit={handleInsertLink}>
-          <TextInput
-            label="URL"
-            placeholder="https://example.com"
-            value={url}
-            onChange={(event) => setUrl(event.currentTarget.value)}
-            data-autofocus
-            mb="md"
-          />
-          <Group justify="flex-end">
-            <Button variant="default" onClick={close}>
-              <Trans>Cancel</Trans>
-            </Button>
-            <Button
-              type="submit"
-              onClick={handleInsertLink}
-              disabled={!url.trim()}
-            >
-              <Trans>Insert</Trans>
-            </Button>
-          </Group>
-        </form>
-      </Modal>
-    </>
   );
 }
 
