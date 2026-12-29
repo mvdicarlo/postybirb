@@ -4600,6 +4600,10 @@ msgstr "Não foi possível gerar a prévia desta publicação"
 msgid "Unable to update posting status."
 msgstr "Não foi possível atualizar o status das publicações."
 
+#: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/account-selection/form/fields/select-field.tsx
+msgid "Unavailable ({selected})"
+msgstr ""
+
 #: apps/postybirb-ui/src/components/shared/description-editor/custom-blocks/website-only-selector.tsx
 #: apps/postybirb-ui/src/components/shared/description-editor/extensions/username-shortcut.tsx
 #: libs/translations/src/lib/validation-translation.tsx

@@ -27,6 +27,11 @@ All field decorators share a common set of options defined by the `FieldType`
 interface in `libs/form-builder/src/lib/types/field.ts` (e.g. `required`,
 `defaultValue`, `defaultFrom`, `hidden`, `derive`, `showWhen`, `enableWhen`).
 
+When a select's options are derived from account data, an empty array means
+the account has no choices. Leave the data key unset if the choices haven't
+been fetched. Saved choices missing from a fetched list are shown as
+unavailable. On active fields, remove or replace them before posting.
+
 ## Defining Layout
 
 The generated form uses a 12-column grid layout configured per field decorator:

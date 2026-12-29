@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { Account, Submission, WebsiteOptions } from '@postybirb/database';
-import { formBuilder } from '@postybirb/form-builder';
 import { Logger } from '@postybirb/logger';
 import {
   EntityId,
@@ -107,9 +106,6 @@ export class ValidationService {
       });
 
       const websiteOptions = website.getModelFor(submission.type);
-      // Derive all options and properties to operate on the same object that will be used for actual posting
-      formBuilder(websiteOptions, website.getWebsiteData());
-
       const mergedWebsiteOptions = Object.assign(
         websiteOptions,
         websiteOption.data,
