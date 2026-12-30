@@ -340,7 +340,9 @@ export default class Bluesky
     await this.validateQuotePostUrl(postData, validator);
 
     const { images, videos, other, gifs } = this.countFileTypes(
-      postData.submission.files,
+      postData.submission.files.filter(
+        (file) => !file.metadata?.ignoredWebsites?.includes(this.accountId),
+      ),
     );
 
     // first condition also includes the case where there are gifs and videos
