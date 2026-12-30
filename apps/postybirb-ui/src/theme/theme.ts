@@ -11,6 +11,7 @@ import {
   rem,
   ScrollArea,
   Select,
+  Switch,
   Tooltip,
 } from '@mantine/core';
 import type { MantinePrimaryColor } from '../stores/ui/appearance-store';
@@ -132,6 +133,13 @@ export function createAppTheme(
       LoadingOverlay: LoadingOverlay.extend({
         defaultProps: {
           zIndex: Z_INDEX.sticky,
+        },
+      }),
+      Switch: Switch.extend({
+        defaultProps: {
+          styles: {
+            root: { '--mantine-cursor-type': 'pointer' },
+          },
         },
       }),
     },
