@@ -87,6 +87,12 @@ export class TumblrFileSubmission extends BaseWebsiteOptions {
         populate: 'options',
       },
     ],
+    customDerive() {
+      // Nothing to choose from when the account only has one blog
+      if (Array.isArray(this.options) && this.options.length === 1) {
+        this.defaultValue = this.options[0].value;
+      }
+    },
     span: 6,
   })
   blog: string;
