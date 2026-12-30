@@ -1,7 +1,12 @@
 import { AtpAgent } from '@atproto/api';
-import { Account, Submission } from '@postybirb/database';
+import { Account, Submission, SubmissionFile } from '@postybirb/database';
 import { PlatformService } from '@postybirb/platform';
-import { PostData, SubmissionRating, SubmissionType } from '@postybirb/types';
+import {
+  DefaultSubmissionFileMetadata,
+  PostData,
+  SubmissionRating,
+  SubmissionType,
+} from '@postybirb/types';
 import { setTimeout as delay } from 'timers/promises';
 import {
   validateSelectFieldMinSelected,
@@ -109,6 +114,55 @@ describe('Bluesky content labels', () => {
       values: {},
       field: 'labelRating',
     });
+  });
+
+  it.each([
+    {
+      name: 'ignores a video excluded from this account',
+      files: [
+        { mimeType: 'image/png', ignoredWebsites: [] },
+        { mimeType: 'video/mp4', ignoredWebsites: ['bluesky-account'] },
+      ],
+      errors: [],
+      warnings: [],
+    },
+    {
+      name: 'still rejects a video ignored only for another account',
+      files: [
+        { mimeType: 'image/png', ignoredWebsites: [] },
+        { mimeType: 'video/mp4', ignoredWebsites: ['another-account'] },
+      ],
+      errors: [
+        {
+          id: 'validation.file.bluesky.unsupported-combination-of-files',
+          values: {},
+        },
+      ],
+      warnings: [],
+    },
+    {
+      name: 'does not warn about an ignored GIF',
+      files: [{ mimeType: 'image/gif', ignoredWebsites: ['bluesky-account'] }],
+      errors: [],
+      warnings: [],
+    },
+    {
+      name: 'warns about an included GIF',
+      files: [{ mimeType: 'image/gif', ignoredWebsites: [] }],
+      errors: [],
+      warnings: [{ id: 'validation.file.bluesky.gif-conversion', values: {} }],
+    },
+  ])('$name', async ({ files, errors, warnings }) => {
+    const data = postData(['sexual'], SubmissionType.FILE);
+    data.submission.files = files.map(
+      ({ mimeType, ignoredWebsites }) =>
+        new SubmissionFile({
+          mimeType,
+          metadata: { ...DefaultSubmissionFileMetadata(), ignoredWebsites },
+        }),
+    );
+
+    expect(await validate(data)).toEqual({ errors, warnings });
   });
 
   it.each([
