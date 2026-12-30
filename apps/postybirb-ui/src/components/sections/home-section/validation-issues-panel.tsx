@@ -31,7 +31,7 @@ export function ValidationIssuesPanel() {
   const issues = useMemo(
     () =>
       submissionsWithErrors
-        .filter((s) => !s.isTemplate && !s.isArchived)
+        .filter((s) => !s.isTemplate && !s.isArchived && !s.isMultiSubmission)
         .slice(0, 5)
         .map((submission) => {
           const errorCount = submission.validations.reduce(
