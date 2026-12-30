@@ -90,6 +90,8 @@ rpm:
 
 appImage:
   artifactName: '${productName}-${version}-linux-${arch}.${ext}'
+  # Trade a larger download for faster decompression during startup.
+  compression: gzip
 
 # Generate separate update files for different Linux formats
 
