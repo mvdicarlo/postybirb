@@ -52,6 +52,9 @@ mac:
 
 linux:
   category: Network
+  # Name the .desktop entry after package.json `desktopName`, which Electron
+  # uses as app_id / WM_CLASS.
+  syncDesktopName: true
   icon: icons/icon_256x256x32.png
   synopsis: 'PostyBirb is a desktop application for posting to multiple websites'
   description: 'PostyBirb helps artists post art and other multimedia to multiple websites more quickly.'
@@ -62,6 +65,8 @@ linux:
     - target: rpm
 
 snap:
+  # Lets snapd run the autostart entry the app writes to $SNAP_USER_DATA.
+  autoStart: true
   publish:
     provider: github
   summary: 'PostyBirb - Multi-site posting application'

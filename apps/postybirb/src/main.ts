@@ -18,6 +18,10 @@ import PostyBirbApp from './app/app';
 import { APP_USER_MODEL_ID } from './app/constants';
 import { bootstrapElectronEvents } from './app/events/electron.events';
 import {
+  AUTOSTART_ARG,
+  shouldStartHidden,
+} from './app/main-process/auto-launch';
+import {
   registerChildProcessDiagnostics,
   registerPowerDiagnostics,
   registerProcessErrorHandlers,
@@ -93,6 +97,22 @@ async function bootstrapClientServer(): Promise<INestApplication> {
   return bootstrap({ userDataPath: app.getPath('userData') });
 }
 
+// Set for a login launch that should stay in the tray.
+let startHidden = false;
+
+// The user opening the app while a hidden launch is still bootstrapping must
+// bring up the splash now, and the window afterwards.
+function revealHiddenStart(): void {
+  startHidden = false;
+  startupLoader.show();
+}
+
+function onSecondInstanceDuringStartup(_event: unknown, argv: string[]): void {
+  if (!argv.includes(AUTOSTART_ARG)) {
+    revealHiddenStart();
+  }
+}
+
 async function start(): Promise<void> {
   try {
     const nestApp = await bootstrapWithTimeout(bootstrapClientServer);
@@ -117,8 +137,15 @@ async function start(): Promise<void> {
     // can synchronously read app metadata as it loads.
     bootstrapElectronEvents();
 
+    // PostyBirbApp takes over these events from here.
+    app.removeListener('activate', revealHiddenStart);
+    app.removeListener('second-instance', onSecondInstanceDuringStartup);
+
     const postyBirb = new PostyBirbApp();
     postyBirb.start();
+    if (!startHidden) {
+      postyBirb.showWindow();
+    }
   } catch (error) {
     quitOnStartupFailure(error);
   }
@@ -128,7 +155,13 @@ app
   .whenReady()
   .then(() => {
     if (!PostyBirbEnvConfig.headless) {
-      startupLoader.show();
+      startHidden = shouldStartHidden();
+      if (startHidden) {
+        app.on('activate', revealHiddenStart);
+        app.on('second-instance', onSecondInstanceDuringStartup);
+      } else {
+        startupLoader.show();
+      }
     }
 
     registerPowerDiagnostics();

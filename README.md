@@ -47,6 +47,12 @@ implementation of websites where possible.
 
 You can find v3 [here](https://github.com/mvdicarlo/postybirb-plus).
 
+## Launch on startup
+
+**Settings > App** can open PostyBirb when you sign in, optionally hidden in the tray.
+
+On Linux this uses an [XDG Autostart](https://specifications.freedesktop.org/autostart/latest/) entry, so the behavior depends on your distribution and desktop environment. Minimal window managers may ignore autostart entries without extra setup, and some desktops (such as stock GNOME) need an extension to show the tray icon. If PostyBirb started hidden and you see no tray icon, launch it again to open the window.
+
 ## Translation
 
 ![Translation status badge](https://hosted.weblate.org/widget/postybirb/postybirb/287x66-black.png)

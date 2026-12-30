@@ -9,6 +9,7 @@ import { dirname } from 'path';
 
 export type StartupOptions = {
   startAppOnSystemStartup: boolean;
+  startAppHidden: boolean;
   spellchecker: boolean;
   appDataPath: string;
   port: string;
@@ -50,6 +51,7 @@ export class StartupOptionsStore {
     this.storagePath = config.storagePath;
     this.defaults = {
       startAppOnSystemStartup: false,
+      startAppHidden: false,
       spellchecker: true,
       port: '9487',
       appDataPath: config.defaultAppDataPath,

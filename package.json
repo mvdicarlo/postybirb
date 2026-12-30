@@ -5,6 +5,7 @@
   },
   "description": "PostyBirb is a desktop application used for posting to multiple websites from one simple form.",
   "name": "postybirb",
+  "desktopName": "PostyBirb.desktop",
   "version": "4.1.14",
   "repository": {
     "type": "git",

@@ -8,6 +8,7 @@ let store: StartupOptionsStore;
 
 const DEFAULTS: StartupOptions = {
   startAppOnSystemStartup: false,
+  startAppHidden: false,
   spellchecker: true,
   appDataPath: '/default/path',
   port: '9487',

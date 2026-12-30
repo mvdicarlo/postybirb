@@ -64,6 +64,29 @@ export function AppSettingsSection() {
             }}
           />
 
+          {window.electron?.platform === 'linux' && (
+            <Text size="xs" c="dimmed">
+              <Trans>
+                On Linux, launching on startup depends on your distribution and
+                desktop environment. Some need extra setup to run autostart
+                entries or to show the tray icon.
+              </Trans>
+            </Text>
+          )}
+
+          <Switch
+            label={<Trans>Start hidden in the tray on computer startup</Trans>}
+            checked={startupSettings?.startAppHidden ?? false}
+            disabled={!startupSettings?.startAppOnSystemStartup}
+            onChange={(event) => {
+              settingsApi
+                .updateSystemStartupSettings({
+                  startAppHidden: event.currentTarget.checked,
+                })
+                .finally(refetch);
+            }}
+          />
+
           <TextInput
             label={<Trans>App Server Port</Trans>}
             leftSection={<IconRouter size={18} />}

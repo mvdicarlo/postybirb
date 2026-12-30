@@ -1,4 +1,5 @@
 import { app } from 'electron';
+import { AUTOSTART_ARG } from './main-process/auto-launch';
 import { installAppSecurity } from './main-process/security';
 import { TrayManager } from './main-process/tray';
 import { WindowManager } from './main-process/window-manager';
@@ -14,7 +15,7 @@ export default class PostyBirbApp {
   private tray: TrayManager | null = null;
 
   /**
-   * Install security policies, create the main window and tray, and register
+   * Install security policies, create  tray, and register
    * lifecycle handlers. Must be called after the app `ready` event has fired.
    */
   start(): void {
@@ -28,6 +29,9 @@ export default class PostyBirbApp {
     this.tray.init();
 
     this.registerLifecycleEvents();
+  }
+
+  showWindow() {
     this.windowManager.showOrCreate();
   }
 
@@ -41,8 +45,9 @@ export default class PostyBirbApp {
     });
 
     // A second launch should focus the existing window, not spawn a new one.
-    app.on('second-instance', () => {
-      if (app.isReady()) {
+    app.on('second-instance', (_event, argv) => {
+      // An automatic launch of an already running app must stay unobtrusive.
+      if (app.isReady() && !argv.includes(AUTOSTART_ARG)) {
         this.windowManager.show();
       }
     });
