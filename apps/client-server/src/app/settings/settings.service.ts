@@ -8,11 +8,7 @@ import {
   UpdateSettingsDto,
 } from '@postybirb/types';
 
-import {
-  isLinux,
-  StartupOptions,
-  StartupOptionsManager,
-} from '@postybirb/utils/common';
+import { StartupOptions, StartupOptionsManager } from '@postybirb/utils/common';
 import { eq } from 'drizzle-orm';
 import fs from 'fs';
 import path from 'path';
@@ -161,15 +157,6 @@ export class SettingsService
       // eslint-disable-next-line no-param-reassign
       startUpOptions.appDataPath = startUpOptions.appDataPath.trim();
       this.assertSafeAppDataPath(startUpOptions.appDataPath);
-    }
-
-    if (isLinux() && startUpOptions.startAppOnSystemStartup) {
-      // eslint-disable-next-line no-param-reassign
-      startUpOptions.startAppOnSystemStartup = false;
-      this.logger.warn('Startup on system startup is not supported on Linux');
-      throw new BadRequestException(
-        'Startup on system startup is not supported on Linux',
-      );
     }
 
     if (startUpOptions.port) {

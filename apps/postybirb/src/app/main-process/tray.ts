@@ -1,10 +1,10 @@
 import {
-    isLinux,
     isOSX,
     StartupOptions,
     StartupOptionsManager,
 } from '@postybirb/utils/common';
-import { app, Menu, NativeImage, Tray } from 'electron';
+import { Menu, NativeImage, Tray } from 'electron';
+import { syncAutoLaunch } from './auto-launch';
 
 /**
  * Owns the system tray icon and its menu, and keeps the OS "launch on startup"
@@ -37,7 +37,7 @@ export class TrayManager {
     StartupOptionsManager.onUpdate(this.handleStartupOptionsUpdate);
     this.tray = tray;
 
-    this.syncLoginItemSettings(StartupOptionsManager.get());
+    syncAutoLaunch(StartupOptionsManager.get());
   }
 
   private buildMenu(): Menu {
@@ -47,7 +47,6 @@ export class TrayManager {
         click: () => this.onOpen(),
       },
       {
-        enabled: !isLinux(),
         label: 'Launch on Startup',
         type: 'checkbox',
         checked: StartupOptionsManager.get().startAppOnSystemStartup,
@@ -63,20 +62,9 @@ export class TrayManager {
   }
 
   private handleStartupOptionsUpdate = (opts: StartupOptions): void => {
-    this.syncLoginItemSettings(opts);
+    syncAutoLaunch(opts);
     this.refreshMenu();
   };
-
-  private syncLoginItemSettings(opts: StartupOptions): void {
-    if (isLinux()) {
-      return;
-    }
-
-    app.setLoginItemSettings({
-      openAtLogin: opts.startAppOnSystemStartup,
-      path: app.getPath('exe'),
-    });
-  }
 
   private refreshMenu(): void {
     if (this.tray) {
