@@ -14,6 +14,7 @@ import {
   Text,
   TextInput,
   Title,
+  Tooltip,
 } from '@mantine/core';
 import { IconFolder, IconRouter } from '@tabler/icons-react';
 import { useQuery } from 'react-query';
@@ -42,6 +43,8 @@ export function AppSettingsSection() {
     { cacheTime: 0 },
   );
 
+  const isLinuxPlatform = window.electron.platform === 'linux';
+
   if (isLoading) return <Loader />;
 
   return (
@@ -52,17 +55,26 @@ export function AppSettingsSection() {
         </Title>
 
         <Stack gap="md">
-          <Switch
-            label={<Trans>Open PostyBirb on computer startup</Trans>}
-            checked={startupSettings?.startAppOnSystemStartup ?? false}
-            onChange={(event) => {
-              settingsApi
-                .updateSystemStartupSettings({
-                  startAppOnSystemStartup: event.currentTarget.checked,
-                })
-                .finally(refetch);
-            }}
-          />
+          <Tooltip
+            label={<Trans>Not supported on Linux</Trans>}
+            disabled={!isLinuxPlatform}
+            withArrow
+          >
+            <span style={{ display: 'inline-block' }}>
+              <Switch
+                label={<Trans>Open PostyBirb on computer startup</Trans>}
+                checked={startupSettings?.startAppOnSystemStartup ?? false}
+                disabled={isLinuxPlatform}
+                onChange={(event) => {
+                  settingsApi
+                    .updateSystemStartupSettings({
+                      startAppOnSystemStartup: event.currentTarget.checked,
+                    })
+                    .finally(refetch);
+                }}
+              />
+            </span>
+          </Tooltip>
 
           <TextInput
             label={<Trans>App Server Port</Trans>}
