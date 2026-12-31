@@ -8,7 +8,7 @@
 
 Open `https://<IP of the server>:8080` and enter the password. The browser warns about the certificate, because the server made it itself.
 
-Logging in to most websites still needs the client application. Log in there once, and the server keeps the login.
+To log in to a website, select the account as usual. The login page is opened on the server and shown in your browser.
 
 #### In the client application
 

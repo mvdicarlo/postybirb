@@ -10,3 +10,11 @@ export const USER_CONVERTER_DELTA = 'USER_CONVERTER_DELTA';
 export const CUSTOM_SHORTCUT_DELTA = 'CUSTOM_SHORTCUT_DELTA';
 export const WEBSITE_UPDATES = 'WEBSITE_UPDATES';
 export const POST_WAIT_STATE = 'POST_WAIT_STATE';
+
+/** From a client to the server: see LoginWindowCommand. */
+export const LOGIN_WINDOW_COMMAND = 'LOGIN_WINDOW_COMMAND';
+/** From the server to the client that opened the window, always with its id first. */
+export const LOGIN_WINDOW_FRAME = 'LOGIN_WINDOW_FRAME';
+export const LOGIN_WINDOW_STATE = 'LOGIN_WINDOW_STATE';
+export const LOGIN_WINDOW_CURSOR = 'LOGIN_WINDOW_CURSOR';
+export const LOGIN_WINDOW_CLOSED = 'LOGIN_WINDOW_CLOSED';

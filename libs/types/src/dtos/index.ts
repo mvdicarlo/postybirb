@@ -9,6 +9,7 @@ export * from './directory-watcher/create-directory-watcher.dto';
 export * from './directory-watcher/check-path.dto';
 export * from './directory-watcher/directory-watcher.dto';
 export * from './directory-watcher/update-directory-watcher.dto';
+export * from './login-window/login-window-command.dto';
 export * from './notification/create-notification.dto';
 export * from './notification/update-notification.dto';
 export * from './legacy-import/legacy-import.dto';

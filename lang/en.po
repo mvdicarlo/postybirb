@@ -2365,6 +2365,10 @@ msgstr "It only applies to new submissions — existing ones are not changed."
 msgid "Keep this secret and never share it publicly"
 msgstr "Keep this secret and never share it publicly"
 
+#: apps/postybirb-ui/src/components/sections/accounts-section/server-login-window.tsx
+msgid "Keyboard input for the login page"
+msgstr "Keyboard input for the login page"
+
 #: apps/postybirb-ui/src/i18n/validation-translation.tsx
 msgid "Keywords field limit reached ({currentLength} / {maxLength})"
 msgstr "Keywords field limit reached ({currentLength} / {maxLength})"
@@ -2456,10 +2460,6 @@ msgstr "Logged in"
 #: apps/postybirb-ui/src/components/sections/accounts-section/login-webview.tsx
 msgid "Logged in as {username}"
 msgstr "Logged in as {username}"
-
-#: apps/postybirb-ui/src/components/sections/accounts-section/login-webview.tsx
-msgid "Logging in here needs the desktop app"
-msgstr "Logging in here needs the desktop app"
 
 #: apps/postybirb-ui/src/components/sections/accounts-section/website-account-card.tsx
 #: apps/postybirb-ui/src/components/website-login-views/megalodon/megalodon-login-view.tsx
@@ -2885,9 +2885,9 @@ msgstr "Open full calendar"
 msgid "Open Inkbunny Account Settings"
 msgstr "Open Inkbunny Account Settings"
 
-#: apps/postybirb-ui/src/components/sections/accounts-section/login-webview.tsx
-msgid "Open PostyBirb on a computer, connect it to this server under Settings, Remote, and log in there once."
-msgstr "Open PostyBirb on a computer, connect it to this server under Settings, Remote, and log in there once."
+#: apps/postybirb-ui/src/components/sections/accounts-section/server-login-window.tsx
+msgid "Open it again"
+msgstr "Open it again"
 
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
 msgid "Open PostyBirb on computer startup"
@@ -4402,6 +4402,10 @@ msgstr "The key starts with adore_ak_ and is only shown once by Adore34."
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-card/submission-badges.tsx
 msgid "The last post attempt was cancelled before it finished."
 msgstr "The last post attempt was cancelled before it finished."
+
+#: apps/postybirb-ui/src/components/sections/accounts-section/server-login-window.tsx
+msgid "The login page was closed"
+msgstr "The login page was closed"
 
 #: apps/postybirb-ui/src/components/shared/queue-paused-badge.tsx
 msgid "The post queue is paused. Resuming allows all queued submissions to continue, not just this one. Uploads already running may still finish."
