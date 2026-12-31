@@ -26,6 +26,7 @@ import {
 } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 import {
+  getBaseUrl,
   getRemoteConfig,
   resetRemoteConfig,
   updateRemoteConfig,
@@ -37,7 +38,39 @@ import {
 import { ConfirmActionModal } from '../../../confirm-action-modal/confirm-action-modal';
 import { CopyToClipboard } from '../../../shared/copy-to-clipboard';
 
+/** A browser always talks to the server its page came from. */
+function BrowserRemoteSettings() {
+  return (
+    <Stack gap="md">
+      <Title order={4}>
+        <Trans>Remote Connection</Trans>
+      </Title>
+      <Text size="sm" c="dimmed">
+        <Trans>
+          You are using PostyBirb in a browser, connected to {getBaseUrl()}.
+        </Trans>
+      </Text>
+      <Group>
+        <Button
+          color="red"
+          variant="outline"
+          onClick={() => {
+            resetRemoteConfig();
+            window.location.reload();
+          }}
+        >
+          <Trans>Forget the password in this browser</Trans>
+        </Button>
+      </Group>
+    </Stack>
+  );
+}
+
 export function RemoteSettingsSection() {
+  return window.electron ? <AppRemoteSettings /> : <BrowserRemoteSettings />;
+}
+
+function AppRemoteSettings() {
   const [isTestingConnection, setIsTestingConnection] = useState(false);
   const [isConnectionValid, setIsConnectionValid] = useState(false);
   const [showResetModal, setShowResetModal] = useState(false);
@@ -63,7 +96,7 @@ export function RemoteSettingsSection() {
       window.electron
         .getLanIp()
         .then((ip) => {
-          setLanIp(`${ip}:${window.electron.app_port}`);
+          setLanIp(`${ip}:${window.electron?.app_port}`);
         })
         .catch(() => {
           setLanIp('localhost:9487');
