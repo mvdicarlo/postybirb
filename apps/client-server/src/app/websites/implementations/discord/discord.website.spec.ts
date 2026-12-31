@@ -506,6 +506,25 @@ describe('Discord posting', () => {
     expect(sentPayload().thread_name).toBeUndefined();
   });
 
+  it('routes both message and file posts through the dedicated webhook session', async () => {
+    await website.onPostMessageSubmission(postData, token);
+    await website.onPostFileSubmission(postData, [file], token, firstBatch);
+
+    expect(httpPost).toHaveBeenNthCalledWith(
+      1,
+      expect.any(String),
+      expect.objectContaining({ type: 'json', partition: 'discord-webhook' }),
+    );
+    expect(httpPost).toHaveBeenNthCalledWith(
+      2,
+      expect.any(String),
+      expect.objectContaining({
+        type: 'multipart',
+        partition: 'discord-webhook',
+      }),
+    );
+  });
+
   it('preserves a V2 rejection without falling back and risking a duplicate upload', async () => {
     httpPost.mockResolvedValue({
       statusCode: 400,

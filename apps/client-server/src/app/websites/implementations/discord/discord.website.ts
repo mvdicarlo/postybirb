@@ -36,6 +36,11 @@ import { DiscordDescriptionConverter } from './discord-description-converter';
 import { DiscordFileSubmission } from './models/discord-file-submission';
 import { DiscordMessageSubmission } from './models/discord-message-submission';
 
+// The default Electron session received Cloudflare 40333 even on the first
+// post after restart. The same request worked in a dedicated session; the
+// reason the default session was rejected is still unknown.
+const DISCORD_WEBHOOK_PARTITION = 'discord-webhook';
+
 @WebsiteMetadata({
   name: 'discord',
   displayName: 'Discord',
@@ -169,7 +174,7 @@ export default class Discord
     cancellationToken.throwIfAborted();
     return this.platform.http
       .post(webhookUrl.toString(), {
-        partition: undefined,
+        partition: DISCORD_WEBHOOK_PARTITION,
         type: 'multipart',
         data: formData,
         headers: this.headers
@@ -199,7 +204,7 @@ export default class Discord
     cancellationToken.throwIfAborted();
     return this.platform.http
       .post(webhookUrl.toString(), {
-        partition: undefined,
+        partition: DISCORD_WEBHOOK_PARTITION,
         type: 'json',
         data: messageData,
         headers: this.headers
