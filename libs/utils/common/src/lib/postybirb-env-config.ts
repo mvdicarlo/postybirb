@@ -1,9 +1,20 @@
 import minimist from 'minimist';
 import { StartupOptionsManager } from './startup-options';
 
+/** How to check the login that a reverse proxy adds to the requests it passes on. */
+export type ProxyLoginConfig = {
+  /** Name of the header with the signed token (JWT), in lower case. */
+  header: string;
+  /** Where the proxy publishes the keys it signs with (JWKS). */
+  keysUrl: string;
+  issuer: string;
+  audience: string;
+};
+
 export type AppEnvConfig = {
   port: string;
   headless: boolean;
+  proxyLogin: ProxyLoginConfig | null;
 };
 
 const args = minimist(
@@ -23,6 +34,26 @@ function safeStartupPort(): string | undefined {
   }
 }
 
+function computeProxyLogin(): ProxyLoginConfig | null {
+  const {
+    POSTYBIRB_PROXY_LOGIN_HEADER: header,
+    POSTYBIRB_PROXY_LOGIN_KEYS_URL: keysUrl,
+    POSTYBIRB_PROXY_LOGIN_ISSUER: issuer,
+    POSTYBIRB_PROXY_LOGIN_AUDIENCE: audience,
+  } = process.env;
+
+  if (header && keysUrl && issuer && audience) {
+    return { header: header.toLowerCase(), keysUrl, issuer, audience };
+  }
+  if (header || keysUrl || issuer || audience) {
+    // eslint-disable-next-line no-console
+    console.error(
+      'Not accepting the login of the reverse proxy. Please set all four POSTYBIRB_PROXY_LOGIN variables.',
+    );
+  }
+  return null;
+}
+
 function compute(): AppEnvConfig {
   const port =
     args.port?.toString() ||
@@ -31,7 +62,7 @@ function compute(): AppEnvConfig {
     '9487';
   const headless =
     Boolean(args.headless) || process.env.POSTYBIRB_HEADLESS === 'true';
-  return { port, headless };
+  return { port, headless, proxyLogin: computeProxyLogin() };
 }
 
 /**
@@ -47,6 +78,10 @@ export const PostyBirbEnvConfig: AppEnvConfig = Object.freeze({
   get headless(): boolean {
     if (!cached) cached = compute();
     return cached.headless;
+  },
+  get proxyLogin(): ProxyLoginConfig | null {
+    if (!cached) cached = compute();
+    return cached.proxyLogin;
   },
 }) as AppEnvConfig;
 
@@ -77,6 +112,8 @@ EXAMPLES:
 ENVIRONMENT VARIABLES:
   POSTYBIRB_PORT      Set the server port
   POSTYBIRB_HEADLESS  Set to 'true' to run in headless mode
+  POSTYBIRB_PROXY_LOGIN_HEADER, _KEYS_URL, _ISSUER, _AUDIENCE
+                      Accept the login of a reverse proxy (see docs/DOCKER.md)
 
 For more information, visit: https://github.com/mvdicarlo/postybirb
 `;

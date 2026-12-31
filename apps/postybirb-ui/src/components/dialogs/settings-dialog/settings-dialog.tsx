@@ -60,6 +60,8 @@ interface NavItem {
   id: SettingsSection;
   label: React.ReactNode;
   icon: React.ReactNode;
+  /** Settings of the desktop app itself, meaningless in a browser */
+  desktopOnly?: boolean;
 }
 
 // ============================================================================
@@ -101,6 +103,7 @@ const NAV_ITEMS: NavItem[] = [
     id: 'spellchecker',
     label: <Trans>Spellchecker</Trans>,
     icon: <IconLanguage size={18} />,
+    desktopOnly: true,
   },
   {
     id: 'import',
@@ -182,7 +185,9 @@ export function SettingsDialog() {
           </div>
           <ScrollArea className={classes.sidebarNav}>
             <Stack gap={2}>
-              {NAV_ITEMS.map((item) => (
+              {NAV_ITEMS.filter(
+                (item) => window.electron || !item.desktopOnly,
+              ).map((item) => (
                 <NavLink
                   component="button"
                   key={item.id}

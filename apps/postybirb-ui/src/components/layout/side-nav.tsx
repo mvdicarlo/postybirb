@@ -34,6 +34,7 @@ import {
 import { useTourActions } from '../../stores/ui/tour-store';
 import '../../styles/layout.css';
 import type { NavigationItem, SideNavProps } from '../../types/navigation';
+import { getAppVersion } from '../../utils/app-version';
 import { cn } from '../../utils/class-names';
 import { LanguagePicker } from '../language-picker';
 import { LAYOUT_TOUR_ID } from '../onboarding-tour/tours/layout-tour';
@@ -218,7 +219,7 @@ export function SideNav({ items, collapsed, onCollapsedChange }: SideNavProps) {
           <Title order={4} className="postybirb__sidenav_title" ml="xs">
             PostyBirb
             <Text size="xs" c="dimmed" span pl={4}>
-              {window.electron.app_version ?? '4.x.x'}
+              {getAppVersion() ?? '4.x.x'}
             </Text>
           </Title>
         )}

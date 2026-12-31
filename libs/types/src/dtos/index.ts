@@ -16,6 +16,7 @@ export * from './post/get-incomplete-work.dto';
 export * from './settings/settings.dto';
 export * from './settings/update-settings.dto';
 export * from './settings/update-startup-settings.dto';
+export * from './remote/remote-info.dto';
 export * from './remote/update-cookies-remote.dto';
 export * from './submission/apply-multi-submission.dto';
 export * from './submission/apply-template-options.dto';

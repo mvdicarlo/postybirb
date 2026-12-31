@@ -152,6 +152,7 @@
     "http-proxy-agent": "^7.0.2",
     "https-proxy-agent": "^7.0.6",
     "is-docker": "^4.0.0",
+    "jose": "^5.10.0",
     "js-beautify": "^1.15.1",
     "lodash": "^4.17.24",
     "loglayer": "^4.8.0",

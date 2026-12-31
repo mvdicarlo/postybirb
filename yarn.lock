@@ -18467,6 +18467,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"jose@npm:^5.10.0":
+  version: 5.10.0
+  resolution: "jose@npm:5.10.0"
+  checksum: 10c0/e20d9fc58d7e402f2e5f04e824b8897d5579aae60e64cb88ebdea1395311c24537bf4892f7de413fab1acf11e922797fb1b42269bc8fc65089a3749265ccb7b0
+  languageName: node
+  linkType: hard
+
 "js-beautify@npm:^1.15.1":
   version: 1.15.4
   resolution: "js-beautify@npm:1.15.4"
@@ -21847,6 +21854,7 @@ __metadata:
     is-docker: "npm:^4.0.0"
     jest: "npm:30.0.5"
     jiti: "npm:2.4.2"
+    jose: "npm:^5.10.0"
     js-beautify: "npm:^1.15.1"
     lodash: "npm:^4.17.24"
     loglayer: "npm:^4.8.0"
