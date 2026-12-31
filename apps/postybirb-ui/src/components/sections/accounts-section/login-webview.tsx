@@ -19,6 +19,7 @@ import type { AccountId } from '@postybirb/types';
 import {
     IconArrowLeft,
     IconArrowRight,
+    IconDeviceDesktop,
     IconRefresh,
     IconUserCheck,
 } from '@tabler/icons-react';
@@ -30,6 +31,7 @@ import {
     createLoginHttpErrorHandler,
     notifyLoginSuccess,
 } from '../../website-login-views/helpers';
+import { EmptyState } from '../../empty-state';
 import type { WebviewTag } from './webview-tag';
 
 interface LoginWebviewProps {
@@ -44,7 +46,26 @@ interface LoginWebviewProps {
  * Features a toolbar with refresh button, login check button, URL display,
  * login status indicator, plus a loading overlay while the page loads.
  */
-export function LoginWebview({ src, accountId }: LoginWebviewProps) {
+export function LoginWebview(props: LoginWebviewProps) {
+  if (!window.electron) {
+    return (
+      <EmptyState
+        icon={<IconDeviceDesktop size={32} stroke={1.5} />}
+        message={<Trans>Logging in here needs the desktop app</Trans>}
+        description={
+          <Trans>
+            Open PostyBirb on a computer, connect it to this server under
+            Settings, Remote, and log in there once.
+          </Trans>
+        }
+      />
+    );
+  }
+
+  return <AppLoginWebview {...props} />;
+}
+
+function AppLoginWebview({ src, accountId }: LoginWebviewProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [currentUrl, setCurrentUrl] = useState(src);
   const webviewRef = useRef<WebviewTag | null>(null);

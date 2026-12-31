@@ -13,6 +13,7 @@ import { MantineProvider, useMantineColorScheme } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 import { useEffect, useMemo } from 'react';
 import { QueryClient, QueryClientProvider } from 'react-query';
+import { BrowserAccess } from './components/browser-access';
 import { Disclaimer } from './components/disclaimer/disclaimer';
 import { PageErrorBoundary } from './components/error-boundary';
 import { Layout } from './components/layout/layout';
@@ -46,6 +47,18 @@ function AppContent() {
     setColorScheme(colorScheme);
   }, [colorScheme, setColorScheme]);
 
+  useEffect(() => {
+    loadAllStores()
+      .then(() => {
+        // eslint-disable-next-line no-console, lingui/no-unlocalized-strings
+        console.log('All stores loaded successfully');
+      })
+      .catch((error) => {
+        // eslint-disable-next-line no-console, lingui/no-unlocalized-strings
+        console.error('Failed to load all stores', error);
+      });
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <PageErrorBoundary>
@@ -71,18 +84,6 @@ export function PostyBirb() {
     [primaryColor],
   );
 
-  useEffect(() => {
-    loadAllStores()
-      .then(() => {
-        // eslint-disable-next-line no-console, lingui/no-unlocalized-strings
-        console.log('All stores loaded successfully');
-      })
-      .catch((error) => {
-        // eslint-disable-next-line no-console, lingui/no-unlocalized-strings
-        console.error('Failed to load all stores', error);
-      });
-  }, []);
-
   return (
     <MantineProvider
       theme={dynamicTheme}
@@ -91,9 +92,11 @@ export function PostyBirb() {
     >
       <I18nProvider>
         <Notifications zIndex="var(--z-notification)" />
-        <Disclaimer>
-          <AppContent />
-        </Disclaimer>
+        <BrowserAccess>
+          <Disclaimer>
+            <AppContent />
+          </Disclaimer>
+        </BrowserAccess>
       </I18nProvider>
     </MantineProvider>
   );

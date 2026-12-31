@@ -133,6 +133,7 @@ export function AppSettingsSection() {
                 readOnly
               />
               <Button
+                disabled={!window.electron?.pickDirectory}
                 onClick={() => {
                   if (window?.electron?.pickDirectory) {
                     window.electron
@@ -168,13 +169,25 @@ export function AppSettingsSection() {
 
           <Alert color="yellow">
             <Stack gap="xs">
-              <Trans>
-                If you change these settings you will need to restart the app
-                using the Quit button to apply them.
-              </Trans>
-              <Button color="yellow" onClick={() => window.electron.quit()}>
-                <Trans>Quit</Trans>
-              </Button>
+              {window.electron ? (
+                <>
+                  <Trans>
+                    If you change these settings you will need to restart the
+                    app using the Quit button to apply them.
+                  </Trans>
+                  <Button
+                    color="yellow"
+                    onClick={() => window.electron?.quit()}
+                  >
+                    <Trans>Quit</Trans>
+                  </Button>
+                </>
+              ) : (
+                <Trans>
+                  If you change these settings you will need to restart the
+                  server to apply them.
+                </Trans>
+              )}
             </Stack>
           </Alert>
         </Stack>

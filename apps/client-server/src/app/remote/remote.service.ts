@@ -1,4 +1,4 @@
-import { UpdateCookiesRemoteDto } from '@postybirb/types';
+import { RemoteInfo, UpdateCookiesRemoteDto } from '@postybirb/types';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { Logger } from '@postybirb/logger';
 import {
@@ -39,6 +39,10 @@ export class RemoteService {
     }
 
     return true;
+  }
+
+  getInfo(): RemoteInfo {
+    return { version: this.platform.app.getVersion() };
   }
 
   /**

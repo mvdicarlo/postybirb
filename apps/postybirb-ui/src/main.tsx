@@ -48,6 +48,7 @@ window.addEventListener('drop', preventUnhandledFileDropNavigation);
 
 declare global {
   interface Window {
-    electron: PreloadBridge;
+    /** Only there in the desktop app, not when a browser opens the page of a server. */
+    electron?: PreloadBridge;
   }
 }

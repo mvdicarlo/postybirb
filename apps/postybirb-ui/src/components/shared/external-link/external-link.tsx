@@ -5,6 +5,7 @@
 
 import { Anchor, Group, Tooltip } from '@mantine/core';
 import type { AnchorHTMLAttributes, PropsWithChildren } from 'react';
+import { openUrl } from '../../../utils/open-url';
 import { CopyToClipboard } from '../copy-to-clipboard';
 
 /**
@@ -13,11 +14,7 @@ import { CopyToClipboard } from '../copy-to-clipboard';
  */
 export function openLink(url?: string) {
   if (url) {
-    if (window.electron?.openExternalLink) {
-      window.electron.openExternalLink(url);
-    } else {
-      window.open(url, '_blank');
-    }
+    openUrl(url);
   }
 }
 

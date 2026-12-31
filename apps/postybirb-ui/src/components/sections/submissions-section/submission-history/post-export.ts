@@ -5,6 +5,7 @@
 import { SubmissionType, UnitOfWorkState } from '@postybirb/types';
 import type { SubmissionRecord } from '../../../../stores/records';
 import { isRemote } from '../../../../transports/http-client';
+import { getAppVersion } from '../../../../utils/app-version';
 import { getUnitErrorMessages, getUnitErrorStack } from './history-utils';
 
 /**
@@ -29,7 +30,7 @@ export function buildPostDebugJson(submission: SubmissionRecord): string {
       ? SubmissionType.FILE
       : SubmissionType.MESSAGE,
     debug: {
-      clientVersion: window.electron.app_version,
+      clientVersion: getAppVersion(),
       isRemote: isRemote(),
       errors,
     },
