@@ -45,6 +45,8 @@ RUN apt-get update && apt-get install -y \
     # For ca-certificates and healthcheck
     curl \ 
     xvfb \
+    # pkill, for entrypoint.sh
+    procps \
     && rm -rf /var/lib/apt/lists/*
 
 
