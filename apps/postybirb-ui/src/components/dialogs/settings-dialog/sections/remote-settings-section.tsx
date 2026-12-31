@@ -28,6 +28,7 @@ import { useEffect, useState } from 'react';
 import {
   getBaseUrl,
   getRemoteConfig,
+  getRemotePassword,
   resetRemoteConfig,
   updateRemoteConfig,
 } from '../../../../transports/http-client';
@@ -50,18 +51,20 @@ function BrowserRemoteSettings() {
           You are using PostyBirb in a browser, connected to {getBaseUrl()}.
         </Trans>
       </Text>
-      <Group>
-        <Button
-          color="red"
-          variant="outline"
-          onClick={() => {
-            resetRemoteConfig();
-            window.location.reload();
-          }}
-        >
-          <Trans>Forget the password in this browser</Trans>
-        </Button>
-      </Group>
+      {getRemotePassword() && (
+        <Group>
+          <Button
+            color="red"
+            variant="outline"
+            onClick={() => {
+              resetRemoteConfig();
+              window.location.reload();
+            }}
+          >
+            <Trans>Forget the password in this browser</Trans>
+          </Button>
+        </Group>
+      )}
     </Stack>
   );
 }
