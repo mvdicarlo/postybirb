@@ -276,10 +276,13 @@ export function ScheduleForm({
                   disabled ? { pointerEvents: 'none', opacity: 0.6 } : undefined
                 }
               >
-                <CronPicker
-                  value={internalSchedule.cron || DEFAULT_CRON}
-                  onChange={handleCronChange}
-                />
+                {/* Hidden panels stay mounted; remount so the mode fits the new value */}
+                {internalSchedule.scheduleType === ScheduleType.RECURRING && (
+                  <CronPicker
+                    value={internalSchedule.cron || DEFAULT_CRON}
+                    onChange={handleCronChange}
+                  />
+                )}
               </Box>
               <Text size="sm" c={internalIsScheduled ? 'blue' : 'dimmed'}>
                 {internalIsScheduled ? (
