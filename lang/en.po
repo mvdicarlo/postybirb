@@ -972,6 +972,10 @@ msgstr "Confirm"
 msgid "Confirmed work will wait until posting resumes."
 msgstr "Confirmed work will wait until posting resumes."
 
+#: apps/postybirb-ui/src/components/browser-access/browser-access.tsx
+msgid "Connect"
+msgstr "Connect"
+
 #: apps/postybirb-ui/src/components/website-login-views/misskey/misskey-login-view.tsx
 msgid "Connect to Instance"
 msgstr "Connect to Instance"
@@ -1608,6 +1612,10 @@ msgstr "Enter the host URL and password to connect to a remote PostyBirb instanc
 msgid "Enter the PIN from Twitter"
 msgstr "Enter the PIN from Twitter"
 
+#: apps/postybirb-ui/src/components/browser-access/browser-access.tsx
+msgid "Enter the remote password of this server. The server prints it in its log when it starts."
+msgstr "Enter the remote password of this server. The server prints it in its log when it starts."
+
 #: apps/postybirb-ui/src/components/website-login-views/megalodon/megalodon-login-view.tsx
 msgid "Enter the URL of your Mastodon, Pleroma, or Pixelfed instance (e.g., \"mastodon.social\" or \"pixelfed.social\")"
 msgstr "Enter the URL of your Mastodon, Pleroma, or Pixelfed instance (e.g., \"mastodon.social\" or \"pixelfed.social\")"
@@ -1980,6 +1988,10 @@ msgstr ""
 msgid "Forget all imported files?"
 msgstr ""
 
+#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/remote-settings-section.tsx
+msgid "Forget the password in this browser"
+msgstr "Forget the password in this browser"
+
 #: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
 msgid "Forget Token"
 msgstr ""
@@ -2199,6 +2211,10 @@ msgstr "If you are using pds other then bsky.social"
 msgid "If you change these settings you will need to restart the app using the Quit button to apply them."
 msgstr "If you change these settings you will need to restart the app using the Quit button to apply them."
 
+#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
+msgid "If you change these settings you will need to restart the server to apply them."
+msgstr "If you change these settings you will need to restart the server to apply them."
+
 #: apps/postybirb-ui/src/components/disclaimer/disclaimer.tsx
 msgid "If you do not agree with these terms, you must decline and exit the application."
 msgstr "If you do not agree with these terms, you must decline and exit the application."
@@ -2348,6 +2364,10 @@ msgstr "It only applies to new submissions — existing ones are not changed."
 #: apps/postybirb-ui/src/components/website-login-views/twitter/twitter-login-view.tsx
 msgid "Keep this secret and never share it publicly"
 msgstr "Keep this secret and never share it publicly"
+
+#: apps/postybirb-ui/src/components/sections/accounts-section/server-login-window.tsx
+msgid "Keyboard input for the login page"
+msgstr "Keyboard input for the login page"
 
 #: apps/postybirb-ui/src/i18n/validation-translation.tsx
 msgid "Keywords field limit reached ({currentLength} / {maxLength})"
@@ -2864,6 +2884,10 @@ msgstr "Open full calendar"
 #: apps/postybirb-ui/src/components/website-login-views/inkbunny/inkbunny-login-view.tsx
 msgid "Open Inkbunny Account Settings"
 msgstr "Open Inkbunny Account Settings"
+
+#: apps/postybirb-ui/src/components/sections/accounts-section/server-login-window.tsx
+msgid "Open it again"
+msgstr "Open it again"
 
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
 msgid "Open PostyBirb on computer startup"
@@ -4379,6 +4403,10 @@ msgstr "The key starts with adore_ak_ and is only shown once by Adore34."
 msgid "The last post attempt was cancelled before it finished."
 msgstr "The last post attempt was cancelled before it finished."
 
+#: apps/postybirb-ui/src/components/sections/accounts-section/server-login-window.tsx
+msgid "The login page was closed"
+msgstr "The login page was closed"
+
 #: apps/postybirb-ui/src/components/shared/queue-paused-badge.tsx
 msgid "The post queue is paused. Resuming allows all queued submissions to continue, not just this one. Uploads already running may still finish."
 msgstr ""
@@ -4411,6 +4439,10 @@ msgstr "This component encountered an error and couldn't render properly."
 #: apps/postybirb-ui/src/components/website-login-views/discord/discord-login-view.tsx
 msgid "This is a forum channel"
 msgstr "This is a forum channel"
+
+#: apps/postybirb-ui/src/components/browser-access/browser-access.tsx
+msgid "This is not the password of this server"
+msgstr "This is not the password of this server"
 
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/post-preview-tour.tsx
 msgid "This is the order submissions will start, not necessarily finish. Each unit is one file or message for one account. Submissions with no selected work are left out."
@@ -5052,6 +5084,11 @@ msgstr "Write your post description with rich text formatting. Type @ to insert 
 #: apps/postybirb-ui/src/components/disclaimer/disclaimer.tsx
 msgid "You agree to comply with all applicable laws, terms of service, and policies of any third party platforms you connect to or interact with through this application. Do not use this software to infringe intellectual property rights, violate privacy, or circumvent platform rules."
 msgstr "You agree to comply with all applicable laws, terms of service, and policies of any third party platforms you connect to or interact with through this application. Do not use this software to infringe intellectual property rights, violate privacy, or circumvent platform rules."
+
+#. placeholder {0}: getBaseUrl()
+#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/remote-settings-section.tsx
+msgid "You are using PostyBirb in a browser, connected to {0}."
+msgstr "You are using PostyBirb in a browser, connected to {0}."
 
 #: apps/postybirb-ui/src/i18n/validation-translation.tsx
 msgid "You can no longer add pages to this comic. Log in to Tailspace again to refresh the list."

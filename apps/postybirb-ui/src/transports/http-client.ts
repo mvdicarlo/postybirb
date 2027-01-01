@@ -43,6 +43,8 @@ export function resetRemoteConfig() {
   localStorage.removeItem(REMOTE_MODE_KEY);
   localStorage.removeItem(REMOTE_HOST_KEY);
   localStorage.removeItem(REMOTE_PASSWORD_KEY);
+
+  refreshRemoteConfig();
 }
 
 export function updateRemoteConfig(config: Partial<RemoteConfig>) {
@@ -69,17 +71,26 @@ window.addEventListener('storage', (e) => {
 });
 
 export function isRemote() {
+  if (!window.electron) {
+    return true;
+  }
+
   return cachedConfig.mode === 'client' && cachedConfig.host?.trim();
 }
 
 /**
- * @returns Url of the server app is currently connected to, either local or remote if configured
+ * @returns Url of the server app is currently connected to, either local or remote if configured.
+ * In a browser that is the server the page came from.
  *
  * @example https://localhost:9487
  * @example https://mydomain.com
  * @example https://192.168.3.1:8080
  */
 export function getBaseUrl() {
+  if (!window.electron) {
+    return window.location.origin;
+  }
+
   if (isRemote()) {
     return `https://${cachedConfig.host}`;
   }

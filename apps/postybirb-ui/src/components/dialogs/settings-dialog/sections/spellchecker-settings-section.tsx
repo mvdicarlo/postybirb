@@ -8,23 +8,30 @@ import {
   Text,
   Title,
 } from '@mantine/core';
+import type { PreloadBridge } from '@postybirb/types';
 import { useQuery } from 'react-query';
 import settingsApi from '../../../../api/settings.api';
 import { useLocale } from '../../../../hooks/use-locale';
 import { languages } from '../../../../i18n/languages';
 
 export function SpellcheckerSettings() {
+  return window.electron ? (
+    <AppSpellcheckerSettings electron={window.electron} />
+  ) : null;
+}
+
+function AppSpellcheckerSettings({ electron }: { electron: PreloadBridge }) {
   const allSpellcheckerLanguages = useQuery(
     'allSpellcheckerLanguages',
-    () => window.electron.getAllSpellcheckerLanguages(),
+    () => electron.getAllSpellcheckerLanguages(),
     { cacheTime: 0 },
   );
   const spellcheckerLanguages = useQuery('spellcheckerLanguages', () =>
-    window.electron.getSpellcheckerLanguages(),
+    electron.getSpellcheckerLanguages(),
   );
   const spellcheckerWords = useQuery(
     'spellcheckerWords',
-    () => window.electron.getSpellcheckerWords(),
+    () => electron.getSpellcheckerWords(),
     { cacheTime: 0 },
   );
   const startupSettings = useQuery(
@@ -45,7 +52,7 @@ export function SpellcheckerSettings() {
     return null;
 
   const enabled = startupSettings.data?.spellchecker ?? true;
-  const isOSX = window.electron.platform === 'darwin';
+  const isOSX = electron.platform === 'darwin';
 
   return (
     <Stack gap="lg">
@@ -60,7 +67,7 @@ export function SpellcheckerSettings() {
           label={<Trans>Enabled</Trans>}
           checked={enabled}
           onChange={(event) => {
-            window.electron.setSpellCheckerEnabled(event.currentTarget.checked);
+            electron.setSpellCheckerEnabled(event.currentTarget.checked);
             settingsApi
               .updateSystemStartupSettings({
                 spellchecker: event.currentTarget.checked,
@@ -103,7 +110,7 @@ export function SpellcheckerSettings() {
           searchable
           clearable
           onClear={() =>
-            window.electron
+            electron
               .setSpellcheckerLanguages(
                 allSpellcheckerLanguages.data?.includes(locale)
                   ? ['en', locale]
@@ -112,7 +119,7 @@ export function SpellcheckerSettings() {
               .finally(() => spellcheckerLanguages.refetch())
           }
           onChange={(value) => {
-            window.electron
+            electron
               .setSpellcheckerLanguages(value)
               .finally(() => spellcheckerLanguages.refetch());
           }}
@@ -127,12 +134,12 @@ export function SpellcheckerSettings() {
           value={spellcheckerWords.data}
           clearable
           onClear={() => {
-            window.electron
+            electron
               .setSpellcheckerWords([])
               .finally(() => spellcheckerWords.refetch());
           }}
           onChange={(value) => {
-            window.electron
+            electron
               .setSpellcheckerWords(value)
               .finally(() => spellcheckerWords.refetch());
           }}

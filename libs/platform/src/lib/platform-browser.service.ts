@@ -1,3 +1,25 @@
+import type {
+  LoginWindowCommand,
+  LoginWindowCursor,
+  LoginWindowSize,
+  LoginWindowState,
+} from '@postybirb/types';
+
+/** A page that is open here, but shown and used by a remote client. */
+export interface PlatformBrowserView {
+  /** Passes on what the user did. Opening and closing are not among it. */
+  send(command: Exclude<LoginWindowCommand, { type: 'open' | 'close' }>): void;
+  close(): void;
+}
+
+export interface PlatformBrowserViewListener {
+  /** Gets a JPEG. The next one waits for the promise, so a slow client gets fewer. */
+  onFrame(frame: Uint8Array): Promise<void>;
+  onState(state: LoginWindowState): void;
+  onCursor(cursor: LoginWindowCursor): void;
+  onClosed(): void;
+}
+
 /**
  * Headless browser interactions: load a URL in an isolated session, run
  * scripts in its document context, read storage, etc.
@@ -38,4 +60,12 @@ export abstract class PlatformBrowserService {
    * has loaded (or rejects on load failure).
    */
   abstract ping(partition: string, url: string): Promise<void>;
+
+  /** Opens `url` for `partition` and streams it to the listener until it is closed. */
+  abstract openView(
+    partition: string,
+    url: string,
+    size: LoginWindowSize,
+    listener: PlatformBrowserViewListener,
+  ): PlatformBrowserView;
 }

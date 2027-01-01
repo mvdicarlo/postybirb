@@ -15,6 +15,7 @@ import { FileModule } from './file/file.module';
 import { FormGeneratorModule } from './form-generator/form-generator.module';
 import { ImageProcessingModule } from './image-processing/image-processing.module';
 import { LegacyDatabaseImporterModule } from './legacy-database-importer/legacy-database-importer.module';
+import { LoginWindowModule } from './login-window/login-window.module';
 import { LogsModule } from './logs/logs.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { PlatformModule } from './platform/platform.module';
@@ -66,6 +67,7 @@ import { WebsitesModule } from './websites/websites.module';
     CustomShortcutsModule,
     LegacyDatabaseImporterModule,
     LogsModule,
+    LoginWindowModule,
   ],
   controllers: [AppController],
   providers: [AppService],

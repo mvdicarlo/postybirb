@@ -1,7 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { PlatformBrowserService } from '@postybirb/platform';
+import {
+  PlatformBrowserService,
+  PlatformBrowserView,
+  PlatformBrowserViewListener,
+} from '@postybirb/platform';
+import { LoginWindowSize } from '@postybirb/types';
 import { getPartitionKey } from '@postybirb/utils/common';
 import { BrowserWindow } from 'electron';
+import { ElectronBrowserView } from './electron-browser-view';
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => {
@@ -123,6 +129,20 @@ export class ElectronBrowserService extends PlatformBrowserService {
         bw.destroy();
       }
     }
+  }
+
+  openView(
+    partition: string,
+    url: string,
+    size: LoginWindowSize,
+    listener: PlatformBrowserViewListener,
+  ): PlatformBrowserView {
+    return new ElectronBrowserView(
+      getPartitionKey(partition),
+      url,
+      size,
+      listener,
+    );
   }
 
   async ping(partition: string, url: string): Promise<void> {

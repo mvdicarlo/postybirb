@@ -4,6 +4,7 @@ import { Provider } from '@nestjs/common';
 import {
     PlatformAppService,
     PlatformBrowserService,
+    PlatformBrowserView,
     PlatformForkOptions,
     PlatformHttpService,
     PlatformNetworkService,
@@ -57,6 +58,10 @@ class NoopPlatformBrowserService implements PlatformBrowserService {
   }
 
   async ping(): Promise<void> {}
+
+  openView(): PlatformBrowserView {
+    return { send: () => {}, close: () => {} };
+  }
 }
 
 class NoopPlatformNotificationService implements PlatformNotificationService {
