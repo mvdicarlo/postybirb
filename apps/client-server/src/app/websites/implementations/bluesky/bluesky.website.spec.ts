@@ -9,12 +9,12 @@ import {
 } from '@postybirb/types';
 import { setTimeout as delay } from 'timers/promises';
 import {
-  validateSelectFieldMinSelected,
-  validateSelectFieldValidOptions,
+    validateSelectFieldMinSelected,
+    validateSelectFieldValidOptions,
 } from '../../../validation/validators/select-field-validators';
 import {
-  FieldValidator,
-  ValidatorParams,
+    FieldValidator,
+    ValidatorParams,
 } from '../../../validation/validators/validator.type';
 import Bluesky from './bluesky.website';
 import { BlueskyFileSubmission } from './models/bluesky-file-submission';
@@ -101,7 +101,7 @@ describe('Bluesky content labels', () => {
     const result = await validate(postData(['']));
     expect(result.errors).toEqual([]);
     expect(result.warnings).toContainEqual({
-      id: 'validation.file.bluesky.rating-matches-default',
+      id: 'validation.bluesky.label-rating.rating-matches-default',
       values: {},
       field: 'labelRating',
     });
@@ -110,7 +110,7 @@ describe('Bluesky content labels', () => {
   it('rejects None combined with content labels', async () => {
     const result = await validate(postData(['', 'sexual']));
     expect(result.errors).toContainEqual({
-      id: 'validation.bluesky.content-labels.none-exclusive',
+      id: 'validation.bluesky.label-rating.none-exclusive',
       values: {},
       field: 'labelRating',
     });

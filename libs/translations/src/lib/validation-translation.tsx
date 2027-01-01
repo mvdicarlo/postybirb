@@ -8,19 +8,12 @@ import {
   FileType,
   SubmissionRating,
   ValidationMessage,
-  ValidationMessages,
 } from '@postybirb/types';
 import { filesize } from 'filesize';
-import { ExternalLink } from '../components/shared/external-link';
 
-type TranslationsMap = {
-  [K in keyof ValidationMessages]: (
-    props: ValidationMessage<object, K>['values'],
-  ) => JSX.Element;
-};
-
-export const TranslationMessages: TranslationsMap = {
-  'validation.failed': (props) => {
+// All validation options MUST follow the pattern validation.<field id>.<name>
+export const TranslationMessages = {
+  'validation.failed': (props: { message: string }) => {
     const message = props?.message;
     return <Trans>Failed to validate submission: {message}</Trans>;
   },
@@ -29,7 +22,10 @@ export const TranslationMessages: TranslationsMap = {
     <Trans>Description shouldn't be empty</Trans>
   ),
 
-  'validation.description.max-length': (props) => {
+  'validation.description.max-length': (props: {
+    currentLength: number;
+    maxLength: number;
+  }) => {
     const maxLength = props?.maxLength ?? 0;
     const currentLength = props?.currentLength ?? 0;
     return (
@@ -46,7 +42,10 @@ export const TranslationMessages: TranslationsMap = {
     );
   },
 
-  'validation.description.min-length': (props) => {
+  'validation.description.min-length': (props: {
+    currentLength: number;
+    minLength: number;
+  }) => {
     const minLength = props?.minLength ?? 0;
     const currentLength = props?.currentLength ?? 0;
     return (
@@ -80,7 +79,10 @@ export const TranslationMessages: TranslationsMap = {
     </Trans>
   ),
 
-  'validation.file.file-batch-size': (props) => {
+  'validation.file.file-batch-size': (props: {
+    maxBatchSize: number;
+    expectedBatchesToCreate: number;
+  }) => {
     const { maxBatchSize, expectedBatchesToCreate } = props;
     return (
       <Trans>
@@ -91,7 +93,11 @@ export const TranslationMessages: TranslationsMap = {
     );
   },
 
-  'validation.file.text-file-no-fallback': (props) => {
+  'validation.file.text-file-no-fallback': (props: {
+    fileName: string;
+    fileExtension: string;
+    fileId: string;
+  }) => {
     const { fileExtension } = props;
     return (
       <Trans>
@@ -100,7 +106,11 @@ export const TranslationMessages: TranslationsMap = {
     );
   },
 
-  'validation.file.invalid-mime-type': (props) => {
+  'validation.file.invalid-mime-type': (props: {
+    mimeType: string;
+    acceptedMimeTypes: string[];
+    fileId: string;
+  }) => {
     const { mimeType, acceptedMimeTypes } = props;
     return (
       <>
@@ -114,7 +124,11 @@ export const TranslationMessages: TranslationsMap = {
     <Trans>All files are marked ignored.</Trans>
   ),
 
-  'validation.file.unsupported-file-type': (props) => {
+  'validation.file.unsupported-file-type': (props: {
+    fileName: string;
+    fileType: FileType;
+    fileId: string;
+  }) => {
     const { fileType } = props;
     let fileTypeString;
     switch (fileType) {
@@ -137,7 +151,12 @@ export const TranslationMessages: TranslationsMap = {
     return <Trans>Unsupported submission type: {fileTypeString}</Trans>;
   },
 
-  'validation.file.file-size': (props) => {
+  'validation.file.file-size': (props: {
+    maxFileSize: number;
+    fileSize: number;
+    fileName: string;
+    fileId: string;
+  }) => {
     const { maxFileSize, fileSize } = props;
     const fileSizeString = filesize(fileSize);
     const maxFileSizeString = filesize(maxFileSize);
@@ -153,7 +172,12 @@ export const TranslationMessages: TranslationsMap = {
     <Trans>File will be modified to support website requirements</Trans>
   ),
 
-  'validation.file.alt-text.max-length': (props) => {
+  'validation.file.alt-text.max-length': (props: {
+    fileName: string;
+    fileId: string;
+    currentLength: number;
+    maxLength: number;
+  }) => {
     const maxLength = props?.maxLength ?? 0;
     const currentLength = props?.currentLength ?? 0;
     const { fileName } = props;
@@ -165,7 +189,10 @@ export const TranslationMessages: TranslationsMap = {
     );
   },
 
-  'validation.tags.max-tags': (props) => {
+  'validation.tags.max-tags': (props: {
+    currentLength: number;
+    maxLength: number;
+  }) => {
     const { maxLength, currentLength } = props;
     return (
       <Trans>
@@ -174,7 +201,10 @@ export const TranslationMessages: TranslationsMap = {
     );
   },
 
-  'validation.tags.min-tags': (props) => {
+  'validation.tags.min-tags': (props: {
+    currentLength: number;
+    minLength: number;
+  }) => {
     const { minLength, currentLength } = props;
     return (
       <>
@@ -190,7 +220,10 @@ export const TranslationMessages: TranslationsMap = {
     );
   },
 
-  'validation.tags.max-tag-length': (props) => {
+  'validation.tags.max-tag-length': (props: {
+    tags: string[];
+    maxLength: number;
+  }) => {
     const { tags, maxLength } = props;
     return (
       <>
@@ -200,7 +233,7 @@ export const TranslationMessages: TranslationsMap = {
     );
   },
 
-  'validation.tags.double-hashtag': (props) => {
+  'validation.tags.double-hashtag': (props: { tags: string[] }) => {
     const { tags } = props;
     return (
       <>
@@ -210,7 +243,10 @@ export const TranslationMessages: TranslationsMap = {
     );
   },
 
-  'validation.title.max-length': (props) => {
+  'validation.title.max-length': (props: {
+    currentLength: number;
+    maxLength: number;
+  }) => {
     const { maxLength, currentLength } = props;
     const translatedMsg = (
       <Trans>Title is too long and will be truncated</Trans>
@@ -222,241 +258,15 @@ export const TranslationMessages: TranslationsMap = {
     );
   },
 
-  'validation.title.min-length': (props) => {
+  'validation.title.min-length': (props: {
+    currentLength: number;
+    minLength: number;
+  }) => {
     const { minLength, currentLength } = props;
     return (
       <>
         <Trans>Title is too short</Trans> ({currentLength} / {minLength})
       </>
-    );
-  },
-
-  'validation.file.itaku.must-share-feed': () => (
-    <Trans>Share on Feed is required to support posting multiple files.</Trans>
-  ),
-
-  'validation.select-field.min-selected': (props) => {
-    const { currentSelected, minSelected } = props;
-    return (
-      <Trans>
-        Requires at least {minSelected}{' '}
-        <Plural
-          value={minSelected}
-          one="option selected"
-          other="options selected"
-        />{' '}
-        ({currentSelected} / {minSelected})
-      </Trans>
-    );
-  },
-
-  'validation.select-field.invalid-option': (props) => {
-    const { invalidOptions } = props;
-    return (
-      <span>
-        <Trans>Unknown choice</Trans>: {invalidOptions.join(', ')}
-      </span>
-    );
-  },
-
-  'validation.field.required': () => <Trans>Required</Trans>,
-
-  'validation.datetime.invalid-format': (props) => {
-    const { value } = props;
-    return (
-      <Trans>Invalid date format: {value}. Expected ISO date string.</Trans>
-    );
-  },
-
-  'validation.datetime.min': (props) => {
-    const { currentDate, minDate } = props;
-    return (
-      <Trans>
-        Date {currentDate} is before minimum allowed date {minDate}
-      </Trans>
-    );
-  },
-
-  'validation.datetime.max': (props) => {
-    const { currentDate, maxDate } = props;
-    return (
-      <Trans>
-        Date {currentDate} is after maximum allowed date {maxDate}
-      </Trans>
-    );
-  },
-
-  'validation.datetime.range': (props) => {
-    const { currentDate, minDate, maxDate } = props;
-    return (
-      <Trans>
-        Date {currentDate} is outside allowed range ({minDate} - {maxDate})
-      </Trans>
-    );
-  },
-
-  
-
-  'validation.replyurl.invalid-reply-url': ({ error }) => {
-    // eslint-disable-next-line no-param-reassign, lingui/no-unlocalized-strings
-    error = error.replace('Invalid post URL to reply to', '');
-    return (
-      <>
-        <Trans>Invalid post URL to reply to.</Trans>
-        {error ? ` ${error}` : ''}
-      </>
-    );
-  },
-
-  'validation.quoteurl.invalid-quote-url': ({ error }) => {
-    // eslint-disable-next-line no-param-reassign, lingui/no-unlocalized-strings
-    error = error.replace('Invalid post URL to quote', '');
-    return (
-      <>
-        <Trans>Invalid post URL to quote.</Trans>
-        {error ? ` ${error}` : ''}
-      </>
-    );
-  },
-
-  'validation.file.twitter-unofficial.rating-matches-default': () => (
-    <Trans>
-      Make sure that the default rating matches Twitter / X blur content field.
-    </Trans>
-  ),
-
-  'validation.description.twitter-unofficial.invalid-mentions': ({ mentions }) => {
-    const mentionsList = mentions.join(', ');
-    return (
-      <Trans>
-        These mentioned users don't exist: {mentionsList}
-      </Trans>
-    );
-  },
-
-  'validation.file.bluesky.unsupported-combination-of-files': () => (
-    <Trans>
-      Supports either a set of images, a single video, or a single GIF.
-    </Trans>
-  ),
-
-  'validation.file.bluesky.gif-conversion': () => (
-    <Trans>Bluesky automatically converts GIFs to videos.</Trans>
-  ),
-
-  'validation.file.bluesky.rating-matches-default': () => (
-    <Trans>
-      Make sure that the default rating matches Bluesky Label Rating.
-    </Trans>
-  ),
-
-  'validation.bluesky.content-labels.none-exclusive': () => (
-    <Trans>Select None on its own, or select one or more content labels.</Trans>
-  ),
-
-  'validation.description.bluesky.invalid-mentions': ({ mentions }) => {
-    const mentionsList = mentions.join(', ');
-    return (
-      <Trans>
-        These mentioned users don't exist: {mentionsList}. Ensure that their tag
-        is correct (e.g. name.bsky.social instead of name.bluesky.social)
-      </Trans>
-    );
-  },
-
-  'validation.file.e621.tags.network-error': () => (
-    <Trans>Failed to validate tags. Please check them manually</Trans>
-  ),
-
-  'validation.file.e621.tags.recommended': ({ generalTags }) => (
-    <Trans>
-      It is recommended to add at least 10 general tags{' '}
-      <strong>( {generalTags} / 10 )</strong>. See{' '}
-      <ExternalLink href="https://e621.net/help/tagging_checklist">
-        tagging checklist
-      </ExternalLink>
-    </Trans>
-  ),
-
-  'validation.file.e621.user-feedback.network-error': () => (
-    <Trans>
-      Failed to get user warnings. You can check your account manually
-    </Trans>
-  ),
-
-  'validation.file.e621.user-feedback.recent': ({
-    feedback,
-    negativeOrNeutral,
-    username,
-  }) => (
-    <Trans>
-      You have recent {negativeOrNeutral} feedback: {feedback}, you can view it
-      <ExternalLink
-        href={`https://e621.net/user_feedbacks?search[user_name]=${username}`}
-      >
-        here
-      </ExternalLink>
-    </Trans>
-  ),
-
-  'validation.file.e621.tags.missing': ({ tag }) => (
-    <Trans>
-      Tag{' '}
-      <ExternalLink
-        href={`https://e621.net/wiki_pages/show_or_new?title=${tag}`}
-      >
-        {tag}
-      </ExternalLink>{' '}
-      does not exist yet or is invalid.
-    </Trans>
-  ),
-
-  'validation.file.e621.tags.missing-create': ({ tag }) => (
-    <Trans>
-      Tag{' '}
-      <ExternalLink
-        href={`https://e621.net/wiki_pages/show_or_new?title=${tag}`}
-      >
-        {tag}
-      </ExternalLink>{' '}
-      does not exist yet or is invalid. If you want to create a new tag, make a
-      post with it, then go{' '}
-      <ExternalLink href={`https://e621.net/tags?search[name]=${tag}`}>
-        here
-      </ExternalLink>
-      , press edit and select tag category
-    </Trans>
-  ),
-
-  'validation.file.e621.tags.invalid': ({ tag }) => (
-    <Trans>
-      Tag{' '}
-      <ExternalLink
-        href={`https://e621.net/wiki_pages/show_or_new?title=${tag}`}
-      >
-        {tag}
-      </ExternalLink>{' '}
-      is invalid.
-    </Trans>
-  ),
-
-  'validation.file.e621.tags.low-use': ({ tag, postCount }) => (
-    <Trans>
-      Tag {tag} has {postCount} post(s). Tag may be invalid or low use
-    </Trans>
-  ),
-
-  'validation.folder.missing-or-invalid': () => (
-    <Trans>Selected option is invalid or missing</Trans>
-  ),
-
-  'validation.file.instagram.invalid-aspect-ratio': (props) => {
-    const { fileName } = props;
-    return (
-      <Trans>
-        File &quot;{fileName}&quot; has an unsupported aspect ratio for
-        Instagram. Ratio must be between 3:4 and 1.91:1.
-      </Trans>
     );
   },
 
@@ -485,7 +295,293 @@ export const TranslationMessages: TranslationsMap = {
     return <Trans>Unsupported rating: {ratingLabel}</Trans>;
   },
 
-  'validation.tags.furaffinity.keywords-max-length': (props) => {
+  'validation.select-field.min-selected': (props: {
+    minSelected: number;
+    currentSelected: number;
+  }) => {
+    const { currentSelected, minSelected } = props;
+    return (
+      <Trans>
+        Requires at least {minSelected}{' '}
+        <Plural
+          value={minSelected}
+          one="option selected"
+          other="options selected"
+        />{' '}
+        ({currentSelected} / {minSelected})
+      </Trans>
+    );
+  },
+
+  'validation.select-field.invalid-option': (props: {
+    invalidOptions: string[];
+  }) => {
+    const { invalidOptions } = props;
+    return (
+      <span>
+        <Trans>Unknown choice</Trans>: {invalidOptions.join(', ')}
+      </span>
+    );
+  },
+
+  'validation.field.required': () => <Trans>Required</Trans>,
+
+  'validation.datetime.invalid-format': (props: { value: string }) => {
+    const { value } = props;
+    return (
+      <Trans>Invalid date format: {value}. Expected ISO date string.</Trans>
+    );
+  },
+
+  'validation.datetime.min': (props: {
+    currentDate: string;
+    minDate: string;
+  }) => {
+    const { currentDate, minDate } = props;
+    return (
+      <Trans>
+        Date {currentDate} is before minimum allowed date {minDate}
+      </Trans>
+    );
+  },
+
+  'validation.datetime.max': (props: {
+    currentDate: string;
+    maxDate: string;
+  }) => {
+    const { currentDate, maxDate } = props;
+    return (
+      <Trans>
+        Date {currentDate} is after maximum allowed date {maxDate}
+      </Trans>
+    );
+  },
+
+  'validation.datetime.range': (props: {
+    currentDate: string;
+    minDate: string;
+    maxDate: string;
+  }) => {
+    const { currentDate, minDate, maxDate } = props;
+    return (
+      <Trans>
+        Date {currentDate} is outside allowed range ({minDate} - {maxDate})
+      </Trans>
+    );
+  },
+
+  'validation.reply-url.invalid-reply-url': ({ error }: { error: string }) => {
+    // eslint-disable-next-line no-param-reassign, lingui/no-unlocalized-strings
+    error = error.replace('Invalid post URL to reply to', '');
+    return (
+      <>
+        <Trans>Invalid post URL to reply to.</Trans>
+        {error ? ` ${error}` : ''}
+      </>
+    );
+  },
+
+  'validation.quote-url.invalid-quote-url': ({ error }: { error: string }) => {
+    // eslint-disable-next-line no-param-reassign, lingui/no-unlocalized-strings
+    error = error.replace('Invalid post URL to quote', '');
+    return (
+      <>
+        <Trans>Invalid post URL to quote.</Trans>
+        {error ? ` ${error}` : ''}
+      </>
+    );
+  },
+
+  'validation.folder.missing-or-invalid': () => (
+    <Trans>Selected option is invalid or missing</Trans>
+  ),
+
+  //
+  // Website specific options MUST follow the name pattern validation.<website id>.<field id>.<name>
+  //
+
+  'validation.itaku.share-on-feed.must-share-feed': () => (
+    <Trans>Share on Feed is required to support posting multiple files.</Trans>
+  ),
+
+  'validation.twitter-unofficial.contentBlur.rating-matches-default': () => (
+    <Trans>
+      Make sure that the default rating matches Twitter / X blur content field.
+    </Trans>
+  ),
+
+  'validation.twitter-unofficial.description.invalid-mentions': ({
+    mentions,
+  }: {
+    mentions: string[];
+  }) => {
+    const mentionsList = mentions.join(', ');
+    return <Trans>These mentioned users don't exist: {mentionsList}</Trans>;
+  },
+
+  'validation.bluesky.file.unsupported-combination-of-files': () => (
+    <Trans>
+      Supports either a set of images, a single video, or a single GIF.
+    </Trans>
+  ),
+
+  'validation.bluesky.file.gif-conversion': () => (
+    <Trans>Bluesky automatically converts GIFs to videos.</Trans>
+  ),
+
+  'validation.bluesky.label-rating.rating-matches-default': () => (
+    <Trans>
+      Make sure that the default rating matches Bluesky Label Rating.
+    </Trans>
+  ),
+
+  'validation.bluesky.label-rating.none-exclusive': () => (
+    <Trans>Select None on its own, or select one or more content labels.</Trans>
+  ),
+
+  'validation.bluesky.description.invalid-mentions': ({
+    mentions,
+  }: {
+    mentions: string[];
+  }) => {
+    const mentionsList = mentions.join(', ');
+    return (
+      <Trans>
+        These mentioned users don't exist: {mentionsList}. Ensure that their tag
+        is correct (e.g. name.bsky.social instead of name.bluesky.social)
+      </Trans>
+    );
+  },
+
+  'validation.e621.tags.network-error': () => (
+    <Trans>Failed to validate tags. Please check them manually</Trans>
+  ),
+
+  'validation.e621.tags.recommended': ({
+    generalTags,
+    ExternalLink,
+  }: {
+    generalTags: number;
+  } & WithExternalLink) => (
+    <Trans>
+      It is recommended to add at least 10 general tags{' '}
+      <strong>( {generalTags} / 10 )</strong>. See{' '}
+      <ExternalLink href="https://e621.net/help/tagging_checklist">
+        tagging checklist
+      </ExternalLink>
+    </Trans>
+  ),
+
+  'validation.e621.file.user-feedback-network-error': () => (
+    <Trans>
+      Failed to get user warnings. You can check your account manually
+    </Trans>
+  ),
+
+  'validation.e621.file.user-feedback-recent': ({
+    feedback,
+    negativeOrNeutral,
+    username,
+    ExternalLink,
+  }: {
+    negativeOrNeutral: string;
+    feedback: string;
+    username: string;
+  } & WithExternalLink) => (
+    <Trans>
+      You have recent {negativeOrNeutral} feedback: {feedback}, you can view it
+      <ExternalLink
+        href={`https://e621.net/user_feedbacks?search[user_name]=${username}`}
+      >
+        here
+      </ExternalLink>
+    </Trans>
+  ),
+
+  'validation.e621.tags.missing': ({
+    tag,
+    ExternalLink,
+  }: {
+    tag: string;
+  } & WithExternalLink) => (
+    <Trans>
+      Tag{' '}
+      <ExternalLink
+        href={`https://e621.net/wiki_pages/show_or_new?title=${tag}`}
+      >
+        {tag}
+      </ExternalLink>{' '}
+      does not exist yet or is invalid.
+    </Trans>
+  ),
+
+  'validation.e621.tags.missing-create': ({
+    tag,
+    ExternalLink,
+  }: {
+    tag: string;
+  } & WithExternalLink) => (
+    <Trans>
+      Tag{' '}
+      <ExternalLink
+        href={`https://e621.net/wiki_pages/show_or_new?title=${tag}`}
+      >
+        {tag}
+      </ExternalLink>{' '}
+      does not exist yet or is invalid. If you want to create a new tag, make a
+      post with it, then go{' '}
+      <ExternalLink href={`https://e621.net/tags?search[name]=${tag}`}>
+        here
+      </ExternalLink>
+      , press edit and select tag category
+    </Trans>
+  ),
+
+  'validation.e621.tags.invalid': ({
+    tag,
+    ExternalLink,
+  }: {
+    tag: string;
+  } & WithExternalLink) => (
+    <Trans>
+      Tag{' '}
+      <ExternalLink
+        href={`https://e621.net/wiki_pages/show_or_new?title=${tag}`}
+      >
+        {tag}
+      </ExternalLink>{' '}
+      is invalid.
+    </Trans>
+  ),
+
+  'validation.e621.tags.low-use': ({
+    tag,
+    postCount,
+  }: {
+    tag: string;
+    postCount: number;
+  }) => (
+    <Trans>
+      Tag {tag} has {postCount} post(s). Tag may be invalid or low use
+    </Trans>
+  ),
+
+  'validation.instagram.file.invalid-aspect-ratio': (props: {
+    fileName: string;
+  }) => {
+    const { fileName } = props;
+    return (
+      <Trans>
+        File &quot;{fileName}&quot; has an unsupported aspect ratio for
+        Instagram. Ratio must be between 3:4 and 1.91:1.
+      </Trans>
+    );
+  },
+
+  'validation.furaffinity.tags.keywords-max-length': (props: {
+    currentLength: number;
+    maxLength: number;
+  }) => {
     const { maxLength, currentLength } = props;
     return (
       <Trans>
@@ -494,21 +590,25 @@ export const TranslationMessages: TranslationsMap = {
     );
   },
 
-  'validation.file.tailspace.comic-unavailable': () => (
+  'validation.tailspace.comic.comic-unavailable': () => (
     <Trans>
       You can no longer add pages to this comic. Log in to Tailspace again to
       refresh the list.
     </Trans>
   ),
 
-  'validation.file.tailspace.comic-ignores-post-fields': () => (
+  'validation.tailspace.comic.comic-ignores-post-fields': () => (
     <Trans>
       The files are added as pages at the end of the comic. Title, description
       and tags are not used.
     </Trans>
   ),
 
-  'validation.file.yiff-party.min-dimensions': (props) => {
+  'validation.yiff-party.file.min-dimensions': (props: {
+    fileName: string;
+    minWidth: number;
+    minHeight: number;
+  }) => {
     const { fileName, minWidth, minHeight } = props;
     return (
       <Trans>
@@ -517,21 +617,33 @@ export const TranslationMessages: TranslationsMap = {
       </Trans>
     );
   },
+  // The clause only enforces that every entry is a function returning JSX.
+} satisfies Record<string, (props: never) => JSX.Element>;
 
-  'validation.file.megalodon.invalid-reply-url': () => (
-    <Trans>Invalid post URL to reply to.</Trans>
-  ),
-};
+type ExternalLinkComponent = (props: {
+  href: string;
+  children: React.ReactNode;
+}) => React.ReactNode;
+
+interface WithExternalLink {
+  ExternalLink: ExternalLinkComponent;
+}
 
 export function ValidationTranslation({
   values,
   id,
-}: Pick<ValidationMessage, 'id' | 'values'>): JSX.Element {
-  const translation = TranslationMessages[id];
-  if (translation) {
+  ExternalLink,
+}: Pick<ValidationMessage, 'id' | 'values'> & WithExternalLink): JSX.Element {
+  if (id in TranslationMessages) {
+    const translation =
+      TranslationMessages[id as keyof typeof TranslationMessages];
+
     return translation(
-      // @ts-expect-error Typescript does not know union type
-      values,
+      // @ts-expect-error If this errors, you have missing typings in the TranslationMessages
+      {
+        ...values,
+        ExternalLink,
+      },
     );
   }
 

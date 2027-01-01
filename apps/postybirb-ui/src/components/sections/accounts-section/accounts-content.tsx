@@ -18,14 +18,12 @@ import {
 import type { CustomLoginType, UserLoginType } from '@postybirb/types';
 import {
   IconLayoutSidebarLeftCollapse,
-  IconLayoutSidebarLeftExpand,
-  IconX,
+  IconLayoutSidebarLeftExpand, IconX
 } from '@tabler/icons-react';
 import React, { useCallback } from 'react';
 import {
-  useNavigationStore,
-  useSubNavVisible,
-  useToggleSectionPanel,
+  useNavigationStore, useSubNavVisible,
+  useToggleSectionPanel
 } from '../../../stores';
 import { useAccount } from '../../../stores/entity/account-store';
 import { useWebsite } from '../../../stores/entity/website-store';
@@ -57,9 +55,9 @@ function AccountHeader({
   accountName,
   onClose,
 }: AccountHeaderProps) {
+  const Warning = websiteWarningByName.get(websiteId);
   const { visible: isSectionPanelVisible } = useSubNavVisible();
   const toggleSectionPanel = useToggleSectionPanel();
-  const Warning = websiteWarningByName.get(websiteId);
 
   return (
     <Box
@@ -283,7 +281,7 @@ export function AccountsContent({ viewState }: AccountsContentProps) {
     <Box>
       <AccountHeader
         websiteName={<Trans>Accounts</Trans>}
-        websiteId=""
+        websiteId={website.id}
         accountName=""
         onClose={onClose}
       />

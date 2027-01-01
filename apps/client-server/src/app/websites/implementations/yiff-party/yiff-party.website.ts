@@ -1,13 +1,13 @@
 import {
-  ImageResizeProps,
-  IPostResponse,
-  LoginResult,
-  OAuthRouteHandlers,
-  PostData,
-  PostResponse,
-  SimpleValidationResult,
-  YiffPartyAccountData,
-  YiffPartyOAuthRoutes,
+    ImageResizeProps,
+    IPostResponse,
+    LoginResult,
+    OAuthRouteHandlers,
+    PostData,
+    PostResponse,
+    SimpleValidationResult,
+    YiffPartyAccountData,
+    YiffPartyOAuthRoutes,
 } from '@postybirb/types';
 import { CancellationToken } from '../../../posting/cancellation-token';
 import { PostingFile } from '../../../posting/models/posting-file';
@@ -247,7 +247,7 @@ export default class YiffParty
         file.height &&
         (file.width < MIN_WIDTH || file.height < MIN_HEIGHT)
       ) {
-        validator.error('validation.file.yiff-party.min-dimensions', {
+        validator.error('validation.yiff-party.file.min-dimensions', {
           fileName: file.fileName,
           minWidth: MIN_WIDTH,
           minHeight: MIN_HEIGHT,

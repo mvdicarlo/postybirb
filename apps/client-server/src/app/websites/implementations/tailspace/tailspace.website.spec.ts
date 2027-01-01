@@ -341,7 +341,7 @@ describe('Tailspace', () => {
       expect(result.errors).toEqual([]);
       expect(result.warnings).toEqual([
         {
-          id: 'validation.file.tailspace.comic-ignores-post-fields',
+          id: 'validation.tailspace.comic.comic-ignores-post-fields',
           values: {},
           field: 'comic',
         },
@@ -354,7 +354,7 @@ describe('Tailspace', () => {
       );
       expect(result.errors).toEqual([
         {
-          id: 'validation.file.tailspace.comic-unavailable',
+          id: 'validation.tailspace.comic.comic-unavailable',
           values: {},
           field: 'comic',
         },

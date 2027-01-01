@@ -303,7 +303,7 @@ export default class Itaku
 
       if (filesToPost.length > 1) {
         validator.error(
-          'validation.file.itaku.must-share-feed',
+          'validation.itaku.share-on-feed.must-share-feed',
           {},
           'shareOnFeed',
         );

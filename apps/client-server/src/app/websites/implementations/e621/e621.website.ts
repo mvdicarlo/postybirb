@@ -253,7 +253,7 @@ export default class E621
 
           if (Date.now() - updatedAt.getTime() > week) continue;
 
-          validator.warning('validation.file.e621.user-feedback.recent', {
+          validator.warning('validation.e621.file.user-feedback-recent', {
             username,
             negativeOrNeutral: feedback.category,
             feedback:
@@ -265,7 +265,7 @@ export default class E621
       }
     } catch (error) {
       this.logger.withError(error).error('Failed to get user feedback');
-      validator.warning('validation.file.e621.user-feedback.network-error', {});
+      validator.warning('validation.e621.file.user-feedback-network-error', {});
     }
   }
 
@@ -302,7 +302,7 @@ export default class E621
 
         if (context.generalTags < 10) {
           validator.warning(
-            'validation.file.e621.tags.recommended',
+            'validation.e621.tags.recommended',
             { generalTags: context.generalTags },
             'tags',
           );
@@ -310,7 +310,7 @@ export default class E621
       } catch (error) {
         this.logger.withError(error).error('Failed to validate tags');
         validator.warning(
-          'validation.file.e621.tags.network-error',
+          'validation.e621.tags.network-error',
           {},
           'tags',
         );
@@ -321,8 +321,8 @@ export default class E621
   private tagIsInvalid(context: TagCheckingContext, tag: string) {
     context.validator.warning(
       context.ifYouWantToCreateNotice
-        ? 'validation.file.e621.tags.missing-create'
-        : 'validation.file.e621.tags.missing',
+        ? 'validation.e621.tags.missing-create'
+        : 'validation.e621.tags.missing',
       { tag },
       'tags',
     );
@@ -332,7 +332,7 @@ export default class E621
   private validateTag(tag: E621Tag, context: TagCheckingContext) {
     if (tag.category === E621TagCategory.Invalid) {
       context.validator.error(
-        'validation.file.e621.tags.invalid',
+        'validation.e621.tags.invalid',
         { tag: tag.name },
         'tags',
       );
@@ -340,7 +340,7 @@ export default class E621
 
     if (tag.post_count < 2) {
       context.validator.warning(
-        'validation.file.e621.tags.low-use',
+        'validation.e621.tags.low-use',
         { tag: tag.name, postCount: tag.post_count },
         'tags',
       );

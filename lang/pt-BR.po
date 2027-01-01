@@ -12,11 +12,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "({fileName}) Alt text length is greater then maximum ({currentLength} / {maxLength}) and will be trimmed."
 msgstr "({fileName}) O texto alternativo excede o limite de caracteres ({currentLength} / {maxLength}) e será encurtado."
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "({fileSizeString}) is too large (max {maxFileSizeString}) and an attempt will be made to reduce size when posting"
 msgstr "O arquivo ({fileSizeString}) excede o tamanho máximo ({maxFileSizeString}). O PostyBirb tentará reduzir o tamanho ao publicar."
 
@@ -139,9 +139,9 @@ msgstr "{expectedUnitCount, plural, one {# unidade será preparada} other {# uni
 
 #: apps/postybirb-ui/src/components/sections/submissions-section/post-confirm-modal/bulk-post-preview-modal.tsx
 msgid "{expectedUnitCount} units"
-msgstr "{expectedUnitCount, plural, one {# unidade} other {# unidades}}"
+msgstr "{expectedUnitCount, plural, one {# unidade} other {# unidades}}<<<<<<< HEAD"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "{fileName} is too small for Yiff Party (minimum {minWidth} by {minHeight} pixels)"
 msgstr ""
 
@@ -348,7 +348,7 @@ msgid "Adjust dimensions while maintaining aspect ratio"
 msgstr "Ajustar dimensões mantendo a proporção"
 
 #: apps/postybirb-ui/src/components/shared/rating-input/rating-input.tsx
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Adult"
 msgstr "Adulto"
 
@@ -382,7 +382,7 @@ msgstr "Cartão de alias"
 msgid "All"
 msgstr "Todos"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "All files are marked ignored."
 msgstr "Todos os arquivos estão marcados para serem ignorados."
 
@@ -605,7 +605,7 @@ msgstr "Tentativa {0}"
 msgid "Audience"
 msgstr "Público"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Audio"
 msgstr "Áudio"
 
@@ -662,7 +662,11 @@ msgstr ""
 
 #: apps/postybirb-ui/src/components/website-login-views/instagram/instagram-login-view.tsx
 msgid "Bearer Token"
-msgstr ""
+msgstr "<<<<<<< HEAD"
+
+#: libs/translations/src/lib/field-translations.ts
+msgid "Block Grok edit"
+msgstr "=======>>>>>>> 2f3a8e59a47a8e51af38244b5632ba5a25e23d2c"
 
 #: libs/translations/src/lib/field-translations.ts
 msgid "Block guests"
@@ -672,7 +676,7 @@ msgstr "Bloquear visitantes"
 msgid "Blog"
 msgstr "Blog"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Bluesky automatically converts GIFs to videos."
 msgstr "O Bluesky converte GIFs em vídeos automaticamente."
 
@@ -711,7 +715,7 @@ msgstr "Visualização de calendário"
 #: apps/postybirb-ui/src/components/sections/submissions-section/post-preview-modal/post-preview-modal.tsx
 #: apps/postybirb-ui/src/components/sections/templates-section/template-card.tsx
 #: apps/postybirb-ui/src/components/sections/templates-section/templates-section.tsx
-#: apps/postybirb-ui/src/components/shared/description-editor/components/description-toolbar.tsx
+#: apps/postybirb-ui/src/components/shared/description-editor/components/insert-link-modal.tsx
 #: apps/postybirb-ui/src/components/shared/description-editor/components/insert-media-modal.tsx
 #: apps/postybirb-ui/src/components/shared/multi-scheduler-modal/multi-scheduler-modal.tsx
 #: apps/postybirb-ui/src/components/shared/submission-picker/submission-picker-modal.tsx
@@ -1000,6 +1004,10 @@ msgstr "Desfoque do conteúdo"
 msgid "Content warning"
 msgstr "Aviso de conteúdo"
 
+#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/appearance-settings-section.tsx
+msgid "Contrast"
+msgstr ""
+
 #: apps/postybirb-ui/src/components/sections/home-section/queue-control-card.tsx
 msgid "Controls queued and scheduled posts. Pausing does not interrupt posts already in progress."
 msgstr ""
@@ -1202,15 +1210,15 @@ msgstr "Tour do painel"
 msgid "Data"
 msgstr "Dados"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Date {currentDate} is after maximum allowed date {maxDate}"
 msgstr "A data {currentDate} é posterior à data máxima permitida, {maxDate}"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Date {currentDate} is before minimum allowed date {minDate}"
 msgstr "A data {currentDate} é anterior à data mínima permitida, {minDate}"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Date {currentDate} is outside allowed range ({minDate} - {maxDate})"
 msgstr "A data {currentDate} está fora do intervalo permitido ({minDate} - {maxDate})"
 
@@ -1244,6 +1252,7 @@ msgstr "Dias"
 msgid "Decline and Exit"
 msgstr "Recusar e sair"
 
+#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/appearance-settings-section.tsx
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/account-selection/form/fields/radio-field.tsx
 #: apps/postybirb-ui/src/components/shared/description-editor/extensions/default-shortcut.tsx
 #: apps/postybirb-ui/src/components/shared/template-picker/template-picker-modal.tsx
@@ -1353,11 +1362,15 @@ msgstr "Descrição"
 msgid "Description Editor"
 msgstr "Editor de descrição"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/appearance-settings-section.tsx
+msgid "Description editor theme"
+msgstr ""
+
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Description length is greater then maximum ({currentLength} / {maxLength})"
 msgstr "A descrição excede o limite de caracteres ({currentLength} / {maxLength})"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Description length is lower then minimum ({currentLength} / {minLength})"
 msgstr "A descrição tem menos caracteres que o mínimo exigido ({currentLength} / {minLength})"
 
@@ -1365,7 +1378,7 @@ msgstr "A descrição tem menos caracteres que o mínimo exigido ({currentLength
 msgid "Description Settings"
 msgstr "Configurações de descrição"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Description shouldn't be empty"
 msgstr "A descrição não pode ficar vazia"
 
@@ -1410,10 +1423,6 @@ msgstr "Discord"
 #: libs/translations/src/lib/field-translations.ts
 msgid "Display resolution"
 msgstr "Resolução de exibição"
-
-#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
-msgid "Display server:"
-msgstr ""
 
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/data-settings-section.tsx
 msgid "Download application logs as a compressed archive. This is useful for troubleshooting issues or sharing logs with developers."
@@ -1661,7 +1670,7 @@ msgid "Explicit text"
 msgstr "Texto explícito"
 
 #: apps/postybirb-ui/src/components/shared/rating-input/rating-input.tsx
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Extreme"
 msgstr "Extremo"
 
@@ -1732,7 +1741,7 @@ msgstr ""
 msgid "Failed to generate authorization URL"
 msgstr "Falha ao gerar a URL de autorização"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Failed to get user warnings. You can check your account manually"
 msgstr "Falha ao obter os avisos do usuário. Você pode verificar sua conta manualmente"
 
@@ -1809,11 +1818,11 @@ msgstr "Falha ao atualizar o nome do modelo"
 msgid "Failed to upload files"
 msgstr "Falha ao enviar os arquivos"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Failed to validate submission: {message}"
 msgstr "Falha ao validar o envio: {message}"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Failed to validate tags. Please check them manually"
 msgstr "Falha ao validar as tags. Verifique-as manualmente"
 
@@ -1842,7 +1851,7 @@ msgstr "Feminino"
 msgid "File"
 msgstr "Arquivo"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "File \"{fileName}\" has an unsupported aspect ratio for Instagram. Ratio must be between 3:4 and 1.91:1."
 msgstr "O arquivo \"{fileName}\" tem uma proporção não aceita pelo Instagram. A proporção deve estar entre 3:4 e 1,91:1."
 
@@ -1886,7 +1895,7 @@ msgstr "Sucesso no monitor de arquivos"
 msgid "File Watchers"
 msgstr "Monitores de arquivos"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "File will be modified to support website requirements"
 msgstr "O arquivo será modificado para atender aos requisitos do site"
 
@@ -2030,7 +2039,7 @@ msgid "Gender"
 msgstr "Gênero"
 
 #: apps/postybirb-ui/src/components/shared/rating-input/rating-input.tsx
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "General"
 msgstr "Livre"
 
@@ -2085,10 +2094,6 @@ msgstr ""
 #: libs/translations/src/lib/field-translations.ts
 msgid "Gore"
 msgstr "Violência gráfica"
-
-#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
-msgid "GPU:"
-msgstr ""
 
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
 msgid "Hardware Acceleration"
@@ -2209,9 +2214,9 @@ msgstr "Ignorar tags padrão"
 
 #: apps/postybirb-ui/src/components/drawers/file-watcher-drawer/file-watcher-drawer.tsx
 msgid "Ignore duplicate files"
-msgstr ""
+msgstr "<<<<<<< HEAD"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Image"
 msgstr "Imagem"
 
@@ -2270,10 +2275,14 @@ msgstr "Unidades pendentes retoma de onde você parou, sem repetir publicações
 msgid "Info"
 msgstr "Informação"
 
-#: apps/postybirb-ui/src/components/shared/description-editor/components/description-toolbar.tsx
+#: apps/postybirb-ui/src/components/shared/description-editor/components/insert-link-modal.tsx
 #: apps/postybirb-ui/src/components/shared/description-editor/components/insert-media-modal.tsx
 msgid "Insert"
 msgstr "Inserir"
+
+#: apps/postybirb-ui/src/components/shared/description-editor/components/insert-link-modal.tsx
+msgid "Insert Link"
+msgstr ""
 
 #: apps/postybirb-ui/src/components/shared/description-editor/components/insert-media-modal.tsx
 msgid "Insert Media"
@@ -2312,19 +2321,17 @@ msgstr "Conteúdo publicitário"
 msgid "Invalid CRON expression"
 msgstr "Expressão CRON inválida"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Invalid date format: {value}. Expected ISO date string."
-msgstr "Formato de data inválido: {value}. Era esperada uma data no formato ISO."
+msgstr "Formato de data inválido: {value}. Era esperada uma data no formato ISO.<<<<<<< HEAD"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
+msgid "Invalid post URL to quote."
+msgstr ""
+
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Invalid post URL to reply to."
 msgstr "A URL da publicação à qual deseja responder é inválida."
-
-#. placeholder {0}: error.replace("Invalid quote post url", "")
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
-msgid "Invalid quote post URL: {0}"
-msgstr ""
 
 #. Bluesky login form
 #: apps/postybirb-ui/src/components/website-login-views/bluesky/bluesky-login-view.tsx
@@ -2336,7 +2343,7 @@ msgstr "URL inválida. O formato deve ser <0>https://bsky.app/</0>"
 msgid "Invalid url. Format should be <0>https://bsky.social/</0>"
 msgstr "URL inválida. O formato deve ser <0>https://bsky.social/</0>"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "It is recommended to add at least 10 general tags <0>( {generalTags} / 10 )</0>. See <1>tagging checklist</1>"
 msgstr "Recomenda-se adicionar pelo menos 10 tags gerais <0>( {generalTags} / 10 )</0>. Consulte a <1>lista de verificação de tags</1>"
 
@@ -2348,7 +2355,7 @@ msgstr "Aplica-se apenas a novos envios. Os envios existentes não são alterado
 msgid "Keep this secret and never share it publicly"
 msgstr "Mantenha este dado em segredo e nunca o compartilhe publicamente"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Keywords field limit reached ({currentLength} / {maxLength})"
 msgstr "Limite do campo de palavras-chave atingido ({currentLength} / {maxLength})"
 
@@ -2475,7 +2482,15 @@ msgstr "Logs"
 
 #: apps/postybirb-ui/src/components/layout/side-nav.tsx
 msgid "Main navigation"
-msgstr ""
+msgstr "<<<<<<< HEAD"
+
+#: libs/translations/src/lib/validation-translation.tsx
+msgid "Make sure that the default rating matches Bluesky Label Rating."
+msgstr "Verifique se a classificação padrão corresponde ao rótulo de classificação do Bluesky."
+
+#: libs/translations/src/lib/validation-translation.tsx
+msgid "Make sure that the default rating matches Twitter / X blur content field."
+msgstr "=======>>>>>>> 2f3a8e59a47a8e51af38244b5632ba5a25e23d2c"
 
 #: libs/translations/src/lib/field-translations.ts
 msgid "Male"
@@ -2511,7 +2526,7 @@ msgid "Matching files in \"{folderName}\": {fileCount}"
 msgstr ""
 
 #: apps/postybirb-ui/src/components/shared/rating-input/rating-input.tsx
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Mature"
 msgstr "Maduro"
 
@@ -2661,10 +2676,6 @@ msgstr ""
 msgid "No folder selected"
 msgstr "Nenhuma pasta selecionada"
 
-#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
-msgid "No GPU detected"
-msgstr ""
-
 #: apps/postybirb-ui/src/components/empty-state/empty-state.tsx
 msgid "No notifications"
 msgstr "Nenhuma notificação"
@@ -2759,10 +2770,6 @@ msgstr "Nenhuma unidade será publicada"
 msgid "None"
 msgstr "Nenhum"
 
-#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
-msgid "Not active"
-msgstr ""
-
 #: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/tags-settings-section.tsx
 msgid "Not all tag providers support this feature."
 msgstr "Nem todos os provedores de tags oferecem este recurso."
@@ -2825,10 +2832,6 @@ msgstr "Oferecer download em alta resolução (somente Gold)"
 #: apps/postybirb-ui/src/components/sections/accounts-section/website-account-card.tsx
 msgid "Offline"
 msgstr "Offline"
-
-#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
-msgid "On Linux, hardware acceleration depends on your graphics drivers and display server. If the app flickers or shows a black screen, disable this setting to render in software instead, which is slower but more reliable."
-msgstr ""
 
 #: apps/postybirb-ui/src/components/drawers/schedule-drawer/schedule-editor-modal.tsx
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-edit-card/schedule-form/schedule-form.tsx
@@ -3323,6 +3326,7 @@ msgid "Remote password is not configured"
 msgstr "A senha remota não está configurada"
 
 #: apps/postybirb-ui/src/components/drawers/converter-drawer/converter-drawer.tsx
+#: apps/postybirb-ui/src/components/shared/description-editor/components/insert-link-modal.tsx
 msgid "Remove"
 msgstr "Remover"
 
@@ -3389,7 +3393,7 @@ msgstr "Republicar na próxima tentativa"
 msgid "Request critique"
 msgstr "Solicitar crítica"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Required"
 msgstr "Obrigatório"
 
@@ -3401,11 +3405,11 @@ msgstr "Obrigatório se a autenticação de dois fatores (2FA) estiver ativada."
 msgid "Required tag"
 msgstr "Tag obrigatória"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Requires at least {minLength} {minLength, plural, one {tag} other {tags}}"
 msgstr "É necessário adicionar pelo menos {minLength} {minLength, plural, one {tag} other {tags}}"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Requires at least {minSelected} {minSelected, plural, one {option selected} other {options selected}} ({currentSelected} / {minSelected})"
 msgstr "É necessário selecionar pelo menos {minSelected} {minSelected, plural, one {opção} other {opções}} ({currentSelected} / {minSelected})"
 
@@ -3711,9 +3715,9 @@ msgstr "Selecione os itens a excluir"
 
 #: apps/postybirb-ui/src/components/language-picker/language-picker.tsx
 msgid "Select language"
-msgstr "Selecionar idioma"
+msgstr "Selecionar idioma<<<<<<< HEAD"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Select None on its own, or select one or more content labels."
 msgstr ""
 
@@ -3745,7 +3749,7 @@ msgstr "Selecione qual modelo usar para cada conta"
 msgid "Select..."
 msgstr "Selecione..."
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Selected option is invalid or missing"
 msgstr "A opção selecionada é inválida ou está ausente"
 
@@ -3827,7 +3831,7 @@ msgstr "Temas sexuais"
 msgid "Share on feed"
 msgstr "Compartilhar no feed"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Share on Feed is required to support posting multiple files."
 msgstr "É necessário ativar \"Compartilhar no feed\" para publicar vários arquivos."
 
@@ -4090,7 +4094,7 @@ msgstr "Tipo de envio"
 msgid "Submission will be posted automatically"
 msgstr "O envio será publicado automaticamente"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Submission will be split into {expectedBatchesToCreate} different submissions with {maxBatchSize} {maxBatchSize, plural, one {file each} other {files each}}."
 msgstr "O envio será dividido em {expectedBatchesToCreate, plural, one {# envio} other {# envios}}, com {maxBatchSize, plural, one {# arquivo} other {# arquivos}} em cada um."
 
@@ -4152,7 +4156,7 @@ msgstr "{0, plural, one {# envio agendado com sucesso} other {# envios agendados
 msgid "Superseded"
 msgstr "Substituído"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Supports either a set of images, a single video, or a single GIF."
 msgstr "Aceita um conjunto de imagens, um único vídeo ou um único GIF."
 
@@ -4172,19 +4176,19 @@ msgstr "Região do sistema ({defaultLocaleHours}h)"
 msgid "System region ({defaultStartOfWeek})"
 msgstr "Região do sistema ({defaultStartOfWeek})"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Tag {tag} has {postCount} post(s). Tag may be invalid or low use"
 msgstr "A tag {tag} tem {postCount, plural, one {# publicação} other {# publicações}}. A tag pode ser inválida ou pouco usada"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Tag <0>{tag}</0> does not exist yet or is invalid."
 msgstr "A tag <0>{tag}</0> ainda não existe ou é inválida."
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Tag <0>{tag}</0> does not exist yet or is invalid. If you want to create a new tag, make a post with it, then go <1>here</1>, press edit and select tag category"
 msgstr "A tag <0>{tag}</0> ainda não existe ou é inválida. Para criar uma tag, faça uma publicação com ela. Depois, acesse <1>esta página</1>, clique em editar e selecione a categoria da tag"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Tag <0>{tag}</0> is invalid."
 msgstr "A tag <0>{tag}</0> é inválida."
 
@@ -4234,7 +4238,7 @@ msgstr "Tabela de grupos de tags"
 msgid "Tag Groups Tour"
 msgstr "Tour dos grupos de tags"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Tag limit reached ({currentLength} / {maxLength})"
 msgstr "Limite de tags atingido ({currentLength} / {maxLength})"
 
@@ -4255,7 +4259,7 @@ msgstr "tags"
 msgid "Tags"
 msgstr "Tags"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Tags longer than {maxLength} characters will be skipped"
 msgstr "Tags com mais de {maxLength, plural, one {# caractere} other {# caracteres}} serão ignoradas"
 
@@ -4263,11 +4267,11 @@ msgstr "Tags com mais de {maxLength, plural, one {# caractere} other {# caracter
 msgid "Tags Settings"
 msgstr "Configurações de tags"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Tags should not start with #"
 msgstr "As tags não devem começar com #"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Tags won't be inserted. Add tags shortcut or enable 'Insert tags at end'"
 msgstr "As tags não serão inseridas. Adicione o atalho de tags ou ative 'Inserir tags no final'"
 
@@ -4346,15 +4350,15 @@ msgstr "Tour dos modelos"
 msgid "Test Connection"
 msgstr "Testar conexão"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Text"
 msgstr "Texto"
 
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/schedule-tour.tsx
 msgid "The calendar shows all your scheduled submissions. Switch between month, week, and day views. Click an event to reschedule or unschedule it. Drag events to move them to a different time."
-msgstr "O calendário mostra todos os seus envios agendados. Alterne entre as visualizações de mês, semana e dia. Clique em um evento para reagendá-lo ou remover o agendamento. Arraste eventos para mudar o horário."
+msgstr "O calendário mostra todos os seus envios agendados. Alterne entre as visualizações de mês, semana e dia. Clique em um evento para reagendá-lo ou remover o agendamento. Arraste eventos para mudar o horário.<<<<<<< HEAD"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "The files are added as pages at the end of the comic. Title, description and tags are not used."
 msgstr ""
 
@@ -4364,9 +4368,9 @@ msgstr "Ocorreu um erro no formulário e ele não pôde ser exibido corretamente
 
 #: apps/postybirb-ui/src/components/onboarding-tour/tours/submission-edit-tour.tsx
 msgid "The header shows the submission title and action buttons. Use the template button to apply saved settings, the send button to post, and the trash button to delete."
-msgstr "O cabeçalho mostra o título do envio e os botões de ação. Use o botão de modelo para aplicar configurações salvas, o botão de envio para publicar e o botão da lixeira para excluir."
+msgstr "O cabeçalho mostra o título do envio e os botões de ação. Use o botão de modelo para aplicar configurações salvas, o botão de envio para publicar e o botão da lixeira para excluir.<<<<<<< HEAD"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "The inserted title, tags and shortcuts are counted too, open the description preview to see the full text."
 msgstr ""
 
@@ -4395,7 +4399,11 @@ msgstr "A atualização foi baixada e está pronta para instalar. Clique em \"Re
 msgid "Theme"
 msgstr "Tema"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
+msgid "These mentioned users don't exist: {mentionsList}"
+msgstr ""
+
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "These mentioned users don't exist: {mentionsList}. Ensure that their tag is correct (e.g. name.bsky.social instead of name.bluesky.social)"
 msgstr "Estes usuários mencionados não existem: {mentionsList}. Verifique se os nomes de usuário estão corretos (por exemplo, nome.bsky.social em vez de nome.bluesky.social)"
 
@@ -4499,17 +4507,17 @@ msgstr "Título"
 
 #: apps/postybirb-ui/src/components/sections/submissions-section/file-submission-modal/file-preview.tsx
 msgid "Title for {filename}"
-msgstr ""
+msgstr "<<<<<<< HEAD"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Title is too long and will be truncated"
 msgstr "O título é longo demais e será encurtado"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Title is too short"
 msgstr "O título é curto demais"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Title won't be inserted. Add title shortcut or enable 'Insert title at start'"
 msgstr "O título não será inserido. Adicione o atalho de título ou ative 'Inserir título no início'"
 
@@ -4538,7 +4546,7 @@ msgstr "Token renovado com sucesso"
 msgid "Total"
 msgstr "Total"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Translation {id} not found"
 msgstr "Tradução {id} não encontrada"
 
@@ -4598,11 +4606,11 @@ msgstr ""
 
 #: apps/postybirb-ui/src/components/shared/description-editor/custom-blocks/website-only-selector.tsx
 #: apps/postybirb-ui/src/components/shared/description-editor/extensions/username-shortcut.tsx
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Unknown"
 msgstr "Desconhecido"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Unknown choice"
 msgstr "Escolha desconhecida"
 
@@ -4610,10 +4618,6 @@ msgstr "Escolha desconhecida"
 #: apps/postybirb-ui/src/components/sections/submissions-section/post-preview-modal/post-preview-modal.tsx
 msgid "Unknown file"
 msgstr "Arquivo desconhecido"
-
-#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
-msgid "Unknown GPU"
-msgstr ""
 
 #: apps/postybirb-ui/src/components/sections/accounts-section/accounts-content.tsx
 msgid "Unknown login type"
@@ -4642,19 +4646,23 @@ msgstr "Remover agendamento"
 msgid "Unscheduled Submissions"
 msgstr "Envios não agendados"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: apps/postybirb-ui/src/components/dialogs/settings-dialog/sections/app-settings-section.tsx
+msgid "Unsupported"
+msgstr ""
+
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Unsupported file type {fileExtension}. Please provide fallback text."
 msgstr "Tipo de arquivo não suportado: {fileExtension}. Forneça um texto substituto."
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Unsupported file type {mimeType}"
 msgstr "Tipo de arquivo não suportado: {mimeType}"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Unsupported rating: {ratingLabel}"
 msgstr "Classificação não suportada: {ratingLabel}"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Unsupported submission type: {fileTypeString}"
 msgstr "Tipo de envio não suportado: {fileTypeString}"
 
@@ -4690,6 +4698,10 @@ msgstr "Modelo sem título"
 #: apps/postybirb-ui/src/components/sections/home-section/upcoming-posts-panel.tsx
 msgid "Upcoming Posts"
 msgstr "Próximas publicações"
+
+#: apps/postybirb-ui/src/components/shared/description-editor/components/insert-link-modal.tsx
+msgid "Update"
+msgstr ""
 
 #: apps/postybirb-ui/src/components/website-login-views/twitter/twitter-login-view.tsx
 msgid "Update API Keys"
@@ -4825,6 +4837,10 @@ msgstr "Tour dos aliases de nomes de usuário"
 msgid "Username or Email"
 msgstr "Nome de usuário ou e-mail"
 
+#: apps/postybirb-ui/src/components/website-components/twitter-unofficial/twitter-unofficial-website-warning.tsx
+msgid "Using this twitter implementation may lead to your account suspension or ban because twitter does not allow external tools to access its unofficial api. Developers of PostyBirb are not responsible for any harm done to or by your account. Use at your own risk."
+msgstr ""
+
 #: apps/postybirb-ui/src/components/sections/submissions-section/submission-card/submission-badges.tsx
 msgid "Validating"
 msgstr "Validando"
@@ -4842,7 +4858,7 @@ msgstr "Problemas de validação"
 msgid "Validation warnings"
 msgstr "Avisos de validação"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Video"
 msgstr "Vídeo"
 
@@ -4944,11 +4960,11 @@ msgstr "Ocorreu um erro inesperado. Tente atualizar a página."
 msgid "Website Cards"
 msgstr "Cartões de sites"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Website has a dedicated tags field. Remove tags shortcut or disable 'Insert tags at end'"
 msgstr "O site tem um campo específico para tags. Remova o atalho de tags ou desative 'Inserir tags no final'"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "Website has a dedicated title field. Remove title shortcut or disable 'Insert title at start'"
 msgstr "O site tem um campo específico para título. Remova o atalho de título ou desative 'Inserir título no início'"
 
@@ -5050,9 +5066,9 @@ msgstr "Escreva a descrição da sua publicação com texto formatado. Digite @ 
 
 #: apps/postybirb-ui/src/components/disclaimer/disclaimer.tsx
 msgid "You agree to comply with all applicable laws, terms of service, and policies of any third party platforms you connect to or interact with through this application. Do not use this software to infringe intellectual property rights, violate privacy, or circumvent platform rules."
-msgstr "Você concorda em cumprir todas as leis aplicáveis, os termos de serviço e as políticas das plataformas de terceiros às quais se conectar ou com as quais interagir por meio deste aplicativo. Não use este software para infringir direitos de propriedade intelectual, violar a privacidade ou contornar regras das plataformas."
+msgstr "Você concorda em cumprir todas as leis aplicáveis, os termos de serviço e as políticas das plataformas de terceiros às quais se conectar ou com as quais interagir por meio deste aplicativo. Não use este software para infringir direitos de propriedade intelectual, violar a privacidade ou contornar regras das plataformas.<<<<<<< HEAD"
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "You can no longer add pages to this comic. Log in to Tailspace again to refresh the list."
 msgstr ""
 
@@ -5064,7 +5080,7 @@ msgstr "Você pode reiniciar este tour a qualquer momento por aqui. Procure tamb
 msgid "You have existing API keys. You can modify them above or proceed to the next step."
 msgstr "Você já tem chaves de API salvas. Altere-as acima ou prossiga para a próxima etapa."
 
-#: apps/postybirb-ui/src/i18n/validation-translation.tsx
+#: libs/translations/src/lib/validation-translation.tsx
 msgid "You have recent {negativeOrNeutral} feedback: {feedback}, you can view it<0>here</0>"
 msgstr "Você recebeu uma avaliação {negativeOrNeutral, select, negative {negativa} neutral {neutra} other {{negativeOrNeutral}}} recentemente: {feedback}. Veja <0>aqui</0>"
 

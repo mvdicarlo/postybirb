@@ -388,7 +388,7 @@ export default class Instagram
           ratio >= MIN_RATIO - RATIO_TOLERANCE &&
           ratio <= MAX_RATIO + RATIO_TOLERANCE;
         if (!isSupported) {
-          validator.error('validation.file.instagram.invalid-aspect-ratio', {
+          validator.error('validation.instagram.file.invalid-aspect-ratio', {
             fileName: file.fileName,
           });
         }
