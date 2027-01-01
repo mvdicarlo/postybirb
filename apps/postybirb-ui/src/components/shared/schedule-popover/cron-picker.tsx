@@ -23,6 +23,7 @@ import { Cron } from 'croner';
 import cronstrue from 'cronstrue';
 import { useCallback, useMemo, useState } from 'react';
 import { useLocale } from '../../../hooks';
+import { isBuilderCron } from './cron-picker.utils';
 
 export interface CronPickerProps {
   /** Current CRON expression */
@@ -144,7 +145,10 @@ export function CronPicker({ value, onChange }: CronPickerProps) {
   const { cronstrueLocale, formatDateTime, weekdays, hourCycle, amPmLabels } =
     useLocale();
   const { colorScheme } = useMantineColorScheme();
-  const [mode, setMode] = useState<CronMode>('builder');
+  // Start in custom mode when the builder would misrepresent the saved value
+  const [mode, setMode] = useState<CronMode>(() =>
+    isBuilderCron(value) ? 'builder' : 'custom',
+  );
   const [manualCron, setManualCron] = useState(value);
 
   // Parse current value for display - derived state, no local copies
