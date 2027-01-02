@@ -13,6 +13,7 @@ import {
   SimpleValidationResult,
   SubmissionRating,
 } from '@postybirb/types';
+import { calculateImageResize } from '@postybirb/utils/file-type';
 import parse from 'node-html-parser';
 import { BaseConverter } from '../../../post-parsers/models/description-node/converters/base-converter';
 import { NpfConverter } from '../../../post-parsers/models/description-node/converters/npf-converter';
@@ -148,7 +149,10 @@ export default class Tumblr
   }
 
   calculateImageResize(file: ISubmissionFile): ImageResizeProps | undefined {
-    return undefined;
+    return calculateImageResize(file, {
+      maxWidth: 10000,
+      maxHeight: 10000,
+    });
   }
 
   private getBlogData(blogId: string) {
